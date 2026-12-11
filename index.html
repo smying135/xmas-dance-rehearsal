@@ -43,62 +43,68 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 16px;
+      gap: 6px;
+      padding: 5px 12px;
       width: 100%;
     }
     .top-left-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
     }
     .top-title {
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       color: #f8fafc;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
       white-space: nowrap;
     }
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 5px;
       align-items: center;
     }
     .top-btn-icon {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 13px;
+      padding: 4px 7px;
+      border-radius: 7px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
     }
     .top-btn-icon:hover { background: #263556; }
     @media (max-width: 1120px) {
-      .top-title { order: -1; width: 100%; justify-content: center; font-size: 15px; }
+      .top-title { order: -1; width: 100%; justify-content: center; font-size: 13.5px; }
     }
     @media (max-width: 720px) {
-      .header-top-row { justify-content: center; padding: 7px 10px; gap: 6px; }
+      .header-top-row { justify-content: center; padding: 4px 8px; gap: 4px; }
+      .top-left-group { justify-content: center; gap: 4px; }
+      .top-title { font-size: 13px; }
+      .top-btn-icon { padding: 3px 6px; font-size: 11.5px; }
+      .top-play-btn { padding: 4px 9px; font-size: 12px; }
+      .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
+      .top-time-pill { font-size: 16.5px; }
     }
     .view-toggle-btn {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 5px 11px;
+      padding: 4px 8px;
       border-radius: 7px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       transition: all 0.15s;
       white-space: nowrap;
     }
@@ -180,9 +186,9 @@
     .container {
       max-width: 1720px;
       margin: 0 auto;
-      padding: 12px 16px 36px;
+      padding: 8px 12px 24px;
       display: grid;
-      gap: 14px;
+      gap: 10px;
     }
 
     /* Main Grid: Large Stage + Compact Video Sidebar */
@@ -371,7 +377,7 @@
     /* Light-Color Lyrics & Active Team Header (bottom section of sticky top bar!) */
     .lyrics-box {
       width: 100%;
-      padding: 7px 16px 8px;
+      padding: 5px 12px 6px;
       background: #f8fafc;
       color: #0f172a;
       border-top: 1px solid var(--border);
@@ -383,17 +389,17 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 5px;
-      padding-bottom: 5px;
+      gap: 4px 8px;
+      margin-bottom: 4px;
+      padding-bottom: 4px;
       border-bottom: 1px solid #e2e8f0;
     }
     .active-team-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      font-size: 15px;
+      gap: 5px;
+      font-size: 14px;
       font-weight: 800;
       color: #0f172a;
     }
@@ -401,76 +407,83 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 12px;
+      padding: 2px 10px;
       border-radius: 999px;
-      font-size: 17px;
+      font-size: 15px;
       line-height: 1.2;
       font-weight: 900;
       letter-spacing: 0.2px;
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
       white-space: nowrap;
     }
     .active-team-pill.dark-txt { color: #0f172a; }
     .active-team-action {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #334155;
       margin-left: 2px;
     }
     @media (max-width: 720px) {
-      .lyrics-box { padding: 6px 10px 7px; }
-      .active-team-header { gap: 5px; }
-      .active-team-pill { font-size: 14.5px; padding: 3px 9px; }
-      .active-team-action { font-size: 12.5px; }
-      .filter-bar { padding: 8px 10px; gap: 5px; }
-      .team-chip { padding: 4px 8px; font-size: 11.5px; }
+      .lyrics-box { padding: 4px 8px 5px; }
+      .lyrics-header { gap: 3px 6px; margin-bottom: 3px; padding-bottom: 3px; }
+      .active-team-header { gap: 4px; }
+      .active-team-pill { font-size: 13px; padding: 2px 8px; }
+      .active-team-action { font-size: 11.5px; }
+      .lyrics-meta { font-size: 10.5px; }
+      #lyricsLines { gap: 3px 5px; }
+      .lyric-line { font-size: 11.5px; padding: 2px 5px; }
+      .lyric-line.active { font-size: 12.5px; }
+      .filter-bar { padding: 6px 8px; gap: 4px; }
+      .team-chip { padding: 3px 7px; font-size: 11px; }
     }
     .lyric-team-hl {
-      font-size: 1.22em;
+      font-size: 1.15em;
       font-weight: 900;
       color: #0f172a;
-      padding: 1px 6px;
-      border-radius: 6px;
+      padding: 0 5px;
+      border-radius: 5px;
       background: rgba(15, 23, 42, 0.08);
     }
     .lyrics-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
+      gap: 6px;
+      font-size: 11px;
       font-weight: 700;
       color: #475569;
     }
     #lyricsLines {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 10px;
+      gap: 3px 7px;
       align-items: center;
     }
     .lyric-line {
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 600;
       color: #64748b;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 2px 6px;
+      border-radius: 6px;
       transition: all 0.2s;
+      cursor: pointer;
     }
+    .lyric-line:hover { color: #0f172a; background: #e2e8f0; }
     .lyric-line.active {
       color: #0f172a;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 14px;
       background: #e0f2fe;
       border: 1.5px solid #0284c7;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.08);
     }
     .stage-controls-footer {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 11px 16px;
+      gap: 8px;
+      padding: 8px 12px;
       background: #0e1629;
       border-top: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -479,35 +492,50 @@
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       border: 1px solid #60a5fa;
       color: #fff;
-      padding: 7px 15px;
-      border-radius: 9px;
-      font-size: 13.5px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
       transition: all 0.15s;
     }
     .top-play-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .top-play-btn.playing {
       background: linear-gradient(135deg, #d97706, #b45309);
       border-color: #fbbf24;
-      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
     }
     .top-time-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 23px;
+      font-size: 19px;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0;
+      line-height: 1;
       color: #38bdf8;
-      background: #090f1d;
-      border: 1.5px solid #1e3a5f;
-      padding: 5px 14px;
-      border-radius: 10px;
+      background: transparent;
+      border: none;
+      padding: 0 4px 0 0;
       font-variant-numeric: tabular-nums;
-      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.14);
+      white-space: nowrap;
+    }
+    @media (max-width: 720px) {
+      .top-play-btn { padding: 4px 9px; font-size: 12px; }
+      .top-time-pill { font-size: 16.5px; }
+      .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
+      .top-btn-icon { padding: 3px 6px; font-size: 11.5px; }
+      .lyrics-box { padding: 4px 8px 5px; }
+      .lyrics-header { gap: 3px 6px; margin-bottom: 3px; padding-bottom: 3px; }
+      .active-team-header { gap: 4px; }
+      .active-team-pill { font-size: 13px; padding: 2px 8px; }
+      .active-team-action { font-size: 11.5px; }
+      .lyrics-meta { font-size: 10.5px; }
+      #lyricsLines { gap: 3px 5px; }
+      .lyric-line { font-size: 11.5px; padding: 2px 5px; }
+      .lyric-line.active { font-size: 12.5px; }
     }
 
     /* My Team Personal Card */
@@ -627,6 +655,11 @@
               <button class="mode-btn active" id="modeYT" onclick="setSourceMode('youtube')">YouTube 同步</button>
               <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
               <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
+            </div>
+            <div class="mode-pills" title="歌詞同步微調（若覺得歌詞早咗或遲咗可 ±0.5s 調整）">
+              <button class="mode-btn" onclick="adjustLyricOffset(-0.5)" style="padding:4px 7px;">歌詞 -0.5s</button>
+              <button class="mode-btn" id="lyricOffsetLabel" onclick="resetLyricOffset()" style="padding:4px 6px;color:#38bdf8;font-family:monospace;">0.0s</button>
+              <button class="mode-btn" onclick="adjustLyricOffset(0.5)" style="padding:4px 7px;">+0.5s</button>
             </div>
             <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
             <button class="btn" onclick="window.print()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🖨️ 列印分組表</button>
@@ -809,6 +842,7 @@
           "🚶 Team 1 walks to center stage",
           "🟢 Team 2, 4 (Left Green Zone) · Team 3, 5 & Bear (Right Green Zone) Stand by"
         ],
+        lyricTimes: [0, 7, 14],
         pos: {
           T1:   { x: 5.50, y: 3.60, status: "walk",      zone: "台口正中 (5.5m)",         note: "揮手進場站定 7m 台口正中" },
           T2:   { x: 1.05, y: 1.68, status: "standby",   zone: "🟢 左綠圈待命區 (上)",    note: "開場已在左綠圈待命（0:36 直接步出中場）" },
@@ -829,6 +863,7 @@
           "This year, to save me from tears",
           "I'll give it to someone special"
         ],
+        lyricTimes: [21.0, 24.6, 28.3, 32.0],
         pos: {
           T1:   { x: 5.50, y: 3.55, status: "active",    zone: "On Stage 正中主秀",      note: "台口正中主跳 Last Christmas 第1段！" },
           T2:   { x: 1.05, y: 1.68, status: "standby",   zone: "🟢 左綠圈待命 (0:36出)", note: "左後台綠圈待命，0:36 直接由幕後步出中場" },
@@ -849,6 +884,7 @@
           "This year, to save me from tears",
           "I'll give it to someone special"
         ],
+        lyricTimes: [36.0, 39.5, 43.0, 46.5],
         pos: {
           T1:   { x: 1.05, y: 1.68, status: "standby",   zone: "🟢 退入左綠圈待命",      note: "退入左後台綠圈（0:50 步出站 ① 位）" },
           T2:   { x: 5.50, y: 3.55, status: "active",    zone: "On Stage 正中主秀",      note: "由左綠圈走出正中主跳 Last Christmas 第2段！" },
@@ -868,6 +904,7 @@
           "③ Team 3 + ④ Team 4 move to center standing position",
           "① Team 1 (Left Wing), ② Team 2, ⑤ Team 5 (Right Wing) get ready to crouch DOWN"
         ],
+        lyricTimes: [50.0, 52.0, 54.0],
         pos: {
           T1:   { x: 1.15, y: 4.45, status: "walk",      zone: "① 前台左翼 (0–2m)",      note: "① 用盡 11m！移至前台左翼（準備 0:56 蹲下）" },
           T2:   { x: 3.15, y: 2.35, status: "walk",      zone: "② 內台後左 (3.15m)",     note: "② 由中場退至內台後左（準備 0:56 蹲下）" },
@@ -886,6 +923,7 @@
           "I don't want a lot for Christmas",
           "There is just one thing I need"
         ],
+        lyricTimes: [56.0, 59.3],
         pos: {
           T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼 2m 區低蹲（空間超鬆動！）" },
           T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左低蹲（持續至 1:30）" },
@@ -904,6 +942,7 @@
           "I don't care about the presents",
           "Underneath the Christmas tree"
         ],
+        lyricTimes: [63.0, 66.4],
         pos: {
           T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼持續低蹲" },
           T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左持續低蹲" },
@@ -924,6 +963,7 @@
           "Make my wish come true",
           "All I want for Christmas is you"
         ],
+        lyricTimes: [72.0, 75.5, 79.0, 82.2],
         pos: {
           T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼低蹲（1:30 移內左續蹲）" },
           T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左低蹲（1:30 移內右續蹲）" },
@@ -948,6 +988,7 @@
           "Dancing and prancing in Jingle Bell Square",
           "In the frosty air"
         ],
+        lyricTimes: [90.0, 93.3, 96.6, 100.0, 103.8, 107.1, 110.5, 114.2],
         pos: {
           T1:   { x: 3.05, y: 2.35, status: "down",      zone: "內台左側蹲下 Down",    note: "內台左側低蹲，2:00 直接起身走出來 Freestyle！" },
           T2:   { x: 7.95, y: 2.35, status: "down",      zone: "內台右側蹲下 Down",    note: "內台右側低蹲，2:00 直接起身走出來 Freestyle！" },
@@ -966,6 +1007,7 @@
           "⚡ 2-second transition into Santa Claus Is Coming to Town!",
           "Team 5 Down on front apron · Team 1 & 2 ready!"
         ],
+        lyricTimes: [118.0, 119.0],
         pos: {
           T1:   { x: 3.60, y: 2.75, status: "walk",      zone: "起身步出中左",          note: "由內台左側起身邁步準備 Freestyle" },
           T2:   { x: 7.40, y: 2.75, status: "walk",      zone: "起身步出中右",          note: "由內台右側起身邁步準備 Freestyle" },
@@ -987,6 +1029,7 @@
           "I'm telling you why",
           "Santa Claus is coming to town"
         ],
+        lyricTimes: [120.0, 121.8, 123.6, 125.4, 127.2],
         pos: {
           T1:   { x: 4.05, y: 2.80, status: "freestyle", zone: "內台中左 Freestyle!",   note: "善用 7m 內舞台自由互動！" },
           T2:   { x: 6.95, y: 2.80, status: "freestyle", zone: "內台中右 Freestyle!",   note: "善用 7m 內舞台自由互動！" },
@@ -1007,6 +1050,7 @@
           "He knows if you've been bad or good",
           "So be good for goodness sake"
         ],
+        lyricTimes: [131.0, 133.6, 136.3, 139.0],
         pos: {
           T1:   { x: 1.35, y: 4.55, status: "down",      zone: "前台左翼蹲下 Down",    note: "展開至前台左翼低蹲（用盡 11m 唔擠迫！）" },
           T2:   { x: 9.65, y: 4.55, status: "down",      zone: "前台右翼蹲下 Down",    note: "展開至前台右翼低蹲（用盡 11m 唔擠迫！）" },
@@ -1027,6 +1071,7 @@
           "You better not pout",
           "I'm telling you why"
         ],
+        lyricTimes: [142.0, 143.5, 145.0, 146.5],
         pos: {
           T1:   { x: 3.30, y: 3.65, status: "walk",      zone: "大道中左 (3.3m)",       note: "起身站大道中左，清出 2.2m 中道！" },
           T2:   { x: 7.70, y: 3.65, status: "walk",      zone: "大道中右 (7.7m)",       note: "起身站大道中右，清出 2.2m 中道！" },
@@ -1046,6 +1091,7 @@
           "↻ Everyone: Self turn RIGHT with hands UP overhead!",
           "🐻 Bear walks down the 2.2m center road to the front!"
         ],
+        lyricTimes: [148.0, 150.5, 151.3],
         pos: {
           T1:   { x: 3.30, y: 3.65, status: "turnR",     zone: "高舉雙手右轉 ↻",        note: "雙手高舉過頭向右自轉" },
           T2:   { x: 7.70, y: 3.65, status: "turnR",     zone: "高舉雙手右轉 ↻",        note: "雙手高舉過頭向右自轉" },
@@ -1065,6 +1111,7 @@
           "↺ Everyone: Self turn LEFT with hands UP overhead!",
           "🐻 Bear arrives at front apron center!"
         ],
+        lyricTimes: [152.0, 154.5, 155.3],
         pos: {
           T1:   { x: 3.30, y: 3.65, status: "turnL",     zone: "高舉雙手左轉 ↺",        note: "雙手高舉過頭向左自轉！" },
           T2:   { x: 7.70, y: 3.65, status: "turnL",     zone: "高舉雙手左轉 ↺",        note: "雙手高舉過頭向左自轉！" },
@@ -1083,6 +1130,7 @@
           "Santa Claus is coming to town!",
           "✨ ENDING POSE + MERRY CHRISTMAS! 🎄🎉"
         ],
+        lyricTimes: [156.0, 158.0],
         pos: {
           T1:   { x: 3.30, y: 3.65, status: "pose",      zone: "Ending Pose ✨",        note: "定格 + Merry Christmas!" },
           T2:   { x: 7.70, y: 3.65, status: "pose",      zone: "Ending Pose ✨",        note: "定格 + Merry Christmas!" },
@@ -1113,8 +1161,34 @@
     }
     let perspective = "audience"; // 'audience' | 'dancer'
     let lastSectionId = -1;
+    let lastActiveLineIdx = -1;
     let lastFrameTs = performance.now();
     let audioCtx = null;
+    let pendingSeekUntil = 0;
+    let lastYtPollTime = -1;
+    let lastYtPollWall = 0;
+    let lyricSyncOffset = 0;
+    try {
+      const savedOff = parseFloat(localStorage.getItem("sfa_xmas_lyric_offset"));
+      if (!isNaN(savedOff)) lyricSyncOffset = savedOff;
+    } catch (e) {}
+
+    function updateLyricOffsetLabel() {
+      const el = document.getElementById("lyricOffsetLabel");
+      if (el) el.textContent = (lyricSyncOffset > 0 ? "+" : "") + lyricSyncOffset.toFixed(1) + "s";
+    }
+    function adjustLyricOffset(delta) {
+      lyricSyncOffset = Math.round((lyricSyncOffset + delta) * 10) / 10;
+      try { localStorage.setItem("sfa_xmas_lyric_offset", String(lyricSyncOffset)); } catch (e) {}
+      updateLyricOffsetLabel();
+      syncUI(true);
+    }
+    function resetLyricOffset() {
+      lyricSyncOffset = 0;
+      try { localStorage.setItem("sfa_xmas_lyric_offset", "0"); } catch (e) {}
+      updateLyricOffsetLabel();
+      syncUI(true);
+    }
 
     const canvas = document.getElementById("stageCanvas");
     const ctx = canvas.getContext("2d");
@@ -1140,15 +1214,49 @@
     document.head.appendChild(ytScript);
 
     window.onYouTubeIframeAPIReady = function () {
+      const pVars = { rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1 };
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        pVars.origin = window.location.origin;
+      }
       ytPlayer = new YT.Player("ytPlayer", {
         videoId: "aOjgZavjXkU",
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        playerVars: pVars,
         events: {
-          onReady: () => { ytReady = true; },
+          onReady: () => {
+            ytReady = true;
+            if (ytPlayer.setPlaybackRate) {
+              try { ytPlayer.setPlaybackRate(playbackRate); } catch (e) {}
+            }
+          },
           onStateChange: (e) => {
             if (sourceMode !== "youtube") return;
-            isPlaying = (e.data === YT.PlayerState.PLAYING);
-            updatePlayBtn();
+            const now = performance.now();
+            if (e.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              if (ytPlayer && ytPlayer.getCurrentTime) {
+                const t = ytPlayer.getCurrentTime();
+                if (!isNaN(t) && now >= pendingSeekUntil) {
+                  lastYtPollTime = t;
+                  lastYtPollWall = now;
+                  currentTime = Math.max(0, Math.min(TOTAL_DURATION, t));
+                }
+              }
+              updatePlayBtn();
+              syncUI(true);
+            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+              isPlaying = false;
+              if (ytPlayer && ytPlayer.getCurrentTime && now >= pendingSeekUntil) {
+                const t = ytPlayer.getCurrentTime();
+                if (!isNaN(t)) {
+                  lastYtPollTime = t;
+                  lastYtPollWall = now;
+                  currentTime = Math.max(0, Math.min(TOTAL_DURATION, t));
+                }
+              }
+              updatePlayBtn();
+              syncUI(true);
+            }
+            // Note: do NOT set isPlaying=false on BUFFERING so seek/play stays locked & smooth!
           },
           onError: () => {
             document.getElementById("ytNote").classList.add("show");
@@ -1258,6 +1366,10 @@
 
     function jumpTo(sec) {
       currentTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+      const now = performance.now();
+      pendingSeekUntil = now + 700;
+      lastYtPollTime = currentTime;
+      lastYtPollWall = now;
       if (sourceMode === "youtube" && ytReady && ytPlayer && ytPlayer.seekTo) {
         ytPlayer.seekTo(currentTime, true);
       } else if (sourceMode === "local") {
@@ -2178,7 +2290,7 @@
         nextBox.classList.remove("alert");
       }
 
-      // Highlight active lyric line on light card tinted with primary active team color!
+      // Highlight active lyric line using exact per-line lyricTimes (+ user sync offset!)
       const highlightTeams = (txt) => txt.replace(
         /\bTeam\s+[1-5](?:\s*(?:,|&)\s*[1-5])*/g,
         (m) => {
@@ -2193,16 +2305,30 @@
           return `<span class="lyric-team-hl">${m}</span>`;
         }
       );
-      const prog = Math.min(0.999, Math.max(0, (currentTime - cur.start) / Math.max(1, cur.end - cur.start)));
-      const activeLineIdx = Math.floor(prog * cur.lyrics.length);
-      const lyricsEl = document.getElementById("lyricsLines");
-      lyricsEl.innerHTML = cur.lyrics.map((line, i) => {
-        const formatted = highlightTeams(line);
-        if (i === activeLineIdx) {
-          return `<div class="lyric-line active" style="background:${primaryColor}22;border-color:${primaryColor};">▶ ${formatted}</div>`;
+      const lyricTime = Math.max(0, currentTime + lyricSyncOffset);
+      let activeLineIdx = 0;
+      if (cur.lyricTimes && cur.lyricTimes.length === cur.lyrics.length) {
+        for (let i = cur.lyricTimes.length - 1; i >= 0; i--) {
+          if (lyricTime >= cur.lyricTimes[i]) { activeLineIdx = i; break; }
         }
-        return `<div class="lyric-line">${formatted}</div>`;
-      }).join("");
+      } else {
+        const prog = Math.min(0.999, Math.max(0, (lyricTime - cur.start) / Math.max(1, cur.end - cur.start)));
+        activeLineIdx = Math.floor(prog * cur.lyrics.length);
+      }
+      if (force || idx !== lastSectionId || activeLineIdx !== lastActiveLineIdx) {
+        lastActiveLineIdx = activeLineIdx;
+        const lyricsEl = document.getElementById("lyricsLines");
+        lyricsEl.innerHTML = cur.lyrics.map((line, i) => {
+          const formatted = highlightTeams(line);
+          const lineStart = (cur.lyricTimes && cur.lyricTimes[i] !== undefined)
+            ? cur.lyricTimes[i]
+            : (cur.start + (i / Math.max(1, cur.lyrics.length)) * (cur.end - cur.start));
+          if (i === activeLineIdx) {
+            return `<div class="lyric-line active" onclick="jumpTo(${lineStart.toFixed(1)})" title="點擊跳至此句" style="background:${primaryColor}22;border-color:${primaryColor};">▶ ${formatted}</div>`;
+          }
+          return `<div class="lyric-line" onclick="jumpTo(${lineStart.toFixed(1)})" title="點擊跳至此句">${formatted}</div>`;
+        }).join("");
+      }
 
       if (force || idx !== lastSectionId) {
         if (lastSectionId !== -1 && idx !== lastSectionId && isPlaying) playChime();
@@ -2262,10 +2388,32 @@
 
       if (sourceMode === "youtube" && ytReady && ytPlayer && ytPlayer.getCurrentTime) {
         const ytTime = ytPlayer.getCurrentTime();
-        if (!isNaN(ytTime) && isPlaying) currentTime = Math.min(TOTAL_DURATION, ytTime);
+        const ytState = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+        if (!isNaN(ytTime) && now >= pendingSeekUntil) {
+          if (ytState === 1) { // YT.PlayerState.PLAYING
+            if (!isPlaying) { isPlaying = true; updatePlayBtn(); }
+            if (Math.abs(ytTime - lastYtPollTime) > 0.001) {
+              lastYtPollTime = ytTime;
+              lastYtPollWall = now;
+            }
+            const smoothYt = lastYtPollTime + Math.min(0.45, Math.max(0, ((now - lastYtPollWall) / 1000) * playbackRate));
+            currentTime = Math.max(0, Math.min(TOTAL_DURATION, smoothYt));
+          } else if (ytState === 2 || ytState === 5) { // PAUSED or CUED: sync if user scrubbed YouTube directly!
+            if (Math.abs(ytTime - lastYtPollTime) > 0.15) {
+              lastYtPollTime = ytTime;
+              lastYtPollWall = now;
+              currentTime = Math.max(0, Math.min(TOTAL_DURATION, ytTime));
+            }
+          }
+        }
       } else if (sourceMode === "local") {
         const v = document.getElementById("localVideo");
-        if (v.src && !v.paused) currentTime = Math.min(TOTAL_DURATION, v.currentTime);
+        if (v.src) {
+          if (!v.paused) currentTime = Math.min(TOTAL_DURATION, v.currentTime);
+          else if (Math.abs(v.currentTime - currentTime) > 0.25 && now >= pendingSeekUntil) {
+            currentTime = Math.min(TOTAL_DURATION, v.currentTime);
+          }
+        }
       } else if (sourceMode === "timer" && isPlaying) {
         currentTime += dt * playbackRate;
         if (currentTime >= TOTAL_DURATION) {
@@ -2289,6 +2437,7 @@
     });
 
     buildStaticUI();
+    updateLyricOffsetLabel();
     syncUI(true);
     requestAnimationFrame(tick);
   </script>
