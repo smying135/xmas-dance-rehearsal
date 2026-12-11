@@ -137,19 +137,23 @@
     details.more-menu summary:hover { color: #fff; background: #263556; }
     details.more-menu[open] summary { color: #38bdf8; border-color: #38bdf8; }
     .more-menu-panel {
-      position: absolute;
-      left: 0;
-      top: calc(100% + 6px);
-      z-index: 1001;
-      padding: 7px 9px;
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 52px;
+      z-index: 2000;
+      padding: 8px 10px;
       background: #0f172a;
-      border: 1px solid #38bdf8;
+      border: 1.5px solid #38bdf8;
       border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      white-space: nowrap;
+      width: max-content;
+      max-width: calc(100vw - 20px);
     }
     .more-menu-panel .mode-pills {
       display: inline-flex;
@@ -161,15 +165,200 @@
       font-size: 11.5px;
       white-space: nowrap;
     }
-    @media (max-width: 720px) {
-      .more-menu-panel {
-        left: auto;
-        right: 0;
-        flex-wrap: wrap;
-        width: max-content;
-        max-width: calc(100vw - 20px);
-        white-space: normal;
-      }
+    .live-mode-btn, .remote-mode-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .live-mode-btn:hover { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+    .live-mode-btn.active {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border-color: #f87171;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+    }
+    .remote-mode-btn:hover { border-color: #a855f7; background: rgba(168, 85, 247, 0.15); }
+    .remote-mode-btn.active {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      border-color: #c084fc;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+    }
+    /* Live Banner & Live Presentation Layout */
+    .live-banner {
+      display: none;
+      width: 100%;
+      padding: 5px 12px;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.22), rgba(15, 23, 42, 0.96), rgba(37, 99, 235, 0.2));
+      border-top: 1px solid rgba(248, 113, 113, 0.35);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+    body.live-mode .live-banner { display: flex; }
+    body.live-mode .main-grid { grid-template-columns: 1fr; }
+    body.live-mode #stageCanvas { width: min(100%, calc(74vh * 1.6)); height: auto; margin: 0 auto; }
+    body.live-mode .cue-bottom-card { display: none; }
+    .live-dot {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+      background: #ef4444; box-shadow: 0 0 8px #ef4444;
+      animation: livePulse 1.2s infinite;
+    }
+    @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .room-input {
+      width: 72px;
+      background: #090f1d;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      text-align: center;
+    }
+    .live-toast {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fde047;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+    /* Dedicated Full-Screen Touch Remote Control Deck */
+    #remoteDeck {
+      display: none;
+      max-width: 560px;
+      margin: 10px auto 32px;
+      padding: 0 10px;
+      gap: 10px;
+    }
+    body.remote-mode #remoteDeck { display: grid; }
+    body.remote-mode .container { display: none; }
+    body.remote-mode #lyricsBox { display: none; }
+    .remote-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .remote-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .remote-clock-box {
+      background: #090f1d;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .remote-big-time {
+      font-family: ui-monospace, monospace;
+      font-size: 28px;
+      font-weight: 900;
+      color: #38bdf8;
+      line-height: 1;
+    }
+    .remote-big-play {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 12px;
+      border: 1.5px solid #60a5fa;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+      transition: transform 0.1s;
+    }
+    .remote-big-play:active { transform: scale(0.98); }
+    .remote-big-play.playing {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      border-color: #fbbf24;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.4);
+    }
+    .remote-transport-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .remote-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.12s;
+    }
+    .remote-btn:active { transform: scale(0.96); background: #263556; }
+    .remote-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .remote-sec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .remote-sec-pad {
+      background: #0f172a;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid #38bdf8;
+      border-radius: 9px;
+      padding: 8px 7px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.12s;
+    }
+    .remote-sec-pad:active { transform: scale(0.97); }
+    .remote-sec-pad.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+    .remote-sec-time {
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 900;
+      color: #38bdf8;
+    }
+    .remote-sec-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-top: 2px;
+      line-height: 1.2;
     }
     .mode-pills {
       display: inline-flex; background: #0f172a; border: 1px solid var(--border);
@@ -641,7 +830,7 @@
           <option value="1" selected>1.0x</option>
           <option value="1.25">1.25x</option>
         </select>
-        <button class="view-toggle-btn" id="viewToggleBtn" onclick="togglePerspective()" title="一鍵切換觀眾／Dancer 視角">觀眾View ⇄</button>
+        <button class="view-toggle-btn dancer-active" id="viewToggleBtn" onclick="togglePerspective()" title="一鍵切換觀眾／Dancer 視角">Dancer View ⇄</button>
         <details class="more-menu" id="moreMenu">
           <summary>more ▾</summary>
           <div class="more-menu-panel">
@@ -665,8 +854,29 @@
             <button class="btn" onclick="window.print()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🖨️ 列印分組表</button>
           </div>
         </details>
+        <button class="live-mode-btn" id="liveModeBtn" onclick="toggleLiveMode()" title="開啟 Live 大螢幕模式，接收手機 Remote 遙控">📺 Live</button>
+        <button class="remote-mode-btn" id="remoteModeBtn" onclick="toggleRemoteMode()" title="開啟手機遙控器，遙控 Live 畫面">📱 Remote</button>
       </div>
       <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
+    </div>
+
+    <!-- Live Mode Status & Pairing Strip -->
+    <div class="live-banner" id="liveBanner">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:5px;font-weight:900;color:#fca5a5;">
+          <span class="live-dot"></span> LIVE 大螢幕模式
+        </span>
+        <label style="display:inline-flex;align-items:center;gap:4px;color:#cbd5e1;font-weight:700;">
+          房間碼
+          <input class="room-input" id="liveRoomInput" value="SFA1" maxlength="10" onchange="setLiveRoom(this.value)" />
+        </label>
+        <span id="liveConnStatus" style="font-weight:700;color:#34d399;">🟡 連線中...</span>
+        <span class="live-toast hidden" id="liveCmdToast"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="btn" onclick="copyRemoteLink()" id="copyRemoteBtn" style="padding:3px 9px;font-size:11.5px;">🔗 複製遙控連結</button>
+        <button class="btn" onclick="toggleLiveMode()" style="padding:3px 9px;font-size:11.5px;">✕ 退出 Live</button>
+      </div>
     </div>
 
     <!-- Bottom section of sticky top bar: Light-Color Synced Lyrics & Active Team Header -->
@@ -684,6 +894,77 @@
       <div id="lyricsLines"></div>
     </div>
   </header>
+
+  <!-- Dedicated Mobile Touch Remote Control Deck (shown in Remote Mode) -->
+  <div id="remoteDeck">
+    <div class="remote-card">
+      <div class="remote-status-row">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:15px;font-weight:900;color:#e9d5ff;">📱 LIVE Remote 遙控器</span>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94a3b8;font-weight:700;">
+            房間碼
+            <input class="room-input" id="remoteRoomInput" value="SFA1" maxlength="10" onchange="setLiveRoom(this.value)" />
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="remoteConnStatus" style="font-size:11.5px;font-weight:700;color:#34d399;">🟡 連線中...</span>
+          <button class="btn" onclick="toggleRemoteMode()" style="padding:4px 9px;font-size:11.5px;">✕ 返回</button>
+        </div>
+      </div>
+
+      <div class="remote-clock-box">
+        <div>
+          <div class="remote-big-time" id="remoteClock">0:00 / 2:40</div>
+          <div id="remoteNowSection" style="font-size:12px;font-weight:700;color:#cbd5e1;margin-top:4px;">0:00–0:20 Intro</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="remotePlayState" style="font-size:12px;font-weight:800;color:#fbbf24;">⏸ 已暫停</div>
+          <div id="remoteFeedback" style="font-size:11px;color:#94a3b8;margin-top:3px;">點擊下方按鈕即遙控 Live 畫面</div>
+        </div>
+      </div>
+
+      <button class="remote-big-play" id="remotePlayBtn" onclick="sendRemoteCmd('togglePlay')">▶ 播放 / ⏸ 暫停</button>
+
+      <div class="remote-transport-grid">
+        <button class="remote-btn" onclick="sendRemoteCmd('seek', { sec: 0 })">⏮<br/><span style="font-size:10px;">重頭</span></button>
+        <button class="remote-btn" onclick="sendRemoteCmd('step', { dir: -1 })">⏪<br/><span style="font-size:10px;">上段</span></button>
+        <button class="remote-btn" onclick="sendRemoteCmd('nudge', { delta: -5 })">-5s<br/><span style="font-size:10px;">倒退</span></button>
+        <button class="remote-btn" onclick="sendRemoteCmd('nudge', { delta: 5 })">+5s<br/><span style="font-size:10px;">快進</span></button>
+        <button class="remote-btn" onclick="sendRemoteCmd('step', { dir: 1 })">⏩<br/><span style="font-size:10px;">下段</span></button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <button class="remote-btn" data-rspeed="0.5" onclick="sendRemoteCmd('speed', { rate: 0.5 })">0.5x</button>
+        <button class="remote-btn" data-rspeed="0.75" onclick="sendRemoteCmd('speed', { rate: 0.75 })">0.75x</button>
+        <button class="remote-btn active" data-rspeed="1" onclick="sendRemoteCmd('speed', { rate: 1 })">1.0x</button>
+        <button class="remote-btn" data-rspeed="1.25" onclick="sendRemoteCmd('speed', { rate: 1.25 })">1.25x</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;">
+        <button class="remote-btn" id="remoteViewBtn" onclick="sendRemoteCmd('toggleView')">Dancer View ⇄</button>
+        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: -0.5 })">歌詞 -0.5s</button>
+        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: 0.5 })">歌詞 +0.5s</button>
+      </div>
+
+      <div>
+        <div style="font-size:11.5px;font-weight:700;color:#94a3b8;margin-bottom:5px;">高亮 Live 大螢幕組別：</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;" id="remoteTeamRow">
+          <button class="team-chip active" data-rteam="ALL" onclick="sendRemoteCmd('team', { team: 'ALL' })">全部</button>
+          <button class="team-chip" data-rteam="T1" onclick="sendRemoteCmd('team', { team: 'T1' })"><span class="dot" style="background:var(--t1)"></span>Team 1</button>
+          <button class="team-chip" data-rteam="T2" onclick="sendRemoteCmd('team', { team: 'T2' })"><span class="dot" style="background:var(--t2)"></span>Team 2</button>
+          <button class="team-chip" data-rteam="T3" onclick="sendRemoteCmd('team', { team: 'T3' })"><span class="dot" style="background:var(--t3)"></span>Team 3</button>
+          <button class="team-chip" data-rteam="T4" onclick="sendRemoteCmd('team', { team: 'T4' })"><span class="dot" style="background:var(--t4)"></span>Team 4</button>
+          <button class="team-chip" data-rteam="T5" onclick="sendRemoteCmd('team', { team: 'T5' })"><span class="dot" style="background:var(--t5)"></span>Team 5</button>
+          <button class="team-chip" data-rteam="BEAR" onclick="sendRemoteCmd('team', { team: 'BEAR' })"><span class="dot" style="background:var(--bear)"></span>Bear 🐻</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="remote-card">
+      <div style="font-size:12.5px;font-weight:800;color:#cbd5e1;">⚡ 一鍵跳轉段落（點擊即時控制 Live 畫面）：</div>
+      <div class="remote-sec-grid" id="remoteSecGrid"></div>
+    </div>
+  </div>
 
   <div class="container">
     <div class="main-grid">
@@ -780,7 +1061,7 @@
     </div>
 
     <!-- BOTTOM: Full Cue Sheet & Per-Team Breakdown -->
-    <div class="card">
+    <div class="card cue-bottom-card">
       <div class="tabs">
         <button class="tab-btn active" id="tabCue" onclick="switchTab('cue')">📋 完整總表 (點擊跳轉時間)</button>
         <button class="tab-btn" id="tabTeams" onclick="switchTab('teams')">👥 各組專屬排練攻略 (Team 1–5 &amp; Bear)</button>
@@ -1159,7 +1440,7 @@
       if (dancerMode === "actual") return ACTUAL_TEAM_COUNTS[k] || 6;
       return parseInt(dancerMode, 10) || 6;
     }
-    let perspective = "audience"; // 'audience' | 'dancer'
+    let perspective = "dancer"; // 'audience' | 'dancer'
     let lastSectionId = -1;
     let lastActiveLineIdx = -1;
     let lastFrameTs = performance.now();
@@ -2435,6 +2716,337 @@
       else if (e.code === "ArrowLeft") { e.preventDefault(); jumpTo(currentTime - 3); }
       else if (e.code === "ArrowRight") { e.preventDefault(); jumpTo(currentTime + 3); }
     });
+
+    function positionMoreMenu() {
+      const more = document.getElementById("moreMenu");
+      if (!more || !more.open) return;
+      const panel = more.querySelector(".more-menu-panel");
+      const row = document.querySelector(".header-top-row");
+      if (panel && row) {
+        panel.style.top = Math.round(row.getBoundingClientRect().bottom + 6) + "px";
+      }
+    }
+    const moreMenuEl = document.getElementById("moreMenu");
+    if (moreMenuEl) moreMenuEl.addEventListener("toggle", positionMoreMenu);
+    window.addEventListener("resize", positionMoreMenu);
+
+    // =========================================================================
+    // LIVE DISPLAY MODE & LIVE REMOTE CONTROLLER (BroadcastChannel + HTTPS SSE)
+    // =========================================================================
+    let liveRole = "normal"; // 'normal' | 'live' | 'remote'
+    let liveRoom = "SFA1";
+    try {
+      const savedRoom = localStorage.getItem("sfa_xmas_live_room");
+      if (savedRoom) liveRoom = savedRoom.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10) || "SFA1";
+    } catch (e) {}
+    const LIVE_SENDER_ID = "dev-" + Math.random().toString(36).slice(2, 9);
+    const seenLiveMsgIds = new Set();
+    let liveBC = null;
+    let liveSSE = null;
+    let liveHeartbeatTimer = null;
+    let liveToastTimer = null;
+
+    function buildRemoteSectionPads() {
+      const grid = document.getElementById("remoteSecGrid");
+      if (!grid) return;
+      grid.innerHTML = SECTIONS.map(s => `
+        <button class="remote-sec-pad" id="rpad-${s.id}" style="border-left-color:${s.color};" onclick="sendRemoteCmd('seek', { sec: ${s.start}, label: '${s.timeLabel.split("–")[0]} ${s.song.replace(/'/g, "")}' })">
+          <div class="remote-sec-time">${s.timeLabel.split("–")[0]}</div>
+          <div class="remote-sec-name">${s.song}</div>
+        </button>
+      `).join("");
+    }
+
+    function setLiveConnText(text, color) {
+      ["liveConnStatus", "remoteConnStatus"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = text; el.style.color = color; }
+      });
+    }
+
+    function showLiveToast(msg) {
+      const el = document.getElementById("liveCmdToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(liveToastTimer);
+      liveToastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function closeLiveChannels() {
+      if (liveBC) { try { liveBC.close(); } catch (e) {} liveBC = null; }
+      if (liveSSE) { try { liveSSE.close(); } catch (e) {} liveSSE = null; }
+      if (liveHeartbeatTimer) { clearInterval(liveHeartbeatTimer); liveHeartbeatTimer = null; }
+    }
+
+    function getNtfyTopic() {
+      return "sfa-xmas-medley-2026-" + liveRoom.toLowerCase();
+    }
+
+    function connectLiveChannels() {
+      closeLiveChannels();
+      if (liveRole === "normal") return;
+      setLiveConnText("🟡 連線中...", "#fbbf24");
+
+      // Channel 1: Same-device / multi-tab instant BroadcastChannel (<2ms)
+      if ("BroadcastChannel" in window) {
+        try {
+          liveBC = new BroadcastChannel("sfa-xmas-live-" + liveRoom);
+          liveBC.onmessage = (ev) => handleLivePayload(ev.data);
+        } catch (e) {}
+      }
+
+      // Channel 2: Cross-device HTTPS SSE relay (works across phone 4G/5G & school Wi-Fi!)
+      if ("EventSource" in window && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
+        try {
+          liveSSE = new EventSource(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic())}/sse`);
+          liveSSE.onopen = () => {
+            setLiveConnText(`🟢 已連線 (${liveRoom})`, "#34d399");
+            if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
+            else if (liveRole === "live") broadcastLiveState();
+          };
+          liveSSE.onmessage = (ev) => {
+            try {
+              const wrap = JSON.parse(ev.data);
+              if (wrap && wrap.event === "message" && wrap.message) {
+                const payload = JSON.parse(wrap.message);
+                handleLivePayload(payload);
+              }
+            } catch (e) {}
+          };
+          liveSSE.onerror = () => {
+            // Even if external HTTPS relay is blocked/offline, BroadcastChannel still works locally!
+            setLiveConnText(liveBC ? `🟢 本機同步 (${liveRoom})` : "🟠 重連中...", liveBC ? "#38bdf8" : "#fb923c");
+          };
+        } catch (e) {
+          if (liveBC) setLiveConnText(`🟢 本機同步 (${liveRoom})`, "#38bdf8");
+        }
+      } else if (liveBC) {
+        setLiveConnText(`🟢 本機同步 (${liveRoom})`, "#38bdf8");
+      }
+
+      if (liveRole === "live") {
+        liveHeartbeatTimer = setInterval(() => {
+          if (liveRole === "live") broadcastLiveState();
+        }, 1400);
+        broadcastLiveState();
+      } else if (liveRole === "remote") {
+        sendLivePayload({ type: "cmd", cmd: "ping" });
+      }
+    }
+
+    function sendLivePayload(obj) {
+      const payload = Object.assign({
+        id: LIVE_SENDER_ID + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        sender: LIVE_SENDER_ID,
+        ts: Date.now()
+      }, obj);
+      seenLiveMsgIds.add(payload.id);
+      if (seenLiveMsgIds.size > 200) {
+        const first = seenLiveMsgIds.values().next().value;
+        seenLiveMsgIds.delete(first);
+      }
+      if (liveBC) {
+        try { liveBC.postMessage(payload); } catch (e) {}
+      }
+      if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+        try {
+          fetch(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic())}`, {
+            method: "POST",
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    function broadcastLiveState() {
+      if (liveRole !== "live") return;
+      sendLivePayload({
+        type: "state",
+        t: Number(currentTime.toFixed(2)),
+        playing: isPlaying,
+        rate: playbackRate,
+        view: perspective,
+        team: selectedTeam,
+        offset: lyricSyncOffset
+      });
+    }
+
+    function handleLivePayload(msg) {
+      if (!msg || !msg.id || msg.sender === LIVE_SENDER_ID) return;
+      if (seenLiveMsgIds.has(msg.id)) return;
+      seenLiveMsgIds.add(msg.id);
+
+      // Ignore stale cached commands older than 12 seconds
+      if (msg.type === "cmd" && msg.ts && (Date.now() - msg.ts > 12000)) return;
+
+      if (liveRole === "live" && msg.type === "cmd") {
+        applyRemoteCommand(msg);
+      } else if (liveRole === "remote" && msg.type === "state") {
+        updateRemoteMirrorUI(msg);
+      }
+    }
+
+    function applyRemoteCommand(msg) {
+      const c = msg.cmd;
+      if (c === "play") { startPlayback(); showLiveToast("📱 遙控：▶ 播放"); }
+      else if (c === "pause") { pausePlayback(); showLiveToast("📱 遙控：⏸ 暫停"); }
+      else if (c === "togglePlay") { togglePlay(); showLiveToast(isPlaying ? "📱 遙控：▶ 播放" : "📱 遙控：⏸ 暫停"); }
+      else if (c === "seek") {
+        jumpTo(Number(msg.sec) || 0);
+        showLiveToast(`📱 遙控：跳至 ${msg.label || formatTime(Number(msg.sec) || 0)}`);
+      } else if (c === "nudge") {
+        jumpTo(currentTime + (Number(msg.delta) || 0));
+        showLiveToast(`📱 遙控：${msg.delta > 0 ? "+" : ""}${msg.delta}s`);
+      } else if (c === "step") {
+        stepSection(Number(msg.dir) || 0);
+        showLiveToast(msg.dir > 0 ? "📱 遙控：⏩ 下一段" : "📱 遙控：⏪ 上一段");
+      } else if (c === "speed") {
+        const r = Number(msg.rate) || 1;
+        const sel = document.getElementById("speedSelect");
+        if (sel) sel.value = String(r);
+        setSpeed(r);
+        showLiveToast(`📱 遙控：速度 ${r}x`);
+      } else if (c === "toggleView") {
+        togglePerspective();
+        showLiveToast(`📱 遙控：${perspective === "dancer" ? "Dancer View" : "觀眾View"}`);
+      } else if (c === "team") {
+        selectTeam(msg.team || "ALL");
+        showLiveToast(`📱 遙控：高亮 ${msg.team === "ALL" ? "全部" : (TEAM_META[msg.team]?.name || msg.team)}`);
+      } else if (c === "offset") {
+        adjustLyricOffset(Number(msg.delta) || 0);
+        showLiveToast(`📱 遙控：歌詞微調 ${(lyricSyncOffset > 0 ? "+" : "") + lyricSyncOffset.toFixed(1)}s`);
+      }
+      broadcastLiveState();
+    }
+
+    function sendRemoteCmd(cmd, extra = {}) {
+      if (liveRole !== "remote") return;
+      sendLivePayload(Object.assign({ type: "cmd", cmd }, extra));
+      const fb = document.getElementById("remoteFeedback");
+      const labels = {
+        togglePlay: "▶/⏸ 播放暫停",
+        seek: `跳至 ${extra.label || formatTime(extra.sec || 0)}`,
+        nudge: `${extra.delta > 0 ? "+" : ""}${extra.delta}s`,
+        step: extra.dir > 0 ? "⏩ 下一段" : "⏪ 上一段",
+        speed: `速度 ${extra.rate}x`,
+        toggleView: "切換視角",
+        team: `高亮 ${extra.team === "ALL" ? "全部" : (TEAM_META[extra.team]?.name || extra.team)}`,
+        offset: `歌詞 ${extra.delta > 0 ? "+" : ""}${extra.delta}s`
+      };
+      if (fb) fb.textContent = `✓ 已發送：${labels[cmd] || cmd}`;
+      if (cmd === "speed") {
+        document.querySelectorAll("[data-rspeed]").forEach(b => b.classList.toggle("active", Number(b.dataset.rspeed) === Number(extra.rate)));
+      }
+      if (cmd === "team") {
+        document.querySelectorAll("[data-rteam]").forEach(b => b.classList.toggle("active", b.dataset.rteam === extra.team));
+      }
+    }
+
+    function updateRemoteMirrorUI(st) {
+      const t = Math.max(0, Math.min(TOTAL_DURATION, Number(st.t) || 0));
+      const secIdx = getSectionIndex(t);
+      const sec = SECTIONS[secIdx];
+      const clk = document.getElementById("remoteClock");
+      if (clk) clk.textContent = `${formatTime(t)} / 2:40`;
+      const secLbl = document.getElementById("remoteNowSection");
+      if (secLbl && sec) secLbl.textContent = `${sec.timeLabel} · ${sec.song}`;
+      const ps = document.getElementById("remotePlayState");
+      if (ps) {
+        ps.textContent = st.playing ? "▶ Live 播放中" : "⏸ Live 已暫停";
+        ps.style.color = st.playing ? "#34d399" : "#fbbf24";
+      }
+      const pbtn = document.getElementById("remotePlayBtn");
+      if (pbtn) {
+        pbtn.textContent = st.playing ? "⏸ 暫停 Live 播放" : "▶ 開始 Live 播放";
+        pbtn.classList.toggle("playing", !!st.playing);
+      }
+      const vbtn = document.getElementById("remoteViewBtn");
+      if (vbtn && st.view) {
+        vbtn.textContent = st.view === "dancer" ? "Dancer View ⇄" : "觀眾View ⇄";
+      }
+      if (st.rate) {
+        document.querySelectorAll("[data-rspeed]").forEach(b => b.classList.toggle("active", Number(b.dataset.rspeed) === Number(st.rate)));
+      }
+      if (st.team) {
+        document.querySelectorAll("[data-rteam]").forEach(b => b.classList.toggle("active", b.dataset.rteam === st.team));
+      }
+      SECTIONS.forEach(s => {
+        const pad = document.getElementById(`rpad-${s.id}`);
+        if (pad) pad.classList.toggle("active", s.id === sec.id);
+      });
+    }
+
+    function setLiveRoom(val) {
+      const clean = (val || "SFA1").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10) || "SFA1";
+      liveRoom = clean;
+      try { localStorage.setItem("sfa_xmas_live_room", clean); } catch (e) {}
+      const i1 = document.getElementById("liveRoomInput");
+      const i2 = document.getElementById("remoteRoomInput");
+      if (i1) i1.value = clean;
+      if (i2) i2.value = clean;
+      if (liveRole !== "normal") connectLiveChannels();
+    }
+
+    function setLiveRole(role) {
+      liveRole = role;
+      document.body.classList.toggle("live-mode", role === "live");
+      document.body.classList.toggle("remote-mode", role === "remote");
+      const lBtn = document.getElementById("liveModeBtn");
+      const rBtn = document.getElementById("remoteModeBtn");
+      if (lBtn) {
+        lBtn.classList.toggle("active", role === "live");
+        lBtn.textContent = role === "live" ? "🔴 Live 中" : "📺 Live";
+      }
+      if (rBtn) {
+        rBtn.classList.toggle("active", role === "remote");
+        rBtn.textContent = role === "remote" ? "📱 Remote 中" : "📱 Remote";
+      }
+      const i1 = document.getElementById("liveRoomInput");
+      const i2 = document.getElementById("remoteRoomInput");
+      if (i1) i1.value = liveRoom;
+      if (i2) i2.value = liveRoom;
+
+      if (role === "remote") {
+        pausePlayback(); // Avoid double audio on the controller phone
+        buildRemoteSectionPads();
+      }
+      if (role === "normal") closeLiveChannels();
+      else connectLiveChannels();
+    }
+
+    function toggleLiveMode() {
+      setLiveRole(liveRole === "live" ? "normal" : "live");
+    }
+
+    function toggleRemoteMode() {
+      setLiveRole(liveRole === "remote" ? "normal" : "remote");
+    }
+
+    function copyRemoteLink() {
+      const base = window.location.href.split("?")[0];
+      const url = `${base}?mode=remote&room=${encodeURIComponent(liveRoom)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          const b = document.getElementById("copyRemoteBtn");
+          if (b) { b.textContent = "✓ 已複製遙控連結！"; setTimeout(() => { b.textContent = "🔗 複製遙控連結"; }, 2200); }
+        }).catch(() => window.prompt("複製以下遙控連結傳到手機開啟：", url));
+      } else {
+        window.prompt("複製以下遙控連結傳到手機開啟：", url);
+      }
+    }
+
+    // Auto-launch Live or Remote mode from URL query params (?mode=live&room=SFA1 or ?mode=remote&room=SFA1)
+    (function initLiveFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const r = params.get("room");
+        if (r) setLiveRoom(r);
+        const m = (params.get("mode") || "").toLowerCase();
+        if (m === "live") setLiveRole("live");
+        else if (m === "remote") setLiveRole("remote");
+      } catch (e) {}
+    })();
 
     buildStaticUI();
     updateLyricOffsetLabel();
