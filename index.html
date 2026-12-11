@@ -90,6 +90,7 @@
     }
     @media (max-width: 1080px) {
       .main-grid { grid-template-columns: 1fr; }
+      .video-card { order: -1; }
     }
 
     .card {
@@ -255,23 +256,30 @@
       font-size: 14px; font-weight: 700; color: #38bdf8;
     }
 
-    /* Lyrics Card */
+    /* Lyrics Bar (placed right above the stage grid!) */
     .lyrics-box {
-      padding: 14px 16px;
-      background: #0e1629;
-      border-top: 1px solid var(--border);
-      min-height: 132px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #0d172c, #111f3a);
+      border-bottom: 1px solid var(--border);
     }
     .lyrics-header {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600;
+      font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-weight: 700;
+    }
+    #lyricsLines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: center;
     }
     .lyric-line {
-      font-size: 15px; color: #94a3b8; padding: 2px 0; transition: all 0.2s;
+      font-size: 13.5px; color: #94a3b8; padding: 3px 8px; border-radius: 6px; transition: all 0.2s;
     }
     .lyric-line.active {
-      color: #fff; font-weight: 700; font-size: 16.5px;
-      text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+      color: #fff; font-weight: 800; font-size: 15.5px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
     }
 
     /* My Team Personal Card */
@@ -385,8 +393,8 @@
         <option value="1">每組顯示 1 個代表點</option>
       </select>
       <select id="perspectiveSelect" onchange="updateSettings()" title="舞台視角">
-        <option value="audience">觀眾視角（左＝Stage Left）</option>
-        <option value="dancer">舞者鏡像視角（左右反轉）</option>
+        <option value="audience">觀眾視角（左＝Stage Left · 觀眾在下）</option>
+        <option value="dancer">舞者視角（上下左右 180° 反轉 · 觀眾在上）</option>
       </select>
       <button class="btn" onclick="window.print()">列印分組表</button>
     </div>
@@ -394,8 +402,8 @@
 
   <div class="container">
     <div class="main-grid">
-      <!-- LEFT: Animated 2D Stage Map -->
-      <div class="card">
+      <!-- LEFT (Bottom on mobile): Animated 2D Stage Map + Top Lyrics Bar -->
+      <div class="card stage-card">
         <div class="card-header">
           <div class="card-title">🎭 真實禮堂舞台走位模擬（實尺 11m × 5.9m · 1 格 = 1m）</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted);">
@@ -421,6 +429,15 @@
           <button class="team-chip" data-team="T4" onclick="selectTeam('T4')"><span class="dot" style="background:var(--t4)"></span>Team 4</button>
           <button class="team-chip" data-team="T5" onclick="selectTeam('T5')"><span class="dot" style="background:var(--t5)"></span>Team 5</button>
           <button class="team-chip" data-team="BEAR" onclick="selectTeam('BEAR')"><span class="dot" style="background:var(--bear)"></span>Bear 🐻</button>
+        </div>
+
+        <!-- Synced Lyrics & Action Cues right on top of the stage grid! -->
+        <div class="lyrics-box">
+          <div class="lyrics-header">
+            <span>🎤 同步歌詞 &amp; 動作口令</span>
+            <span id="sectionTimeLabel" style="color:#38bdf8;">0:00 – 0:20</span>
+          </div>
+          <div id="lyricsLines"></div>
         </div>
 
         <div class="stage-wrap">
@@ -454,8 +471,8 @@
         </div>
       </div>
 
-      <!-- RIGHT: Video Player, Controls, Lyrics -->
-      <div class="card">
+      <!-- RIGHT (Top on mobile!): Video Player & Controls -->
+      <div class="card video-card">
         <div class="card-header">
           <div class="card-title">🎬 參考編舞影片 &amp; 歌詞同步</div>
           <a href="https://youtu.be/aOjgZavjXkU" target="_blank" style="font-size:12px;color:#38bdf8;text-decoration:none;">在 YouTube 開啟 ↗</a>
@@ -499,14 +516,6 @@
               <span class="time-readout" id="timeReadout">0:00 / 2:40</span>
             </div>
           </div>
-        </div>
-
-        <div class="lyrics-box">
-          <div class="lyrics-header">
-            <span>🎤 同步歌詞 &amp; 動作口令</span>
-            <span id="sectionTimeLabel">0:00 – 0:20</span>
-          </div>
-          <div id="lyricsLines"></div>
         </div>
       </div>
     </div>
@@ -1165,119 +1174,129 @@
       ctx.globalAlpha = 1;
 
       // True Metric Scale: 11.0m wide x 5.9m deep
+      const isFlipped = (perspective === "dancer"); // true 180° upside-down + left-right dancer perspective!
       const scale = 112; // 112 px per meter
       const stagePxW = STAGE_W_M * scale; // 1232 px
       const stagePxH = STAGE_D_M * scale; // 660.8 px
       const originX = (W - stagePxW) / 2; // 104 px
-      const originY = 104;                // top margin for rulers
+      const originY = isFlipped ? 126 : 104;
 
-      const toScreenX = (mx) => {
-        const eff = perspective === "audience" ? mx : (STAGE_W_M - mx);
-        return originX + eff * scale;
+      const toScreenX = (mx) => originX + (isFlipped ? (STAGE_W_M - mx) : mx) * scale;
+      const toScreenY = (my) => originY + (isFlipped ? (STAGE_D_M - my) : my) * scale;
+      const rectY = (my0, my1) => {
+        const y0 = toScreenY(my0), y1 = toScreenY(my1);
+        return { y: Math.min(y0, y1), h: Math.abs(y1 - y0) };
       };
-      const toScreenY = (my) => originY + my * scale;
 
       const innerX0 = originX + INNER_X0_M * scale;
       const innerX1 = originX + INNER_X1_M * scale;
       const innerW  = (INNER_X1_M - INNER_X0_M) * scale; // 7m = 784 px
-      const apronY  = originY + APRON_Y_M * scale;       // 3.4m down
-      const apronH  = (STAGE_D_M - APRON_Y_M) * scale;   // 2.5m = 280 px
-      const riserH  = RISER_D_M * scale;                 // 1.25m gray risers
+      const apronY  = toScreenY(APRON_Y_M);
       const wingPxW = INNER_X0_M * scale;                // 2.0m = 224 px
 
       const { idx, cur, positions } = getInterpolatedPositions(currentTime);
 
       // 1. Draw Green Backstage Waiting Wings (🟢 綠圈：左右木牆後方待命區，2, 3, 4 等組可隱身等出！)
-      const wingH = APRON_Y_M * scale;
+      const gWingR = rectY(0, APRON_Y_M - 0.13);
       ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
-      roundRect(ctx, originX, originY, wingPxW, wingH - 14, 10);
+      roundRect(ctx, originX, gWingR.y, wingPxW, gWingR.h, 10);
       ctx.fill();
-      roundRect(ctx, innerX1, originY, wingPxW, wingH - 14, 10);
+      roundRect(ctx, innerX1, gWingR.y, wingPxW, gWingR.h, 10);
       ctx.fill();
       ctx.save();
       ctx.strokeStyle = "rgba(52, 211, 153, 0.72)";
       ctx.setLineDash([8, 6]);
       ctx.lineWidth = 2.2;
-      ctx.strokeRect(originX + 2, originY + 2, wingPxW - 4, wingH - 16);
-      ctx.strokeRect(innerX1 + 2, originY + 2, wingPxW - 4, wingH - 16);
+      ctx.strokeRect(originX + 2, gWingR.y + 2, wingPxW - 4, gWingR.h - 4);
+      ctx.strokeRect(innerX1 + 2, gWingR.y + 2, wingPxW - 4, gWingR.h - 4);
       ctx.restore();
 
       // Thin Wooden Proscenium Wall Facade (separating backstage wings from front 2.5m apron)
+      const wallR = rectY(APRON_Y_M - 0.13, APRON_Y_M);
       ctx.fillStyle = "#5c341d";
-      ctx.fillRect(originX, apronY - 14, wingPxW, 14);
-      ctx.fillRect(innerX1, apronY - 14, wingPxW, 14);
+      ctx.fillRect(originX, wallR.y, wingPxW, wallR.h);
+      ctx.fillRect(innerX1, wallR.y, wingPxW, wallR.h);
       ctx.strokeStyle = "#925430";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(originX, apronY - 14, wingPxW, 14);
-      ctx.strokeRect(innerX1, apronY - 14, wingPxW, 14);
+      ctx.strokeRect(originX, wallR.y, wingPxW, wallR.h);
+      ctx.strokeRect(innerX1, wallR.y, wingPxW, wallR.h);
 
-      // Labels + Entry Arrows in Green Backstage Waiting Wings
+      // Labels in Green Backstage Waiting Wings (flipped left/right when in dancer view!)
       ctx.fillStyle = "rgba(110, 231, 183, 0.88)";
-      ctx.font = "800 14px -apple-system, PingFang TC, sans-serif";
+      ctx.font = "800 13.5px -apple-system, PingFang TC, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("🟢 左後台待命區 (2/3/4等出) →", originX + wingPxW / 2, originY + 26);
-      ctx.fillText("← 🟢 右後台待命區 (2/3/4等出)", innerX1 + wingPxW / 2, originY + 26);
+      const wingLblY = isFlipped ? (gWingR.y + gWingR.h - 14) : (gWingR.y + 24);
+      ctx.fillText(isFlipped ? "🟢 右後台待命區 (2/3/4等出) →" : "🟢 左後台待命區 (2/3/4等出) →", originX + wingPxW / 2, wingLblY);
+      ctx.fillText(isFlipped ? "← 🟢 左後台待命區 (2/3/4等出)" : "← 🟢 右後台待命區 (2/3/4等出)", innerX1 + wingPxW / 2, wingLblY);
       ctx.fillStyle = "rgba(253, 230, 138, 0.75)";
       ctx.font = "700 11px -apple-system, PingFang TC, sans-serif";
-      ctx.fillText("木牆柱隔板", originX + wingPxW / 2, apronY - 3);
-      ctx.fillText("木牆柱隔板", innerX1 + wingPxW / 2, apronY - 3);
+      ctx.fillText("木牆柱隔板", originX + wingPxW / 2, wallR.y + wallR.h - 3);
+      ctx.fillText("木牆柱隔板", innerX1 + wingPxW / 2, wallR.y + wallR.h - 3);
 
-      // 2. Draw Walkable T-Shaped Terrazzo Stage Floor (Inner 7m x 3.4m + Front Apron 11m x 2.5m)
+      // 2. Draw Walkable T-Shaped Terrazzo Stage Floor (automatically flips 180° in Dancer View!)
+      const traceStagePerimeter = () => {
+        const pts = [
+          [INNER_X0_M, 0], [INNER_X1_M, 0], [INNER_X1_M, APRON_Y_M],
+          [STAGE_W_M, APRON_Y_M], [STAGE_W_M, STAGE_D_M], [0, STAGE_D_M],
+          [0, APRON_Y_M], [INNER_X0_M, APRON_Y_M]
+        ];
+        ctx.beginPath();
+        pts.forEach((pt, i) => {
+          const px = toScreenX(pt[0]), py = toScreenY(pt[1]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+      };
+
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(innerX0, originY);
-      ctx.lineTo(innerX1, originY);
-      ctx.lineTo(innerX1, apronY);
-      ctx.lineTo(originX + stagePxW, apronY);
-      ctx.lineTo(originX + stagePxW, originY + stagePxH);
-      ctx.lineTo(originX, originY + stagePxH);
-      ctx.lineTo(originX, apronY);
-      ctx.lineTo(innerX0, apronY);
-      ctx.closePath();
+      traceStagePerimeter();
       ctx.fillStyle = "#122036";
       ctx.fill();
 
       // Clip interior features to walkable floor
       ctx.clip();
 
-      // Back Blue Curtain Strip (top edge of inner stage)
+      // Back Blue Curtain Strip
+      const curtainR = rectY(0, 0.13);
       ctx.fillStyle = "#1d4ed8";
-      ctx.fillRect(innerX0, originY, innerW, 14);
+      ctx.fillRect(innerX0, curtainR.y, innerW, curtainR.h);
 
       // Gray Low Risers (活動地台 along back of 7m inner stage)
+      const riserR = rectY(0.13, RISER_D_M);
       ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
-      ctx.fillRect(innerX0 + 18, originY + 14, innerW - 36, riserH - 14);
+      ctx.fillRect(innerX0 + 18, riserR.y, innerW - 36, riserR.h);
       ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(innerX0 + 18, originY + 14, innerW - 36, riserH - 14);
-      // Individual riser seams
+      ctx.strokeRect(innerX0 + 18, riserR.y, innerW - 36, riserR.h);
       for (let rs = 1; rs < 5; rs++) {
         const rx = innerX0 + 18 + (innerW - 36) * (rs / 5);
         ctx.beginPath();
-        ctx.moveTo(rx, originY + 14);
-        ctx.lineTo(rx, originY + riserH);
+        ctx.moveTo(rx, riserR.y);
+        ctx.lineTo(rx, riserR.y + riserR.h);
         ctx.stroke();
       }
       ctx.fillStyle = "rgba(226, 232, 240, 0.65)";
       ctx.font = "700 14px -apple-system, PingFang TC, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("藍幕 · 灰色活動地台 (Risers · 深約 1.25m)", W / 2, originY + 42);
+      ctx.fillText("藍幕 · 灰色活動地台 (Risers · 深約 1.25m)", W / 2, riserR.y + riserR.h * 0.55);
 
-      // Left Backstage Door Marker (matching photo!)
-      const doorX = perspective === "audience" ? innerX0 + 10 : innerX1 - 122;
+      // Left Backstage Door Marker (flips to bottom-right in Dancer View!)
+      const doorR = rectY(0.13, 0.44);
+      const doorX = isFlipped ? (innerX1 - 122) : (innerX0 + 10);
       ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
-      ctx.fillRect(doorX, originY + 14, 112, 34);
+      ctx.fillRect(doorX, doorR.y, 112, doorR.h);
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(doorX, originY + 14, 112, 34);
+      ctx.strokeRect(doorX, doorR.y, 112, doorR.h);
       ctx.fillStyle = "#fde68a";
       ctx.font = "700 12px -apple-system, PingFang TC, sans-serif";
-      ctx.fillText("🚪 後台門入口", doorX + 56, originY + 35);
+      ctx.fillText("🚪 後台門入口", doorX + 56, doorR.y + doorR.h * 0.62);
 
       // Wing standby zone tint on front 2m x 2.5m pockets
+      const apronR = rectY(APRON_Y_M, STAGE_D_M);
       ctx.fillStyle = "rgba(51, 65, 85, 0.30)";
-      ctx.fillRect(originX, apronY, wingPxW, apronH);
-      ctx.fillRect(innerX1, apronY, wingPxW, apronH);
+      ctx.fillRect(originX, apronR.y, wingPxW, apronR.h);
+      ctx.fillRect(innerX1, apronR.y, wingPxW, apronR.h);
 
       // Center spotlight glow
       const spotGrad = ctx.createRadialGradient(W * 0.5, apronY, 0, W * 0.5, apronY, innerW * 0.6);
@@ -1291,24 +1310,23 @@
         ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
         ctx.lineWidth = 1;
         for (let m = 1; m < STAGE_W_M; m++) {
-          const gx = originX + m * scale;
+          const gx = toScreenX(m);
           ctx.beginPath();
           ctx.moveTo(gx, originY); ctx.lineTo(gx, originY + stagePxH);
           ctx.stroke();
         }
         for (let m = 1; m < STAGE_D_M; m++) {
-          const gy = originY + m * scale;
+          const gy = toScreenY(m);
           ctx.beginPath();
           ctx.moveTo(originX, gy); ctx.lineTo(originX + stagePxW, gy);
           ctx.stroke();
         }
-        // Center 5.5m axis dashed guide
         ctx.save();
         ctx.strokeStyle = "rgba(56, 189, 248, 0.30)";
         ctx.setLineDash([6, 6]);
         ctx.beginPath();
-        ctx.moveTo(originX + 5.5 * scale, originY);
-        ctx.lineTo(originX + 5.5 * scale, originY + stagePxH);
+        ctx.moveTo(toScreenX(5.5), originY);
+        ctx.lineTo(toScreenX(5.5), originY + stagePxH);
         ctx.stroke();
         ctx.restore();
       }
@@ -1329,32 +1347,32 @@
       ctx.setLineDash([8, 8]);
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(innerX0, apronY); ctx.lineTo(innerX0, originY + stagePxH);
-      ctx.moveTo(innerX1, apronY); ctx.lineTo(innerX1, originY + stagePxH);
+      ctx.moveTo(innerX0, apronR.y); ctx.lineTo(innerX0, apronR.y + apronR.h);
+      ctx.moveTo(innerX1, apronR.y); ctx.lineTo(innerX1, apronR.y + apronR.h);
       ctx.stroke();
       ctx.restore();
 
       // Front 0.5m Safety Buffer near audience wooden lip & floor speakers
-      const safetyY = originY + (STAGE_D_M - 0.5) * scale;
+      const safetyR = rectY(STAGE_D_M - 0.5, STAGE_D_M);
+      const safetyLineY = toScreenY(STAGE_D_M - 0.5);
       ctx.fillStyle = "rgba(239, 68, 68, 0.14)";
-      ctx.fillRect(originX, safetyY, stagePxW, 0.5 * scale);
+      ctx.fillRect(originX, safetyR.y, stagePxW, safetyR.h);
       ctx.save();
       ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
       ctx.setLineDash([8, 6]);
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(originX, safetyY); ctx.lineTo(originX + stagePxW, safetyY);
+      ctx.moveTo(originX, safetyLineY); ctx.lineTo(originX + stagePxW, safetyLineY);
       ctx.stroke();
       ctx.restore();
       ctx.fillStyle = "rgba(252, 165, 165, 0.85)";
       ctx.font = "700 13px -apple-system, PingFang TC, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("⚠ 台邊 0.5m 安全線（前方有木邊欄及地箱喇叭，切勿踩出）", W / 2, safetyY + 34);
+      ctx.fillText("⚠ 台邊 0.5m 安全線（前方有木邊欄及地箱喇叭，切勿踩出）", W / 2, safetyR.y + safetyR.h * 0.60);
 
       // Special "0:50–1:30 All I Want Full-11m" zigzag guide & banner!
       if (currentTime >= 50 && currentTime < 90) {
         ctx.save();
-        // Subtle zigzag line connecting ① -> ② -> ③ -> ④ -> ⑤ (Bear stays off in right side wing until 2:22!)
         const zz = ["T1", "T2", "T3", "T4", "T5"];
         ctx.strokeStyle = "rgba(199, 210, 254, 0.42)";
         ctx.setLineDash([8, 6]);
@@ -1374,7 +1392,7 @@
           : (currentTime < 63
             ? "🎯 0:56–1:02 (用盡 11m)：③T3 中央主跳 ｜ ④T4 與 ①T1(左翼)・②T2・⑤T5(右翼) 蹲下"
             : "🎯 1:03–1:30 (用盡 11m)：③T3・④T4 中央主跳 ｜ ①T1(左翼)・②T2・⑤T5(右翼) 蹲下（Bear 留台側）");
-        ctx.fillText(aiwBanner, W / 2, originY + 76);
+        ctx.fillText(aiwBanner, W / 2, toScreenY(0.70));
         ctx.restore();
       }
 
@@ -1382,97 +1400,118 @@
       if (currentTime >= 142 && currentTime <= 156) {
         const roadW = 2.2 * scale;
         const roadX = W / 2 - roadW / 2;
-        const roadGrad = ctx.createLinearGradient(0, originY + 50, 0, safetyY);
+        const roadR = rectY(0.50, STAGE_D_M - 0.50);
+        const roadGrad = ctx.createLinearGradient(0, toScreenY(0.50), 0, toScreenY(STAGE_D_M - 0.50));
         roadGrad.addColorStop(0, "rgba(168, 85, 247, 0.14)");
         roadGrad.addColorStop(0.5, "rgba(168, 85, 247, 0.30)");
         roadGrad.addColorStop(1, "rgba(245, 158, 11, 0.32)");
         ctx.fillStyle = roadGrad;
-        ctx.fillRect(roadX, originY + 55, roadW, safetyY - (originY + 55));
+        ctx.fillRect(roadX, roadR.y, roadW, roadR.h);
         ctx.strokeStyle = "rgba(216, 180, 254, 0.75)";
         ctx.setLineDash([10, 8]);
         ctx.lineWidth = 2.5;
-        ctx.strokeRect(roadX, originY + 55, roadW, safetyY - (originY + 55));
+        ctx.strokeRect(roadX, roadR.y, roadW, roadR.h);
         ctx.setLineDash([]);
         ctx.fillStyle = "#f3e8ff";
         ctx.font = "800 17px -apple-system, PingFang TC, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("✨ ROAD FOR THE BEAR (2.2m 寬) ✨", W / 2, originY + 80);
+        ctx.fillText("✨ ROAD FOR THE BEAR (2.2m 寬) ✨", W / 2, toScreenY(0.75));
       }
       ctx.restore(); // end clip
 
       // Crisp Stage Perimeter Outline
-      ctx.beginPath();
-      ctx.moveTo(innerX0, originY);
-      ctx.lineTo(innerX1, originY);
-      ctx.lineTo(innerX1, apronY);
-      ctx.lineTo(originX + stagePxW, apronY);
-      ctx.lineTo(originX + stagePxW, originY + stagePxH);
-      ctx.lineTo(originX, originY + stagePxH);
-      ctx.lineTo(originX, apronY);
-      ctx.lineTo(innerX0, apronY);
-      ctx.closePath();
+      traceStagePerimeter();
       ctx.strokeStyle = "#64748b";
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Stairs Markers on Far Left & Far Right of 11m Apron (matching photo!)
+      // Stairs Markers on Far Left & Far Right of 11m Apron (moves to TOP in Dancer View!)
+      const stairsY = apronR.y + 45;
       ctx.fillStyle = "#1e293b";
       ctx.strokeStyle = "#475569";
       ctx.lineWidth = 1.5;
-      roundRect(ctx, originX - 52, apronY + 40, 44, 150, 8); ctx.fill(); ctx.stroke();
-      roundRect(ctx, originX + stagePxW + 8, apronY + 40, 44, 150, 8); ctx.fill(); ctx.stroke();
+      roundRect(ctx, originX - 52, stairsY, 44, 150, 8); ctx.fill(); ctx.stroke();
+      roundRect(ctx, originX + stagePxW + 8, stairsY, 44, 150, 8); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#94a3b8";
       ctx.font = "700 13px -apple-system, PingFang TC, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("樓", originX - 30, apronY + 106);
-      ctx.fillText("梯", originX - 30, apronY + 128);
-      ctx.fillText("樓", originX + stagePxW + 30, apronY + 106);
-      ctx.fillText("梯", originX + stagePxW + 30, apronY + 128);
+      ctx.fillText("樓", originX - 30, stairsY + 66);
+      ctx.fillText("梯", originX - 30, stairsY + 88);
+      ctx.fillText("樓", originX + stagePxW + 30, stairsY + 66);
+      ctx.fillText("梯", originX + stagePxW + 30, stairsY + 88);
 
-      // Architectural Dimension Rulers (7m, 11m, 3.4m, 2.5m, 2m)
-      const leftLabel = perspective === "audience" ? "STAGE LEFT (左翼 2m×2.5m)" : "STAGE RIGHT (右翼 2m×2.5m)";
-      const rightLabel = perspective === "audience" ? "STAGE RIGHT (右翼 2m×2.5m)" : "STAGE LEFT (左翼 2m×2.5m)";
+      // Architectural Dimension Rulers & Audience Bar (flips cleanly upside down in Dancer View!)
+      const leftWingTxt = isFlipped ? "STAGE RIGHT (舞台右翼 · 舞者左手)" : "STAGE LEFT (左翼 2m×2.5m)";
+      const rightWingTxt = isFlipped ? "STAGE LEFT (舞台左翼 · 舞者右手)" : "STAGE RIGHT (右翼 2m×2.5m)";
 
-      ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m) ──────────▶", W / 2, originY - 46);
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillText("ON STAGE (7m × 5.9m 主表演區)", W / 2, originY - 18);
+      const audGrad = ctx.createLinearGradient(originX, 0, originX + stagePxW, 0);
+      audGrad.addColorStop(0, "#1e293b");
+      audGrad.addColorStop(0.5, "#334155");
+      audGrad.addColorStop(1, "#1e293b");
 
-      ctx.font = "700 15px -apple-system, PingFang TC, sans-serif";
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText(leftLabel, originX + wingPxW / 2, apronY - 12);
-      ctx.fillText(rightLabel, innerX1 + wingPxW / 2, apronY - 12);
+      if (isFlipped) {
+        // DANCER VIEW (180° Flipped): Audience Bar + 11m Front at TOP, 7m Back at BOTTOM!
+        ctx.fillStyle = audGrad;
+        roundRect(ctx, originX + 120, 18, stagePxW - 240, 38, 12);
+        ctx.fill();
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("👀 AUDIENCE（觀眾席在你正前方 · 舞者 180° 視角）", W / 2, 43);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "800 16px -apple-system, PingFang TC, sans-serif";
+        ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY - 40);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "800 17px -apple-system, PingFang TC, sans-serif";
+        ctx.fillText("ON STAGE (7m × 5.9m 主表演區 · 舞台上下已反轉)", W / 2, originY - 14);
+
+        ctx.font = "700 14px -apple-system, PingFang TC, sans-serif";
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(leftWingTxt, originX + wingPxW / 2, originY - 14);
+        ctx.fillText(rightWingTxt, innerX1 + wingPxW / 2, originY - 14);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "800 17px -apple-system, PingFang TC, sans-serif";
+        ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m · 舞者背後) ──────────▶", W / 2, originY + stagePxH + 30);
+      } else {
+        // AUDIENCE VIEW (Normal): 7m Back at TOP, 11m Front + Audience Bar at BOTTOM!
+        ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m) ──────────▶", W / 2, originY - 46);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText("ON STAGE (7m × 5.9m 主表演區)", W / 2, originY - 18);
+
+        ctx.font = "700 15px -apple-system, PingFang TC, sans-serif";
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText(leftWingTxt, originX + wingPxW / 2, apronY - 16);
+        ctx.fillText(rightWingTxt, innerX1 + wingPxW / 2, apronY - 16);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "800 16px -apple-system, PingFang TC, sans-serif";
+        ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY + stagePxH + 26);
+
+        ctx.fillStyle = audGrad;
+        roundRect(ctx, originX + 120, H - 72, stagePxW - 240, 38, 12);
+        ctx.fill();
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
+        ctx.fillText("👀 AUDIENCE（學校禮堂觀眾席方向）", W / 2, H - 47);
+      }
 
       // Right-side depth dimension annotations (3.4m & 2.5m)
       ctx.save();
       ctx.fillStyle = "#fbbf24";
       ctx.font = "700 14px -apple-system, PingFang TC, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("3.4m", innerX1 + 10, originY + (APRON_Y_M * scale) / 2);
-      ctx.fillText("2.5m", originX + stagePxW + 10, apronY + 26);
+      ctx.fillText("3.4m", innerX1 + 10, gWingR.y + gWingR.h / 2);
+      ctx.fillText("2.5m", originX + stagePxW + 10, apronR.y + 26);
       ctx.restore();
-
-      // Bottom 11m Total Width Ruler & Audience Bar
-      ctx.fillStyle = "#38bdf8";
-      ctx.font = "800 16px -apple-system, PingFang TC, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY + stagePxH + 26);
-
-      const audGrad = ctx.createLinearGradient(originX, 0, originX + stagePxW, 0);
-      audGrad.addColorStop(0, "#1e293b");
-      audGrad.addColorStop(0.5, "#334155");
-      audGrad.addColorStop(1, "#1e293b");
-      ctx.fillStyle = audGrad;
-      roundRect(ctx, originX + 120, H - 72, stagePxW - 240, 38, 12);
-      ctx.fill();
-      ctx.fillStyle = "#f1f5f9";
-      ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
-      ctx.fillText("👀 AUDIENCE（學校禮堂觀眾席方向）", W / 2, H - 47);
 
       ctx.fillStyle = "#94a3b8";
       ctx.font = "700 13.5px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "center";
       ctx.fillText("1:1 實尺比例（1格 = 1m × 1m）：真人肩寬 ≈ 0.48m × 厚 0.28m ｜ Bear 偶裝寬 ≈ 0.72m ｜ 前台左右翼各 2.0m × 2.5m（用盡全寬 11.0m）", W / 2, H - 14);
 
       // Next-section movement arrows
@@ -1587,10 +1626,11 @@
           ctx.lineWidth = isActive ? 2.2 : 1.5;
           ctx.stroke();
 
+          const dirSign = isFlipped ? -1 : 1;
           offsetsM.forEach((off, idxD) => {
             drawRealHumanDancer(
-              cx + off[0] * scale,
-              cy + off[1] * scale + bounceY,
+              cx + off[0] * dirSign * scale,
+              cy + off[1] * dirSign * scale + bounceY,
               scale, meta.color, isDown, `${idxD + 1}`, isActive
             );
           });
@@ -1622,8 +1662,9 @@
       // Ending banner overlay at 2:36-2:40
       if (currentTime >= 156) {
         ctx.save();
+        const banY = isFlipped ? (originY + stagePxH - 114) : (originY + 56);
         ctx.fillStyle = "rgba(16, 185, 129, 0.94)";
-        roundRect(ctx, W * 0.5 - 320, originY + 56, 640, 58, 14);
+        roundRect(ctx, W * 0.5 - 320, banY, 640, 58, 14);
         ctx.fill();
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 3;
@@ -1631,7 +1672,7 @@
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 28px -apple-system, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("🎄 ENDING POSE + MERRY CHRISTMAS! 🎉", W * 0.5, originY + 95);
+        ctx.fillText("🎄 ENDING POSE + MERRY CHRISTMAS! 🎉", W * 0.5, banY + 39);
         ctx.restore();
       }
     }
