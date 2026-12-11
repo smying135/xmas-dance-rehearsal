@@ -1366,8 +1366,8 @@
       {
         id: 10, start: 131, end: 142, timeLabel: "2:11–2:21",
         song: "Santa Claus (Part 2)", color: "#60a5fa",
-        stageLeftText: "T3 前左翼 + T1 中左打散企", onStageText: "全員分開打散企（除 Bear 外 5 組 28 人展開 11m 站立互動！）", stageRightText: "T4 前右翼 + T2 中右打散企",
-        summary: "聽到 He sees you when you're sleeping：除 Bear 外全員分開打散企滿 11m 舞台！",
+        stageLeftText: "各組人員打散混企", onStageText: "全員每人自由打散企滿 11m 舞台（不用跟組企！除 Bear 繼續留台側）", stageRightText: "各組人員打散混企",
+        summary: "聽到 He sees you when you're sleeping：除 Bear 外 28 人每人自由打散企滿 11m，唔使一組組企！",
         lyrics: [
           "He sees you when you're sleeping",
           "He knows when you're awake",
@@ -1376,12 +1376,12 @@
         ],
         lyricTimes: [131.0, 133.6, 136.3, 139.0],
         pos: {
-          T1:   { x: 3.10, y: 3.65, status: "active",    zone: "中左打散企 (3.1m)",       note: "聽到 He sees you when you're sleeping 即分開打散企立！" },
-          T2:   { x: 7.90, y: 3.65, status: "active",    zone: "中右打散企 (7.9m)",       note: "聽到 He sees you when you're sleeping 即分開打散企立！" },
-          T3:   { x: 1.15, y: 4.55, status: "active",    zone: "前台左翼打散企 (1.15m)",   note: "前台左翼展開站立打散企（用盡 11m 空間！）" },
-          T4:   { x: 9.85, y: 4.55, status: "active",    zone: "前台右翼打散企 (9.85m)",   note: "前台右翼展開站立打散企（用盡 11m 空間！）" },
-          T5:   { x: 5.50, y: 2.20, status: "active",    zone: "內台後中打散企 (5.5m)",    note: "起身移至內台後中打散企（2:22 稍往左移開出 Bear 星光大道！）" },
-          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",        note: "除 Bear 外全員打散企；Bear 繼續留台側等 2:22 壓軸登場！" }
+          T1:   { x: 5.50, y: 3.80, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
+          T2:   { x: 5.50, y: 3.50, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
+          T3:   { x: 5.50, y: 4.10, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
+          T4:   { x: 5.50, y: 3.30, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
+          T5:   { x: 5.50, y: 3.60, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，2:22 再左右開出 Bear 大道！" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",       note: "除 Bear 外全員打散企；Bear 繼續留台側等 2:22 壓軸登場！" }
         }
       },
       {
@@ -1784,6 +1784,26 @@
 
     function easeInOutCubic(x) {
       return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    // Individual per-dancer scattered stage spots (meters) for 2:11–2:21 ("He sees you when you're sleeping")
+    // All 5 teams mixed individually across full 11m x 5.9m stage (except Bear in right green wing!)
+    const SCATTER_SPOTS = {
+      T1: [[1.70, 4.70], [5.75, 4.75], [10.30, 4.90], [4.05, 3.92], [9.30, 3.78], [2.65, 1.92]],
+      T2: [[3.75, 4.72], [8.75, 4.90], [5.15, 3.72], [2.55, 2.75], [6.55, 2.75], [8.35, 1.90]],
+      T3: [[0.75, 4.85], [6.75, 4.92], [2.95, 3.75], [7.25, 3.75], [10.20, 3.95], [5.50, 1.98]],
+      T4: [[4.75, 4.95], [9.65, 4.68], [1.85, 3.95], [6.20, 3.95], [3.55, 2.05], [7.50, 2.02]],
+      T5: [[2.75, 4.92], [7.75, 4.72], [0.85, 3.85], [8.30, 3.92], [4.45, 2.72], [8.45, 2.70]]
+    };
+
+    function getTeamGroupedMetricSpots(k, posObj, count) {
+      const inWingPocket = (posObj.x < 2.25 || posObj.x > 8.75);
+      const isDown = (posObj.status === "down");
+      const isCompact = (posObj.status === "standby" || isDown || inWingPocket);
+      const dxM = isCompact ? 0.62 : 0.80;
+      const dyM = isDown ? 0.34 : (isCompact ? 0.36 : 0.44);
+      const offs = getMetricHumanOffsets(count, dxM, dyM);
+      return offs.map(o => [posObj.x + o[0], posObj.y + o[1]]);
     }
 
     function getInterpolatedPositions(t) {
@@ -2223,8 +2243,8 @@
       ctx.textAlign = "center";
       ctx.fillText("1:1 實尺比例（1格 = 1m × 1m）：真人肩寬 ≈ 0.48m × 厚 0.28m ｜ Bear 偶裝寬 ≈ 0.72m ｜ 前台左右翼各 2.0m × 2.5m（用盡全寬 11.0m）", W / 2, H - 14);
 
-      // Next-section movement arrows
-      if (document.getElementById("showPathsCheck").checked && idx < SECTIONS.length - 1) {
+      // Next-section movement arrows (skip group-center arrows during individual scatter section 10!)
+      if (document.getElementById("showPathsCheck").checked && idx < SECTIONS.length - 1 && cur.id !== 10 && SECTIONS[idx + 1].id !== 10) {
         const nextSec = SECTIONS[idx + 1];
         Object.keys(TEAM_META).forEach(k => {
           if (selectedTeam !== "ALL" && selectedTeam !== k) return;
@@ -2257,6 +2277,11 @@
 
       // Draw Teams + Bear (scaled realistically to the 11m x 5.9m stage!)
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+      const isScatterCur = (cur.id === 10);
+      const isFromScatter = (cur.id === 11);
+      const scatterElapsed = currentTime - cur.start;
+      const scatterAlpha = easeInOutCubic(Math.min(1, Math.max(0, scatterElapsed / 2.2)));
+
       Object.keys(TEAM_META).forEach(k => {
         const meta = TEAM_META[k];
         const p = positions[k];
@@ -2266,9 +2291,57 @@
         const isActive = (p.status === "active" || p.status === "freestyle" || p.status === "turnR" || p.status === "turnL" || p.status === "pose");
         const isDown = (p.status === "down");
         const isBackstage = (p.status === "backstage");
+        const isIndividualScatter = (k !== "BEAR") && (isScatterCur || (isFromScatter && scatterAlpha < 1));
 
         ctx.save();
         ctx.globalAlpha = isHighlighted ? (isBackstage ? 0.55 : 1.0) : 0.20;
+
+        // Per-individual scattered dancer rendering for 2:11–2:21 (and smooth transition into 2:22!)
+        if (isIndividualScatter) {
+          const count = getTeamDancerCount(k);
+          const scatterSpots = SCATTER_SPOTS[k] || [];
+          const prevSec = SECTIONS[idx - 1];
+          const groupFactor = isScatterCur ? (1 - scatterAlpha) : scatterAlpha;
+          const baseSpots = isScatterCur
+            ? (count === 1 ? [[prevSec.pos[k].x, prevSec.pos[k].y]] : getTeamGroupedMetricSpots(k, prevSec.pos[k], count))
+            : (count === 1 ? [[cur.pos[k].x, cur.pos[k].y]] : getTeamGroupedMetricSpots(k, cur.pos[k], count));
+
+          for (let idxD = 0; idxD < count; idxD++) {
+            const gPt = baseSpots[idxD] || [p.x, p.y];
+            const sPt = scatterSpots[idxD] || gPt;
+            const mx = isScatterCur
+              ? gPt[0] + (sPt[0] - gPt[0]) * scatterAlpha
+              : sPt[0] + (gPt[0] - sPt[0]) * scatterAlpha;
+            const my = isScatterCur
+              ? gPt[1] + (sPt[1] - gPt[1]) * scatterAlpha
+              : sPt[1] + (gPt[1] - sPt[1]) * scatterAlpha;
+            const dx = toScreenX(mx);
+            const dy = toScreenY(my);
+            const bounce = Math.sin(performance.now() / 160 + idxD * 1.4 + mx) * 3.0;
+            const lbl = (count === 1) ? meta.short : `${idxD + 1}`;
+            drawRealHumanDancer(dx, dy + bounce, scale, meta.color, false, lbl, true);
+          }
+
+          // Smoothly fade team name pill back in as dancers re-form for 2:22 Road for the Bear
+          if (isFromScatter && groupFactor > 0.45) {
+            ctx.globalAlpha *= Math.min(1, (groupFactor - 0.45) / 0.55);
+            const pillText = `${meta.name} · ${getStatusBadge(p.status)}`;
+            ctx.font = "800 14px -apple-system, PingFang TC, sans-serif";
+            const tw = ctx.measureText(pillText).width + 16;
+            const labelY = cy + 68;
+            ctx.fillStyle = "rgba(9, 15, 29, 0.92)";
+            roundRect(ctx, cx - tw / 2, labelY - 12, tw, 22, 7);
+            ctx.fill();
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.fillStyle = "#f8fafc";
+            ctx.textAlign = "center";
+            ctx.fillText(pillText, cx, labelY + 4);
+          }
+          ctx.restore();
+          return;
+        }
 
         // Glow ring for active dancers
         if (isActive) {
@@ -2669,7 +2742,7 @@
             return `<span class="active-team-pill ${isDark ? "dark-txt" : ""}" style="background:${m.color};">${m.name}</span>`;
           }).join("");
           const actionText = activeKeys.length > 0
-            ? (cur.id === 14 ? "✨ Ending Pose + Merry Christmas!" : (cur.id === 12 ? "↻ 舉手右轉 + Bear 前進" : (cur.id === 13 ? "↺ 舉手左轉 + Bear C位" : (cur.id === 10 ? "🌟 全員分開打散企（除 Bear）" : (cur.pos[activeKeys[0]].status === "freestyle" ? "★ Freestyle 主秀" : "⭐ 主跳 On Stage")))))
+            ? (cur.id === 14 ? "✨ Ending Pose + Merry Christmas!" : (cur.id === 12 ? "↻ 舉手右轉 + Bear 前進" : (cur.id === 13 ? "↺ 舉手左轉 + Bear C位" : (cur.id === 10 ? "🌟 全員每人打散企（不用跟組 · 除 Bear）" : (cur.pos[activeKeys[0]].status === "freestyle" ? "★ Freestyle 主秀" : "⭐ 主跳 On Stage")))))
             : `🚶 換位準備 · ${cur.song}`;
           teamHeaderEl.innerHTML = `${pillsHtml}<span class="active-team-action">${actionText}</span>`;
         }
