@@ -91,6 +91,7 @@
       .top-title { font-size: 13px; }
       .top-btn-icon { padding: 3px 6px; font-size: 11.5px; }
       .top-play-btn { padding: 4px 9px; font-size: 12px; }
+      #hint3dCam { display: none; }
       .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
       .top-time-pill { font-size: 16.5px; }
     }
@@ -255,6 +256,7 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     body.live-mode .live-banner { display: flex; }
+    body.live-mode #liveModeBtn { display: none; }
     body.live-mode .cue-bottom-card { display: none; }
     .live-dot {
       display: inline-block; width: 9px; height: 9px; border-radius: 50%;
@@ -395,6 +397,9 @@
     body.remote-mode #remoteDeck { display: grid; }
     body.remote-mode .container { display: none; }
     body.remote-mode #lyricsBox { display: none; }
+    body.remote-mode .header-top-row { display: none; }
+    body.remote-mode .live-banner { display: none; }
+    body.remote-mode header { position: static; background: transparent; box-shadow: none; }
     .remote-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -629,6 +634,20 @@
     .main-grid.theater-mode #stageCanvas {
       width: min(100%, calc(82vh * 1.6));
       height: auto;
+      margin: 0 auto;
+    }
+    .main-grid.youtube-theater-mode {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .main-grid.youtube-theater-mode .split-divider {
+      display: none;
+    }
+    .main-grid.youtube-theater-mode .video-card {
+      order: -1;
+    }
+    .main-grid.youtube-theater-mode .video-box {
+      width: min(100%, calc(78vh * 16 / 9));
       margin: 0 auto;
     }
     @media (max-width: 1080px) {
@@ -953,6 +972,7 @@
     }
     @media (max-width: 720px) {
       .top-play-btn { padding: 4px 9px; font-size: 12px; }
+      #hint3dCam { display: none; }
       .top-time-pill { font-size: 16.5px; }
       .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
       .top-btn-icon { padding: 3px 6px; font-size: 11.5px; }
@@ -1070,9 +1090,10 @@
           <option value="1" selected>1.0x</option>
           <option value="1.25">1.25x</option>
         </select>
-        <button class="view-toggle-btn dancer-active" id="viewToggleBtn" onclick="togglePerspective()" title="一鍵切換觀眾／Dancer 視角">Dancer View ⇄</button>
+        <button class="view-toggle-btn dancer-active" id="viewToggleBtn" onclick="togglePerspective()" title="一鍵切換 Mirror On（舞者視角）／Mirror Off（觀眾視角）">Mirror On ⇄</button>
         <button type="button" class="dim-toggle-btn is-3d" id="stageDimToggleBtn" onclick="toggleStageDim()" title="一鍵切換 2D 平面走位圖 / 3D 立體舞台視角">🧊 3D ⇄ 2D</button>
         <button class="btn" id="theaterBtn" onclick="toggleTheaterMode()" style="padding:4px 8px;font-size:11.5px;white-space:nowrap;">⛶ 全寬大舞台</button>
+        <button class="btn" id="ytTheaterBtn" onclick="toggleYoutubeTheaterMode()" style="padding:4px 8px;font-size:11.5px;white-space:nowrap;">⛶ 全寬YouTube</button>
         <details class="more-menu" id="moreMenu">
           <summary>more ▾</summary>
           <div class="more-menu-panel">
@@ -1124,7 +1145,6 @@
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <button class="btn" onclick="unlockLiveAudio()" id="unlockAudioBtn" style="padding:3px 9px;font-size:11.5px;background:#065f46;border-color:#10b981;color:#fff;">🔊 解鎖音效</button>
         <button class="btn" onclick="toggleQrModal()" style="padding:3px 9px;font-size:11.5px;">📷 QR 碼</button>
-        <button class="btn" onclick="copyRemoteLink()" id="copyRemoteBtn" style="padding:3px 9px;font-size:11.5px;">🔗 複製遙控連結</button>
         <button class="btn" onclick="toggleLiveMode()" style="padding:3px 9px;font-size:11.5px;">✕ 退出 Live</button>
       </div>
     </div>
@@ -1158,6 +1178,7 @@
           <img id="liveQrImg" alt="Remote QR Code" width="180" height="180" style="display:block;" />
         </div>
         <div style="font-size:11px;color:#94a3b8;word-break:break-all;margin-bottom:10px;" id="qrUrlPreview"></div>
+        <button class="btn" id="copyRemoteBtn" onclick="copyRemoteLink()" style="width:100%;margin-bottom:6px;background:rgba(168,85,247,0.18);border-color:#a855f7;color:#f3e8ff;">🔗 複製遙控連結（給手機 Remote）</button>
         <button class="btn" id="copyViewerLinkBtn" onclick="copyViewerLink()" style="width:100%;margin-bottom:7px;background:rgba(56,189,248,0.16);border-color:#38bdf8;color:#e0f2fe;">👥 複製同步觀看連結（多螢幕 Live）</button>
         <button class="btn primary" onclick="toggleQrModal()" style="width:100%;">關閉</button>
       </div>
@@ -1184,17 +1205,15 @@
     <div class="remote-card">
       <div class="remote-status-row">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span style="font-size:15px;font-weight:900;color:#e9d5ff;">📱 LIVE Remote 遙控器</span>
+          <span style="font-size:15px;font-weight:900;color:#e9d5ff;">🎄📱 LIVE Remote 遙控器</span>
           <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94a3b8;font-weight:700;">
             房間
             <button type="button" class="btn room-count-btn" id="remoteRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 有30 間空房</button>
             <input class="room-input" id="remoteRoomInput" value="" maxlength="10" placeholder="Team1A" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
           </span>
-          <button class="btn primary" onclick="setLiveRoom(document.getElementById('remoteRoomInput').value)" style="padding:3px 8px;font-size:11px;">連線</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span id="remoteConnStatus" style="font-size:11.5px;font-weight:700;color:#fbbf24;">🟡 等待 Live 畫面...</span>
-          <button class="btn" onclick="openLiveWindow()" style="padding:4px 8px;font-size:11px;" title="在新分頁打開 Live 大螢幕">📺 開 Live</button>
           <button class="btn" onclick="toggleRemoteMode()" style="padding:4px 9px;font-size:11.5px;">✕ 返回</button>
         </div>
       </div>
@@ -1233,10 +1252,15 @@
       </div>
 
       <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,0.85fr);gap:5px;">
-        <button class="remote-btn" id="remoteViewBtn" onclick="sendRemoteCmd('toggleView')">Dancer View ⇄</button>
+        <button class="remote-btn" id="remoteViewBtn" onclick="sendRemoteCmd('toggleView')">Mirror On ⇄</button>
         <button class="remote-btn" id="remoteDimBtn" onclick="sendRemoteCmd('toggleDim')">🧊 3D ⇄ 2D</button>
         <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: -0.5 })">詞 -0.5s</button>
         <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: 0.5 })">詞 +0.5s</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
+        <button class="remote-btn" id="remoteStageFullBtn" onclick="sendRemoteCmd('toggleTheater')">⛶ 全寬大舞台</button>
+        <button class="remote-btn" id="remoteYtFullBtn" onclick="sendRemoteCmd('toggleYtTheater')">⛶ 全寬YouTube</button>
       </div>
 
       <div>
@@ -1333,7 +1357,7 @@
             <div class="big-clock" id="bigClock">0:00.0</div>
             <div class="song-badge" id="timerSongBadge">Intro — Wave Hello</div>
             <div class="local-drop">
-              可直接使用下方播放／倍速／單段循環來練習走位，或按上方「載入本機影片/音樂」匯入 MP4/MP3 同步！
+              使用上方播放／倍速控制排練，或於「more」切換本機影片／YouTube 同步！
             </div>
           </div>
         </div>
@@ -1992,7 +2016,7 @@
       const btn = document.getElementById("viewToggleBtn");
       if (btn) {
         const isDancer = (perspective === "dancer");
-        btn.textContent = isDancer ? "Dancer View ⇄" : "觀眾View ⇄";
+        btn.textContent = isDancer ? "Mirror On ⇄" : "Mirror Off ⇄";
         btn.classList.toggle("dancer-active", isDancer);
       }
       drawStage();
@@ -2009,16 +2033,59 @@
       if (more && more.open && !more.contains(e.target)) more.open = false;
     });
 
+    function getLayoutMode() {
+      const grid = document.querySelector(".main-grid");
+      if (!grid) return "split";
+      if (grid.classList.contains("theater-mode")) return "stage";
+      if (grid.classList.contains("youtube-theater-mode")) return "youtube";
+      return "split";
+    }
+
+    function applyLayoutModeUI(mode) {
+      const grid = document.querySelector(".main-grid");
+      if (grid) {
+        grid.classList.toggle("theater-mode", mode === "stage");
+        grid.classList.toggle("youtube-theater-mode", mode === "youtube");
+      }
+      const stBtn = document.getElementById("theaterBtn");
+      if (stBtn) {
+        stBtn.textContent = mode === "stage" ? "◫ 恢復並排" : "⛶ 全寬大舞台";
+        stBtn.classList.toggle("active-toggle", mode === "stage");
+      }
+      const ytBtn = document.getElementById("ytTheaterBtn");
+      if (ytBtn) {
+        ytBtn.textContent = mode === "youtube" ? "◫ 恢復並排" : "⛶ 全寬YouTube";
+        ytBtn.classList.toggle("active-toggle", mode === "youtube");
+      }
+      const rSt = document.getElementById("remoteStageFullBtn");
+      if (rSt) {
+        rSt.textContent = mode === "stage" ? "◫ 恢復並排" : "⛶ 全寬大舞台";
+        rSt.classList.toggle("active", mode === "stage");
+      }
+      const rYt = document.getElementById("remoteYtFullBtn");
+      if (rYt) {
+        rYt.textContent = mode === "youtube" ? "◫ 恢復並排" : "⛶ 全寬YouTube";
+        rYt.classList.toggle("active", mode === "youtube");
+      }
+    }
+
     function toggleTheaterMode(fromRemote = false) {
       if (liveRole === "remote" && !fromRemote) {
         sendRemoteCmd("toggleTheater");
         return;
       }
-      const grid = document.querySelector(".main-grid");
-      const btn = document.getElementById("theaterBtn");
-      const active = grid.classList.toggle("theater-mode");
-      btn.textContent = active ? "◫ 恢復左右並排" : "⛶ 全寬大舞台";
-      btn.classList.toggle("active-toggle", active);
+      const next = (getLayoutMode() === "stage") ? "split" : "stage";
+      applyLayoutModeUI(next);
+      if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
+    }
+
+    function toggleYoutubeTheaterMode(fromRemote = false) {
+      if (liveRole === "remote" && !fromRemote) {
+        sendRemoteCmd("toggleYtTheater");
+        return;
+      }
+      const next = (getLayoutMode() === "youtube") ? "split" : "youtube";
+      applyLayoutModeUI(next);
       if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
     }
 
@@ -2957,8 +3024,8 @@
       // Compact View HUD Badge (top-left of canvas)
       ctx.save();
       const hudText = isTopView
-        ? (isFlipped ? "🗺️ 2D 俯視（3D 頂視角）· Dancer View" : "🗺️ 2D 俯視（3D 頂視角）· 觀眾視角")
-        : (isFlipped ? "🧊 3D 舞台 · Dancer View（面向觀眾）" : "🧊 3D 舞台 · 觀眾視角（面向舞台）");
+        ? (isFlipped ? "🗺️ 2D 俯視（3D 頂視角）· Mirror On" : "🗺️ 2D 俯視（3D 頂視角）· Mirror Off")
+        : (isFlipped ? "🧊 3D 舞台 · Mirror On（面向觀眾）" : "🧊 3D 舞台 · Mirror Off（面向舞台）");
       ctx.font = "800 13px -apple-system, PingFang TC, sans-serif";
       const htw = ctx.measureText(hudText).width + 20;
       ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
@@ -4627,8 +4694,8 @@
         activeRemoteId = null;
       }
       const tRounded = Number(currentTime.toFixed(1));
-      const isTheater = !!document.querySelector(".main-grid")?.classList.contains("theater-mode");
-      const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${stageViewDim}|${isTheater}|${selectedTeam}|${lyricSyncOffset}|${activeRemoteId || ""}`;
+      const layoutMode = getLayoutMode();
+      const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${stageViewDim}|${layoutMode}|${selectedTeam}|${lyricSyncOffset}|${activeRemoteId || ""}`;
       if (!force && !fromCmd && sig === lastBroadcastSig && (now - lastBroadcastWall < 6000)) return;
       lastBroadcastSig = sig;
       lastBroadcastWall = now;
@@ -4640,7 +4707,8 @@
         rate: playbackRate,
         view: perspective,
         dim: stageViewDim,
-        theater: isTheater,
+        layout: layoutMode,
+        theater: layoutMode === "stage",
         team: selectedTeam,
         offset: lyricSyncOffset,
         controllerId: activeRemoteId || ""
@@ -4663,10 +4731,10 @@
       }
       if (st.view && st.view !== perspective) togglePerspective(true);
       if (st.dim && st.dim !== stageViewDim) toggleStageDim(st.dim, true);
-      if (typeof st.theater === "boolean") {
-        const grid = document.querySelector(".main-grid");
-        const curTh = !!(grid && grid.classList.contains("theater-mode"));
-        if (curTh !== st.theater) toggleTheaterMode(true);
+      if (st.layout && st.layout !== getLayoutMode()) {
+        applyLayoutModeUI(st.layout);
+      } else if (typeof st.theater === "boolean" && !st.layout) {
+        applyLayoutModeUI(st.theater ? "stage" : "split");
       }
       if (st.team && st.team !== selectedTeam) selectTeam(st.team);
       if (typeof st.offset === "number" && Math.abs(st.offset - lyricSyncOffset) > 0.05) {
@@ -4881,14 +4949,18 @@
         showLiveToast(`📱 遙控：速度 ${r}x`);
       } else if (c === "toggleView") {
         togglePerspective(true);
-        showLiveToast(`📱 遙控：${perspective === "dancer" ? "Dancer View" : "觀眾View"}`);
+        showLiveToast(`📱 遙控：${perspective === "dancer" ? "Mirror On" : "Mirror Off"}`);
       } else if (c === "toggleDim") {
         toggleStageDim(null, true);
         showLiveToast(`📱 遙控：${stageViewDim === "3d" ? "🧊 3D 舞台" : "🗺️ 2D 俯視"}`);
       } else if (c === "toggleTheater") {
         toggleTheaterMode(true);
-        const active = !!document.querySelector(".main-grid")?.classList.contains("theater-mode");
-        showLiveToast(`📱 遙控：${active ? "⛶ 全寬大舞台" : "◫ 左右並排"}`);
+        const m = getLayoutMode();
+        showLiveToast(`📱 遙控：${m === "stage" ? "⛶ 全寬大舞台" : "◫ 恢復並排"}`);
+      } else if (c === "toggleYtTheater") {
+        toggleYoutubeTheaterMode(true);
+        const m = getLayoutMode();
+        showLiveToast(`📱 遙控：${m === "youtube" ? "⛶ 全寬YouTube" : "◫ 恢復並排"}`);
       } else if (c === "team") {
         selectTeam(msg.team || "ALL");
         showLiveToast(`📱 遙控：高亮 ${msg.team === "ALL" ? "全部" : (TEAM_META[msg.team]?.name || msg.team)}`);
@@ -4941,6 +5013,7 @@
         toggleView: "切換視角",
         toggleDim: "切換 3D / 2D",
         toggleTheater: "切換全寬大舞台",
+        toggleYtTheater: "切換全寬YouTube",
         team: `高亮 ${extra.team === "ALL" ? "全部" : (TEAM_META[extra.team]?.name || extra.team)}`,
         offset: `歌詞 ${extra.delta > 0 ? "+" : ""}${extra.delta}s`
       };
@@ -5004,10 +5077,10 @@
         lastRemoteMirror.view = st.view;
         const isDancer = (st.view === "dancer");
         const vbtn = document.getElementById("remoteViewBtn");
-        if (vbtn) vbtn.textContent = isDancer ? "Dancer View ⇄" : "觀眾View ⇄";
+        if (vbtn) vbtn.textContent = isDancer ? "Mirror On ⇄" : "Mirror Off ⇄";
         const topV = document.getElementById("viewToggleBtn");
         if (topV) {
-          topV.textContent = isDancer ? "Dancer View ⇄" : "觀眾View ⇄";
+          topV.textContent = isDancer ? "Mirror On ⇄" : "Mirror Off ⇄";
           topV.classList.toggle("dancer-active", isDancer);
         }
       }
@@ -5022,13 +5095,10 @@
           topD.classList.toggle("is-3d", is3D);
         }
       }
-      if (typeof st.theater === "boolean" && lastRemoteMirror.theater !== st.theater) {
-        lastRemoteMirror.theater = st.theater;
-        const tbtn = document.getElementById("theaterBtn");
-        if (tbtn) {
-          tbtn.textContent = st.theater ? "◫ 恢復左右並排" : "⛶ 全寬大舞台";
-          tbtn.classList.toggle("active-toggle", st.theater);
-        }
+      const nextLayout = st.layout || (typeof st.theater === "boolean" ? (st.theater ? "stage" : "split") : null);
+      if (nextLayout && lastRemoteMirror.layout !== nextLayout) {
+        lastRemoteMirror.layout = nextLayout;
+        applyLayoutModeUI(nextLayout);
       }
       if (st.rate && lastRemoteMirror.rate !== st.rate) {
         lastRemoteMirror.rate = st.rate;
@@ -5583,12 +5653,14 @@
     }
 
     function copyRemoteLink() {
+      const codeEl = document.getElementById("qrRoomCode");
+      const targetRoom = (codeEl && codeEl.textContent) || liveRoom || "Team1A";
       const base = window.location.href.split("?")[0];
-      const url = `${base}?mode=remote&room=${encodeURIComponent(liveRoom)}`;
+      const url = `${base}?mode=remote&room=${encodeURIComponent(targetRoom)}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => {
           const b = document.getElementById("copyRemoteBtn");
-          if (b) { b.textContent = "✓ 已複製遙控連結！"; setTimeout(() => { b.textContent = "🔗 複製遙控連結"; }, 2200); }
+          if (b) { b.textContent = "✓ 已複製遙控連結！"; setTimeout(() => { b.textContent = "🔗 複製遙控連結（給手機 Remote）"; }, 2200); }
         }).catch(() => window.prompt("複製以下遙控連結傳到手機開啟：", url));
       } else {
         window.prompt("複製以下遙控連結傳到手機開啟：", url);
@@ -5629,7 +5701,7 @@
 
       let dragging = false;
       divider.addEventListener("pointerdown", (e) => {
-        if (window.innerWidth <= 1080 || grid.classList.contains("theater-mode")) return;
+        if (window.innerWidth <= 1080 || grid.classList.contains("theater-mode") || grid.classList.contains("youtube-theater-mode")) return;
         dragging = true;
         document.body.classList.add("is-resizing");
         if (divider.setPointerCapture) {
