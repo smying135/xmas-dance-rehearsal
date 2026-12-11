@@ -208,8 +208,6 @@
       font-size: 12px;
     }
     body.live-mode .live-banner { display: flex; }
-    body.live-mode .main-grid { grid-template-columns: 1fr; }
-    body.live-mode #stageCanvas { width: min(100%, calc(74vh * 1.6)); height: auto; margin: 0 auto; }
     body.live-mode .cue-bottom-card { display: none; }
     .live-dot {
       display: inline-block; width: 9px; height: 9px; border-radius: 50%;
@@ -380,15 +378,51 @@
       gap: 10px;
     }
 
-    /* Main Grid: Large Stage + Compact Video Sidebar */
+    /* Main Grid: Adjustable Split between Left (Stage) & Right (YouTube) */
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.95fr) minmax(340px, 0.95fr);
-      gap: 16px;
+      grid-template-columns: minmax(360px, var(--left-col, 66%)) 14px minmax(260px, 1fr);
+      gap: 0;
       align-items: start;
+    }
+    .split-divider {
+      width: 14px;
+      align-self: stretch;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      touch-action: none;
+      position: relative;
+    }
+    .split-divider::after {
+      content: "";
+      width: 4px;
+      height: 64px;
+      border-radius: 999px;
+      background: #334155;
+      transition: background 0.15s, height 0.15s, box-shadow 0.15s;
+    }
+    .split-divider:hover::after,
+    body.is-resizing .split-divider::after {
+      background: #38bdf8;
+      height: 96px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    }
+    body.is-resizing {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
+    body.is-resizing iframe {
+      pointer-events: none !important;
     }
     .main-grid.theater-mode {
       grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .main-grid.theater-mode .split-divider {
+      display: none;
     }
     .main-grid.theater-mode #stageCanvas {
       width: min(100%, calc(82vh * 1.6));
@@ -396,7 +430,8 @@
       margin: 0 auto;
     }
     @media (max-width: 1080px) {
-      .main-grid { grid-template-columns: 1fr; }
+      .main-grid { grid-template-columns: 1fr; gap: 14px; }
+      .split-divider { display: none; }
       .video-card { order: -1; }
     }
 
@@ -497,27 +532,14 @@
     .cue-next-val { font-size: 13px; font-weight: 700; color: #fff; }
 
     /* Video & Lyrics Panel */
-    .video-card {
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      border-radius: 0;
-    }
     .video-card .card-header {
       display: none;
-    }
-    .video-card .controls {
-      border-top: none;
-      background: transparent;
-      padding: 8px 2px 0;
     }
     .video-box {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
-      border-radius: 8px;
-      overflow: hidden;
     }
     #ytPlayer, #localVideo {
       width: 100%; height: 100%; border: none; display: block;
@@ -1046,6 +1068,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Draggable Desktop Splitter between Left (Stage) and Right (YouTube) -->
+      <div class="split-divider" id="splitDivider" title="左右拖拉調整舞台與影片寬度比例（雙擊重設）"></div>
 
       <!-- RIGHT (Top on mobile!): Video Player & Controls -->
       <div class="card video-card">
@@ -3364,6 +3389,50 @@
         if (m === "live") setLiveRole("live");
         else if (m === "remote") setLiveRole("remote");
       } catch (e) {}
+    })();
+
+    // Draggable Desktop Splitter between Left (Stage) and Right (YouTube)
+    (function initSplitResizer() {
+      const grid = document.querySelector(".main-grid");
+      const divider = document.getElementById("splitDivider");
+      if (!grid || !divider) return;
+      const applySplitPct = (pct) => {
+        const clamped = Math.max(35, Math.min(82, pct));
+        grid.style.setProperty("--left-col", clamped.toFixed(2) + "%");
+        try { localStorage.setItem("sfa_xmas_split_pct", clamped.toFixed(2)); } catch (e) {}
+      };
+      try {
+        const saved = parseFloat(localStorage.getItem("sfa_xmas_split_pct"));
+        if (!isNaN(saved) && saved >= 35 && saved <= 82) {
+          grid.style.setProperty("--left-col", saved.toFixed(2) + "%");
+        }
+      } catch (e) {}
+
+      let dragging = false;
+      divider.addEventListener("pointerdown", (e) => {
+        if (window.innerWidth <= 1080 || grid.classList.contains("theater-mode")) return;
+        dragging = true;
+        document.body.classList.add("is-resizing");
+        if (divider.setPointerCapture) {
+          try { divider.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        e.preventDefault();
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const rect = grid.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = ((e.clientX - rect.left) / rect.width) * 100;
+        applySplitPct(pct);
+      });
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        document.body.classList.remove("is-resizing");
+      };
+      window.addEventListener("pointerup", stopDrag);
+      window.addEventListener("pointercancel", stopDrag);
+      divider.addEventListener("dblclick", () => applySplitPct(66));
     })();
 
     buildStaticUI();
