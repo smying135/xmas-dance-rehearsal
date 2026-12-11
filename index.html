@@ -6,26 +6,27 @@
   <title>SFA Xmas Medley 5組舞者排練系統 | Stage Formation & Rehearsal Studio</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #131c31;
-      --panel-2: #19243d;
-      --border: #283655;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
+      --bg: #000000;
+      --panel: #1c1c1e;
+      --panel-2: #2c2c2e;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f5f7;
+      --muted: #98989d;
+      --accent: #ff9f0a;
       --t1: #ef4444;
       --t2: #f97316;
       --t3: #ec4899;
       --t4: #06b6d4;
       --t5: #eab308;
       --bear: #a855f7;
-      --xmas-green: #10b981;
+      --xmas-green: #30d158;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { max-width: 100%; overflow-x: clip; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top center, #172542 0%, var(--bg) 65%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background: radial-gradient(circle at top center, #151519 0%, #000000 72%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
@@ -33,12 +34,12 @@
     header {
       display: flex;
       flex-direction: column;
-      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      background: linear-gradient(180deg, #1c1c1e 0%, #161618 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       position: sticky;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
     .header-top-row {
       display: flex;
@@ -102,45 +103,48 @@
       align-items: center;
     }
     .top-btn-icon {
-      background: rgba(30, 41, 59, 0.92);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.26);
-      padding: 5px 9px;
-      border-radius: 8px;
+      background: #2c2c2e;
+      color: #f5f5f7;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
     }
-    .top-btn-icon:hover { background: #334155; border-color: #60a5fa; color: #fff; }
+    .top-btn-icon:hover { background: #3a3a3c; border-color: rgba(255, 255, 255, 0.28); color: #fff; }
     .header-row-4 select,
     .header-row-4 .btn {
-      background: rgba(30, 41, 59, 0.88);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 8px;
+      background: #2c2c2e;
+      color: #e5e5ea;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
       transition: all 0.15s;
     }
     .header-row-4 select:hover,
     .header-row-4 .btn:hover {
-      background: #334155;
-      border-color: rgba(125, 211, 252, 0.5);
-      color: #f8fafc;
+      background: #3a3a3c;
+      border-color: rgba(100, 210, 255, 0.45);
+      color: #ffffff;
     }
     .top-step-lg {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #ffffff;
-      border: 1px solid rgba(252, 211, 77, 0.72);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 159, 10, 0.18);
+      color: #ffb340;
+      border: 1px solid rgba(255, 159, 10, 0.45);
       padding: 10px 22px;
       font-size: 16.5px;
       font-weight: 900;
-      border-radius: 10px;
-      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.34);
+      border-radius: 14px;
+      box-shadow: none;
     }
     .top-step-lg:hover {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      border-color: #fde68a;
-      filter: brightness(1.06);
+      background: rgba(255, 159, 10, 0.28);
+      border-color: rgba(255, 179, 64, 0.72);
+      color: #ffd180;
       transform: translateY(-1px);
     }
     @media (max-width: 720px) {
@@ -157,11 +161,11 @@
       .top-time-pill { font-size: 18px; }
     }
     .view-toggle-btn {
-      background: rgba(30, 41, 59, 0.88);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      padding: 4px 9px;
-      border-radius: 8px;
+      background: #2c2c2e;
+      color: #e5e5ea;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 11px;
+      border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
@@ -171,11 +175,11 @@
       transition: all 0.15s;
       white-space: nowrap;
     }
-    .view-toggle-btn:hover { background: #334155; border-color: rgba(125, 211, 252, 0.55); color: #f8fafc; }
+    .view-toggle-btn:hover { background: #3a3a3c; border-color: rgba(100, 210, 255, 0.45); color: #fff; }
     .view-toggle-btn.dancer-active {
-      background: rgba(14, 165, 233, 0.16);
-      border-color: rgba(56, 189, 248, 0.55);
-      color: #7dd3fc;
+      background: rgba(10, 132, 255, 0.22);
+      border-color: rgba(100, 210, 255, 0.55);
+      color: #64d2ff;
     }
     details.more-menu {
       position: relative;
@@ -183,13 +187,13 @@
     details.more-menu summary {
       list-style: none;
       cursor: pointer;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
       font-size: 11.5px;
       font-weight: 700;
-      color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #e5e5ea;
+      background: #2c2c2e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -197,8 +201,8 @@
       user-select: none;
     }
     details.more-menu summary::-webkit-details-marker { display: none; }
-    details.more-menu summary:hover { color: #f8fafc; background: #334155; border-color: rgba(125, 211, 252, 0.5); }
-    details.more-menu[open] summary { color: #7dd3fc; border-color: #38bdf8; background: rgba(14, 165, 233, 0.16); }
+    details.more-menu summary:hover { color: #fff; background: #3a3a3c; border-color: rgba(100, 210, 255, 0.45); }
+    details.more-menu[open] summary { color: #64d2ff; border-color: #0a84ff; background: rgba(10, 132, 255, 0.2); }
     .more-menu-panel {
       position: fixed;
       left: 50%;
@@ -248,11 +252,11 @@
       white-space: nowrap;
     }
     .dim-toggle-btn {
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      color: #cbd5e1;
-      padding: 4px 9px;
-      border-radius: 8px;
+      background: #2c2c2e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e5e5ea;
+      padding: 4px 11px;
+      border-radius: 999px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
@@ -264,20 +268,20 @@
     }
     .dim-toggle-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
     .dim-toggle-btn.is-3d {
-      background: linear-gradient(135deg, #6366f1, #4f46e5);
-      border-color: rgba(165, 180, 252, 0.6);
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+      background: rgba(10, 132, 255, 0.22);
+      border-color: rgba(100, 210, 255, 0.55);
+      color: #64d2ff;
+      box-shadow: none;
     }
     #stageCanvas.mode-3d { cursor: grab; touch-action: none; }
     #stageCanvas.mode-3d.dragging { cursor: grabbing; }
     .live-mode-btn, .remote-mode-btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 7px;
-      font-size: 11.5px;
+      background: #2c2c2e;
+      color: #f5f5f7;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -287,36 +291,36 @@
       white-space: nowrap;
     }
     .live-mode-btn {
-      background: linear-gradient(135deg, #e11d48, #be123c);
-      border-color: rgba(251, 113, 133, 0.65);
-      color: #fff;
-      box-shadow: 0 2px 10px rgba(225, 29, 72, 0.28);
+      background: rgba(255, 69, 58, 0.16);
+      border-color: rgba(255, 69, 58, 0.45);
+      color: #ff6961;
+      box-shadow: none;
     }
-    .live-mode-btn:hover { filter: brightness(1.08); border-color: #fda4af; }
+    .live-mode-btn:hover { background: rgba(255, 69, 58, 0.26); border-color: #ff6961; color: #fff; }
     .live-mode-btn.active {
-      background: #881337;
-      border-color: #fecdd3;
+      background: linear-gradient(180deg, #ff453a 0%, #d70015 100%);
+      border-color: rgba(255, 130, 122, 0.7);
       color: #fff;
-      box-shadow: 0 0 12px rgba(251, 113, 133, 0.48);
+      box-shadow: 0 2px 12px rgba(255, 69, 58, 0.42);
     }
     .remote-mode-btn, .qr-top-btn {
-      background: linear-gradient(135deg, #059669, #047857);
-      border-color: rgba(52, 211, 153, 0.55);
-      color: #fff;
-      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+      background: rgba(48, 209, 88, 0.16);
+      border-color: rgba(48, 209, 88, 0.45);
+      color: #30d158;
+      box-shadow: none;
     }
-    .remote-mode-btn:hover, .qr-top-btn:hover { filter: brightness(1.1); border-color: #6ee7b7; }
+    .remote-mode-btn:hover, .qr-top-btn:hover { background: rgba(48, 209, 88, 0.26); border-color: #30d158; color: #fff; }
     .remote-mode-btn.active {
-      background: #065f46;
-      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #30d158 0%, #248a3d 100%);
+      border-color: rgba(110, 231, 183, 0.7);
       color: #fff;
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
+      box-shadow: 0 2px 12px rgba(48, 209, 88, 0.42);
     }
     .qr-top-btn {
       display: none;
-      padding: 4px 8px;
-      border-radius: 7px;
-      font-size: 11.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       align-items: center;
@@ -543,9 +547,9 @@
       min-width: 0;
     }
     .remote-clock-box {
-      background: #090f1d;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
+      background: #141416;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
@@ -571,7 +575,7 @@
       font-family: ui-monospace, monospace;
       font-size: clamp(20px, 6vw, 28px);
       font-weight: 900;
-      color: #38bdf8;
+      color: #64d2ff;
       line-height: 1;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
@@ -582,21 +586,21 @@
     .remote-big-play {
       width: 100%;
       padding: 15px 16px;
-      border-radius: 12px;
-      border: 1.5px solid #60a5fa;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-radius: 14px;
+      border: 1px solid rgba(100, 210, 255, 0.45);
+      background: linear-gradient(180deg, #0a84ff 0%, #0066cc 100%);
       color: #fff;
       font-size: 20px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 6px 18px rgba(10, 132, 255, 0.35);
       transition: transform 0.1s;
     }
     .remote-big-play:active { transform: scale(0.98); }
     .remote-big-play.playing {
-      background: linear-gradient(135deg, #d97706, #b45309);
-      border-color: #fbbf24;
-      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.4);
+      background: linear-gradient(180deg, #ff9f0a 0%, #ff7b00 100%);
+      border-color: rgba(255, 214, 10, 0.55);
+      box-shadow: 0 6px 18px rgba(255, 159, 10, 0.38);
     }
     .remote-play-row {
       display: grid;
@@ -801,9 +805,9 @@
     .desktop-controls-dock {
       display: grid;
       gap: 5px;
-      padding: 6px 8px 8px;
-      border-top: 1px solid var(--border);
-      background: rgba(9, 15, 29, 0.55);
+      padding: 8px 10px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: #161618;
     }
     .desktop-controls-dock .remote-clock-box {
       padding: 5px 8px;
@@ -816,7 +820,10 @@
     .desktop-controls-dock .remote-big-play {
       padding: 7px 10px;
       font-size: 14px;
-      border-radius: 9px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ff9f0a 0%, #ff7b00 100%);
+      border-color: rgba(255, 214, 10, 0.45);
+      box-shadow: 0 3px 10px rgba(255, 159, 10, 0.3);
     }
     .desktop-controls-dock .remote-transport-grid,
     .desktop-controls-dock .remote-sec-grid {
@@ -860,11 +867,11 @@
     }
 
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: #1c1c1e;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
     }
     .card-header {
       display: flex;
@@ -873,15 +880,15 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 16px;
-      background: rgba(255,255,255,0.02);
-      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     }
     .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 
     /* Team Filter Bar */
     .filter-bar {
       display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px;
-      background: #0e1629; border-bottom: 1px solid var(--border);
+      background: #161618; border-bottom: 1px solid rgba(255, 255, 255, 0.09);
       align-items: center;
     }
     .filter-label { font-size: 12px; color: var(--muted); margin-right: 4px; font-weight: 600; }
@@ -909,15 +916,15 @@
     /* Stage Canvas */
     .stage-wrap {
       position: relative;
-      background: #090f1d;
-      padding: 8px;
+      background: #0c0c0e;
+      padding: 10px;
     }
     #stageCanvas {
       width: 100%;
       aspect-ratio: 1440 / 900;
       display: block;
-      border-radius: 10px;
-      background: #0c1426;
+      border-radius: 14px;
+      background: #111114;
     }
 
     /* Alert / Next Cue Banner */
@@ -1013,26 +1020,26 @@
     .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .btn {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
       cursor: pointer; transition: all 0.15s;
     }
-    .btn:hover { background: #263556; }
-    .btn.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
-    .btn.primary:hover { background: #1d4ed8; }
-    .btn.active-toggle { background: #059669; border-color: #10b981; color: #fff; }
+    .btn:hover { background: #3a3a3c; }
+    .btn.primary { background: #0a84ff; border-color: rgba(100, 210, 255, 0.45); color: #fff; }
+    .btn.primary:hover { background: #0070e0; }
+    .btn.active-toggle { background: #30d158; border-color: rgba(110, 231, 183, 0.5); color: #000; font-weight: 700; }
     .time-readout {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px; font-weight: 700; color: #38bdf8;
+      font-size: 14px; font-weight: 700; color: #64d2ff;
     }
 
-    /* Light-Color Lyrics & Active Team Header (bottom section of sticky top bar!) */
+    /* Light-Mode Lyrics & Active Team Header (Apple iPadOS Light Sheet) */
     .lyrics-box {
       width: 100%;
-      padding: 5px 12px 6px;
-      background: #f8fafc;
-      color: #0f172a;
-      border-top: 1px solid var(--border);
-      border-bottom: 3px solid #38bdf8;
+      padding: 6px 12px 7px;
+      background: #f5f5f7;
+      color: #1c1c1e;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 2.5px solid #0a84ff;
       transition: border-color 0.25s;
     }
     .lyrics-header {
@@ -1043,7 +1050,7 @@
       gap: 6px 12px;
       margin-bottom: 5px;
       padding-bottom: 5px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #d1d1d6;
     }
     .active-team-header {
       display: flex;
@@ -1053,7 +1060,7 @@
       gap: 6px;
       font-size: 16px;
       font-weight: 800;
-      color: #0f172a;
+      color: #1c1c1e;
       text-align: center;
     }
     .active-team-pill {
@@ -1074,7 +1081,7 @@
     .active-team-action {
       font-size: 15.5px;
       font-weight: 800;
-      color: #0f172a;
+      color: #1c1c1e;
       margin-left: 2px;
     }
     @media (max-width: 720px) {
@@ -1104,7 +1111,7 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
-      color: #475569;
+      color: #48484a;
     }
     #lyricsLines {
       display: flex;
@@ -1117,20 +1124,20 @@
     .lyric-line {
       font-size: 12.5px;
       font-weight: 600;
-      color: #64748b;
-      padding: 2px 6px;
-      border-radius: 6px;
+      color: #48484a;
+      padding: 2px 7px;
+      border-radius: 999px;
       transition: all 0.2s;
       cursor: pointer;
     }
-    .lyric-line:hover { color: #0f172a; background: #e2e8f0; }
+    .lyric-line:hover { color: #1c1c1e; background: #e5e5ea; }
     .lyric-line.active {
-      color: #0f172a;
+      color: #1c1c1e;
       font-weight: 800;
       font-size: 14px;
-      background: #e0f2fe;
-      border: 1.5px solid #0284c7;
-      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.08);
+      background: rgba(10, 132, 255, 0.14);
+      border: 1.5px solid #0a84ff;
+      box-shadow: 0 1px 5px rgba(10, 132, 255, 0.14);
     }
     .stage-controls-footer {
       display: flex;
@@ -1139,41 +1146,41 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 12px;
-      background: #0e1629;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      background: #161618;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
     .top-play-btn {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border: 1px solid rgba(252, 211, 77, 0.72);
+      background: linear-gradient(180deg, #ff9f0a 0%, #ff7b00 100%);
+      border: 1px solid rgba(255, 214, 10, 0.45);
       color: #fff;
       padding: 10px 28px;
       min-width: 120px;
       justify-content: center;
-      border-radius: 10px;
+      border-radius: 14px;
       font-size: 16.5px;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 3px 14px rgba(245, 158, 11, 0.38);
+      box-shadow: 0 4px 14px rgba(255, 159, 10, 0.38);
       transition: all 0.15s;
     }
-    .top-play-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .top-play-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .top-play-btn.playing {
-      background: linear-gradient(135deg, #ea580c, #c2410c);
+      background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
       border-color: #fdba74;
-      box-shadow: 0 3px 14px rgba(234, 88, 12, 0.45);
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
     }
     .top-time-pill {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 19px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+      font-size: 20px;
       font-weight: 900;
       letter-spacing: 0.4px;
       line-height: 1;
-      color: #7dd3fc;
-      text-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+      color: #64d2ff;
+      text-shadow: 0 0 18px rgba(100, 210, 255, 0.25);
       background: transparent;
       border: none;
       padding: 0;
@@ -1213,17 +1220,18 @@
     .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
 
-    /* Tabs for Cue Sheet / Team Breakdown */
-    .tabs { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: #0f172a; }
+    /* Tabs for Cue Sheet / Team Breakdown (iPadOS Segmented Style) */
+    .tabs { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.09); background: #161618; }
     .tab-btn {
       background: transparent; color: var(--muted); border: 1px solid transparent;
-      padding: 6px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s;
     }
-    .tab-btn.active { background: var(--panel-2); color: #fff; border-color: var(--border); }
+    .tab-btn.active { background: #2c2c2e; color: #f5f5f7; border-color: rgba(255, 255, 255, 0.14); }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid #1e293b; text-align: left; vertical-align: top; }
-    th { background: #0e1629; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; vertical-align: top; }
+    th { background: #161618; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
     tr.cue-row { cursor: pointer; transition: background 0.15s; }
     tr.cue-row:hover { background: rgba(56, 189, 248, 0.08); }
     tr.cue-row.active {
@@ -1298,9 +1306,9 @@
         <span class="top-time-pill" id="topTimeReadout">0:00 / 2:40</span>
       </div>
       <div class="header-row-3">
-        <button class="top-btn-icon top-step-lg" onclick="stepSection(-1)" title="上一段">⏪</button>
+        <button class="top-btn-icon top-step-lg" onclick="stepSection(-1)" title="上一段" aria-label="上一段"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 19V5l-9 7 9 7zm11 0V5l-9 7 9 7z"/></svg></button>
         <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
-        <button class="top-btn-icon top-step-lg" onclick="stepSection(1)" title="下一段">⏩</button>
+        <button class="top-btn-icon top-step-lg" onclick="stepSection(1)" title="下一段" aria-label="下一段"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 19l9-7-9-7v14zm11 0l9-7-9-7v14z"/></svg></button>
       </div>
       <div class="header-row-4">
         <button class="top-btn-icon" onclick="jumpTo(0)" title="重頭">↺</button>
