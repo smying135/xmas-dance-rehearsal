@@ -130,23 +130,28 @@
       right: 0;
       top: calc(100% + 6px);
       z-index: 1001;
-      min-width: 215px;
-      padding: 10px;
+      padding: 7px 9px;
       background: #0f172a;
-      border: 1px solid var(--border);
+      border: 1px solid #38bdf8;
       border-radius: 10px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
-      display: grid;
-      gap: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
     .more-menu-panel .mode-pills {
-      display: grid;
-      gap: 4px;
+      display: inline-flex;
+      gap: 3px;
       background: #090f1d;
     }
     .more-menu-panel .mode-btn {
-      text-align: left;
-      width: 100%;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .more-menu-panel { flex-wrap: wrap; max-width: calc(100vw - 24px); white-space: normal; }
     }
     .mode-pills {
       display: inline-flex; background: #0f172a; border: 1px solid var(--border);
@@ -603,7 +608,7 @@
             <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
           </div>
           <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
-          <button class="btn" onclick="window.print()" style="width:100%;font-size:12px;padding:6px 10px;">🖨️ 列印分組表</button>
+          <button class="btn" onclick="window.print()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🖨️ 列印分組表</button>
         </div>
       </details>
     </div>
