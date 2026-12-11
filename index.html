@@ -165,6 +165,49 @@
       font-size: 11.5px;
       white-space: nowrap;
     }
+    .more-check-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .more-check-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dim-toggle-btn {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s;
+      white-space: nowrap;
+    }
+    .dim-toggle-btn:hover { filter: brightness(1.14); transform: translateY(-1px); }
+    .dim-toggle-btn.is-3d {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      border-color: #c4b5fd;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.45);
+    }
+    #stageCanvas.mode-3d { cursor: grab; touch-action: none; }
+    #stageCanvas.mode-3d.dragging { cursor: grabbing; }
     .live-mode-btn, .remote-mode-btn {
       background: var(--panel-2);
       color: var(--text);
@@ -198,21 +241,65 @@
     .live-banner {
       display: none;
       width: 100%;
-      padding: 5px 12px;
-      background: linear-gradient(90deg, rgba(220, 38, 38, 0.22), rgba(15, 23, 42, 0.96), rgba(37, 99, 235, 0.2));
-      border-top: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 6px 12px;
+      background: linear-gradient(90deg, #b91c1c, #dc2626 50%, #991b1b);
+      border-top: 1px solid #f87171;
+      border-bottom: 1px solid #7f1d1d;
+      color: #ffffff;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 6px;
       font-size: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     body.live-mode .live-banner { display: flex; }
     body.live-mode .cue-bottom-card { display: none; }
     .live-dot {
       display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-      background: #ef4444; box-shadow: 0 0 8px #ef4444;
+      background: #ffffff; box-shadow: 0 0 8px #ffffff;
       animation: livePulse 1.2s infinite;
+    }
+    .live-banner .btn {
+      background: rgba(15, 23, 42, 0.45);
+      border-color: rgba(255, 255, 255, 0.38);
+      color: #ffffff;
+    }
+    .live-banner .btn:hover {
+      background: rgba(15, 23, 42, 0.68);
+      border-color: rgba(255, 255, 255, 0.7);
+      color: #ffffff;
+    }
+    .live-banner .room-input {
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+    }
+    .live-banner .room-count-btn {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: #ffffff;
+      color: #991b1b;
+      font-weight: 900;
+    }
+    .live-banner .room-count-btn:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #7f1d1d;
+    }
+    .live-banner .room-count-btn.low {
+      background: #fef08a;
+      border-color: #fde047;
+      color: #78350f;
+    }
+    .live-banner .room-count-btn.full {
+      background: #1e293b;
+      border-color: #fecaca;
+      color: #fecaca;
+    }
+    .live-banner .live-toast {
+      background: rgba(15, 23, 42, 0.75);
+      color: #fef08a;
+      border-color: rgba(254, 240, 138, 0.55);
     }
     @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
     .room-input {
@@ -228,9 +315,9 @@
       text-transform: uppercase;
       text-align: center;
     }
-    .room-count-btn {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.5);
+    .btn.room-count-btn {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.55);
       color: #6ee7b7;
       padding: 3px 9px;
       font-size: 11.5px;
@@ -238,20 +325,41 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-    .room-count-btn:hover {
-      background: rgba(16, 185, 129, 0.28);
+    .btn.room-count-btn:hover {
+      background: rgba(16, 185, 129, 0.3);
       border-color: #34d399;
       color: #ecfdf5;
     }
-    .room-count-btn.low {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(251, 191, 36, 0.55);
+    .btn.room-count-btn.low {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.6);
       color: #fde68a;
     }
-    .room-count-btn.full {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: rgba(248, 113, 113, 0.6);
+    .btn.room-count-btn.full {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.65);
       color: #fca5a5;
+    }
+    .live-banner .btn.room-count-btn {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #ffffff;
+      color: #991b1b;
+      font-weight: 900;
+    }
+    .live-banner .btn.room-count-btn:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #7f1d1d;
+    }
+    .live-banner .btn.room-count-btn.low {
+      background: #fef08a;
+      border-color: #fde047;
+      color: #78350f;
+    }
+    .live-banner .btn.room-count-btn.full {
+      background: #1e293b;
+      border-color: #fecaca;
+      color: #fecaca;
     }
     body.modal-open .video-box iframe { visibility: hidden; }
     .live-toast {
@@ -915,6 +1023,11 @@
               <button class="mode-btn" onclick="adjustLyricOffset(0.5)" style="padding:4px 7px;">+0.5s</button>
             </div>
             <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
+            <div class="more-check-group">
+              <label><input type="checkbox" id="showPathsCheck" checked onchange="drawStage()" /> 顯示下一步移動箭頭</label>
+              <label><input type="checkbox" id="showGridCheck" checked onchange="drawStage()" /> 顯示 1m 實尺網格</label>
+              <label><input type="checkbox" id="chimeCheck" checked /> 換段提示音</label>
+            </div>
             <button class="btn room-count-btn" id="moreRoomsCountBtn" onclick="openRoomsModal()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🏠 有30 間空房</button>
             <button class="btn" onclick="window.print()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🖨️ 列印分組表</button>
           </div>
@@ -928,16 +1041,15 @@
     <!-- Live Mode Status & Pairing Strip -->
     <div class="live-banner" id="liveBanner">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="display:inline-flex;align-items:center;gap:5px;font-weight:900;color:#fca5a5;">
+        <span style="display:inline-flex;align-items:center;gap:5px;font-weight:900;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.28);">
           <span class="live-dot"></span> LIVE 大螢幕模式
         </span>
-        <span style="display:inline-flex;align-items:center;gap:4px;color:#cbd5e1;font-weight:700;">
+        <span style="display:inline-flex;align-items:center;gap:5px;color:#fee2e2;font-weight:800;">
           房間
           <button type="button" class="btn room-count-btn" id="liveRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 有30 間空房</button>
           <input class="room-input" id="liveRoomInput" value="" maxlength="10" placeholder="Team1A" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
         </span>
-        <button class="btn" onclick="randomizeLiveRoom()" title="隨機切換至一間空置房間" style="padding:2px 8px;font-size:11px;">🎲 找空房</button>
-        <span id="liveConnStatus" style="font-weight:700;color:#34d399;">🟡 連線中...</span>
+        <span id="liveConnStatus" style="font-weight:800;color:#fef08a;text-shadow:0 1px 2px rgba(0,0,0,0.25);">🟡 連線中...</span>
         <span class="live-toast hidden" id="liveCmdToast"></span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -989,7 +1101,7 @@
           <span class="active-team-action">進場站位</span>
         </div>
         <div class="lyrics-meta">
-          <span>🎤 同步歌詞 &amp; 動作口令</span>
+          <span>🎤 Cue</span>
           <span id="sectionTimeLabel" style="background:#e2e8f0;color:#0f172a;padding:2px 8px;border-radius:999px;">0:00 – 0:20</span>
         </div>
       </div>
@@ -1079,19 +1191,14 @@
           <canvas id="stageCanvas" width="1440" height="900"></canvas>
         </div>
 
-        <!-- Stage Controls Bar cleanly placed UNDER the stage -->
+        <!-- Compact Stage View Controls Bar UNDER the stage -->
         <div class="stage-controls-footer">
-          <div class="card-title">🎭 真實禮堂舞台走位模擬（實尺 11m × 5.9m · 1 格 = 1m）</div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted);">
-            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" id="showPathsCheck" checked onchange="drawStage()" /> 顯示下一步移動箭頭
-            </label>
-            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" id="showGridCheck" checked onchange="drawStage()" /> 顯示 1m 實尺網格
-            </label>
-            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-              <input type="checkbox" id="chimeCheck" checked /> 換段提示音
-            </label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="dim-toggle-btn" id="stageDimToggleBtn" onclick="toggleStageDim()" title="一鍵切換 2D 平面走位圖 / 3D 立體舞台視角">🗺️ 2D ⇄ 切換 3D</button>
+            <button type="button" class="btn hidden" id="reset3dCamBtn" onclick="reset3dCamera()" style="padding:4px 9px;font-size:11.5px;">🔄 重設 3D 視角</button>
+            <span id="hint3dCam" class="hidden" style="font-size:11px;color:#94a3b8;font-weight:600;">🖱️ 拖曳旋轉角度 · 滾輪縮放 · 雙擊重設</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <button class="btn" id="theaterBtn" onclick="toggleTheaterMode()" style="padding:4px 10px;font-size:12px;">⛶ 全寬大舞台</button>
           </div>
         </div>
@@ -1913,9 +2020,829 @@
     }
 
     // =========================================================================
+    // 2D / 3D STAGE VIEW STATE & INTERACTIVE 3D CAMERA CONTROLS
+    // =========================================================================
+    let stageViewDim = "2d"; // '2d' | '3d'
+    try {
+      const savedDim = localStorage.getItem("sfa_xmas_stage_dim_v1");
+      if (savedDim === "3d" || savedDim === "2d") stageViewDim = savedDim;
+    } catch (e) {}
+    let cam3dYawOffset = 0;     // user drag offset in radians around current perspective
+    let cam3dPitch = 0.50;      // elevation angle in radians (~28.6°)
+    let cam3dDist = 13.4;       // camera distance in meters
+
+    function syncStageDimUI() {
+      const btn = document.getElementById("stageDimToggleBtn");
+      const rst = document.getElementById("reset3dCamBtn");
+      const hint = document.getElementById("hint3dCam");
+      const is3D = (stageViewDim === "3d");
+      if (btn) {
+        btn.classList.toggle("is-3d", is3D);
+        btn.textContent = is3D ? "🧊 3D 舞台 ⇄ 切回 2D" : "🗺️ 2D 平面 ⇄ 切換 3D";
+      }
+      if (rst) rst.classList.toggle("hidden", !is3D);
+      if (hint) hint.classList.toggle("hidden", !is3D);
+      if (canvas) canvas.classList.toggle("mode-3d", is3D);
+    }
+
+    function toggleStageDim(forceDim) {
+      if (forceDim === "2d" || forceDim === "3d") stageViewDim = forceDim;
+      else stageViewDim = (stageViewDim === "3d") ? "2d" : "3d";
+      try { localStorage.setItem("sfa_xmas_stage_dim_v1", stageViewDim); } catch (e) {}
+      syncStageDimUI();
+      drawStage(0);
+    }
+
+    function reset3dCamera() {
+      cam3dYawOffset = 0;
+      cam3dPitch = 0.50;
+      cam3dDist = 13.4;
+      drawStage(0);
+    }
+
+    (function init3dCanvasOrbit() {
+      if (!canvas) return;
+      let dragging3d = false;
+      let lastX = 0, lastY = 0;
+      canvas.addEventListener("pointerdown", (e) => {
+        if (stageViewDim !== "3d") return;
+        dragging3d = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.classList.add("dragging");
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging3d || stageViewDim !== "3d") return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        cam3dYawOffset = Math.max(-1.25, Math.min(1.25, cam3dYawOffset - dx * 0.0055));
+        cam3dPitch = Math.max(0.20, Math.min(1.22, cam3dPitch + dy * 0.005));
+        drawStage(0);
+      });
+      const stop3dDrag = () => {
+        if (!dragging3d) return;
+        dragging3d = false;
+        canvas.classList.remove("dragging");
+      };
+      window.addEventListener("pointerup", stop3dDrag);
+      window.addEventListener("pointercancel", stop3dDrag);
+      canvas.addEventListener("dblclick", () => {
+        if (stageViewDim === "3d") reset3dCamera();
+      });
+      canvas.addEventListener("wheel", (e) => {
+        if (stageViewDim !== "3d") return;
+        e.preventDefault();
+        cam3dDist = Math.max(9.5, Math.min(19.0, cam3dDist + e.deltaY * 0.008));
+        drawStage(0);
+      }, { passive: false });
+    })();
+
+    // =========================================================================
+    // REAL-SCALE 3D PERSPECTIVE STAGE & ANIMATED 3D DANCERS RENDERER
+    // =========================================================================
+    function drawStage3D(dt = 0.016) {
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const { idx, cur, positions } = getInterpolatedPositions(currentTime);
+      const isFlipped = (perspective === "dancer");
+      const nowMs = performance.now();
+
+      // Atmospheric theater sky / hall backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#070d1c");
+      bgGrad.addColorStop(0.55, "#111e38");
+      bgGrad.addColorStop(1, "#090f1d");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Gentle Christmas snow particles
+      ctx.fillStyle = "#ffffff";
+      snowflakes.forEach(f => {
+        if (isPlaying) {
+          f.y = (f.y + f.vy * dt) % H;
+          f.x = (f.x + f.vx * dt + W) % W;
+        }
+        ctx.globalAlpha = f.alpha * 0.6;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // 3D Camera Setup (World: x=0..11m, y=0..5.9m, z=height in meters)
+      const targetX = 5.5, targetY = 3.15, targetZ = 0.45;
+      const yaw = (isFlipped ? Math.PI : 0) + cam3dYawOffset;
+      const pitch = cam3dPitch;
+      const dist = cam3dDist;
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+
+      const camX = targetX + dist * cosP * sinY;
+      const camY = targetY + dist * cosP * cosY;
+      const camZ = targetZ + dist * sinP;
+
+      // Orthonormal camera basis: F (forward), R (screen right), U (screen up)
+      const Fx = -cosP * sinY, Fy = -cosP * cosY, Fz = -sinP;
+      const Rx = cosY, Ry = -sinY, Rz = 0;
+      const Ux = Fy * Rz - Fz * Ry;
+      const Uy = Fz * Rx - Fx * Rz;
+      const Uz = Fx * Ry - Fy * Rx;
+      const focal = 1140;
+
+      const project = (wx, wy, wz = 0) => {
+        const vx = wx - camX, vy = wy - camY, vz = wz - camZ;
+        const depth = vx * Fx + vy * Fy + vz * Fz;
+        if (depth <= 0.6) return null;
+        const rx = vx * Rx + vy * Ry + vz * Rz;
+        const uy = vx * Ux + vy * Uy + vz * Uz;
+        const k = focal / depth;
+        return { x: W * 0.5 + rx * k, y: H * 0.53 - uy * k, depth, scale: k };
+      };
+
+      const drawPoly3D = (pts3d, fill, stroke, lineWidth = 1.5, alpha = 1) => {
+        const proj = [];
+        for (let i = 0; i < pts3d.length; i++) {
+          const p = project(pts3d[i][0], pts3d[i][1], pts3d[i][2] || 0);
+          if (!p) return;
+          proj.push(p);
+        }
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        proj.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+        ctx.restore();
+      };
+
+      const drawLine3D = (a, b, color, width = 1.5, dash = null, alpha = 1) => {
+        const pa = project(a[0], a[1], a[2] || 0);
+        const pb = project(b[0], b[1], b[2] || 0);
+        if (!pa || !pb) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 1. Lower Hall Audience Floor (z = -0.85m, y = 5.9..9.3m)
+      drawPoly3D([[-1.2, 5.9, -0.85], [12.2, 5.9, -0.85], [12.2, 9.4, -0.85], [-1.2, 9.4, -0.85]], "#0b1324", "#1e293b", 1.5, 0.92);
+
+      // 3 Rows of 3D Audience Seats (in hall floor below stage!)
+      const draw3DAudience = () => {
+        const rows = isFlipped ? [8.7, 7.75, 6.8] : [6.8, 7.75, 8.7];
+        rows.forEach((ry, rIdx) => {
+          for (let side = 0; side < 2; side++) {
+            const xStart = side === 0 ? 0.45 : 6.15;
+            for (let s = 0; s < 8; s++) {
+              const sx = xStart + s * 0.56;
+              const pBase = project(sx, ry, -0.85);
+              const pHead = project(sx, ry, -0.08);
+              if (!pBase || !pHead) continue;
+              const sz = Math.max(4, pBase.scale * 0.22);
+              const seatAlpha = 0.88 - rIdx * 0.14;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0.35, seatAlpha);
+              // Seat back / shoulders
+              ctx.fillStyle = "#334155";
+              roundRect(ctx, pHead.x - sz * 0.85, pHead.y + sz * 0.25, sz * 1.7, sz * 1.15, sz * 0.35);
+              ctx.fill();
+              ctx.strokeStyle = "#475569";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              // Head
+              ctx.beginPath();
+              ctx.arc(pHead.x, pHead.y, sz * 0.46, 0, Math.PI * 2);
+              ctx.fillStyle = "#94a3b8";
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        });
+        const audLbl = project(5.5, 7.75, -0.65);
+        if (audLbl) {
+          ctx.save();
+          ctx.font = "800 13px -apple-system, PingFang TC, sans-serif";
+          const txt = "👀 AUDIENCE（3排觀眾席）";
+          const tw = ctx.measureText(txt).width + 18;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+          roundRect(ctx, audLbl.x - tw / 2, audLbl.y - 11, tw, 22, 8);
+          ctx.fill();
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.fillStyle = "#e2e8f0";
+          ctx.textAlign = "center";
+          ctx.fillText(txt, audLbl.x, audLbl.y + 4);
+          ctx.restore();
+        }
+      };
+
+      // In Dancer View, audience is FAR behind the front edge -> draw audience BEFORE stage!
+      if (isFlipped) draw3DAudience();
+
+      // 2. Back Stage Architecture (blue curtain & red proscenium valance; semi-transparent cutaway in Dancer View so dancers stay 100% crisp!)
+      const drawBackCurtainAndValance = () => {
+        if (!isFlipped) {
+          // Pleated Blue Back Curtain (y = 0, x = 2..9, height = 3.35m)
+          const pleats = 14;
+          for (let i = 0; i < pleats; i++) {
+            const x0 = INNER_X0_M + (i / pleats) * (INNER_X1_M - INNER_X0_M);
+            const x1 = INNER_X0_M + ((i + 1) / pleats) * (INNER_X1_M - INNER_X0_M);
+            const col = (i % 2 === 0) ? "#1d4ed8" : "#1e3a8a";
+            drawPoly3D([[x0, 0, 0], [x1, 0, 0], [x1, 0, 3.35], [x0, 0, 3.35]], col, "rgba(147,197,253,0.16)", 0.8, 0.94);
+          }
+          // Top gold curtain cornice
+          drawPoly3D([[INNER_X0_M, 0, 3.35], [INNER_X1_M, 0, 3.35], [INNER_X1_M, 0, 3.55], [INNER_X0_M, 0, 3.55]], "#78350f", "#f59e0b", 1.2, 0.95);
+        } else {
+          // Subtle low blue curtain border strip in Dancer View so nothing blocks the dancers from behind!
+          drawLine3D([INNER_X0_M, 0, 0.04], [INNER_X1_M, 0, 0.04], "#3b82f6", 4);
+        }
+        // Inner side dark walls (x = 2 and x = 9, y = 0..3.4)
+        drawPoly3D([[INNER_X0_M, 0, 0], [INNER_X0_M, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 3.35], [INNER_X0_M, 0, 3.35]], "#172033", "#334155", 1, 0.25);
+        drawPoly3D([[INNER_X1_M, 0, 0], [INNER_X1_M, APRON_Y_M, 0], [INNER_X1_M, APRON_Y_M, 3.35], [INNER_X1_M, 0, 3.35]], "#172033", "#334155", 1, 0.25);
+        // Red Proscenium Top Valance at y = 3.4m
+        drawPoly3D([[INNER_X0_M, APRON_Y_M, 2.95], [INNER_X1_M, APRON_Y_M, 2.95], [INNER_X1_M, APRON_Y_M, 3.55], [INNER_X0_M, APRON_Y_M, 3.55]], "#991b1b", "#ef4444", 1.4, isFlipped ? 0.55 : 0.85);
+        // Red side drape legs at y = 3.4m
+        drawPoly3D([[INNER_X0_M, APRON_Y_M, 0], [INNER_X0_M + 0.32, APRON_Y_M, 0], [INNER_X0_M + 0.32, APRON_Y_M, 3.0], [INNER_X0_M, APRON_Y_M, 3.0]], "#b91c1c", "#f87171", 1, isFlipped ? 0.42 : 0.72);
+        drawPoly3D([[INNER_X1_M - 0.32, APRON_Y_M, 0], [INNER_X1_M, APRON_Y_M, 0], [INNER_X1_M, APRON_Y_M, 3.0], [INNER_X1_M - 0.32, APRON_Y_M, 3.0]], "#b91c1c", "#f87171", 1, isFlipped ? 0.42 : 0.72);
+      };
+
+      drawBackCurtainAndValance();
+
+      // 3. Green Backstage Waiting Wings (3D Floor Pads behind wooden walls)
+      drawPoly3D([[0, 0.1, 0], [INNER_X0_M, 0.1, 0], [INNER_X0_M, APRON_Y_M - 0.12, 0], [0, APRON_Y_M - 0.12, 0]], "rgba(16, 185, 129, 0.17)", "rgba(52, 211, 153, 0.75)", 2);
+      drawPoly3D([[INNER_X1_M, 0.1, 0], [STAGE_W_M, 0.1, 0], [STAGE_W_M, APRON_Y_M - 0.12, 0], [INNER_X1_M, APRON_Y_M - 0.12, 0]], "rgba(16, 185, 129, 0.17)", "rgba(52, 211, 153, 0.75)", 2);
+
+      // 4. Raised Front Wooden Apron Wall (z = 0 down to z = -0.85m) & Side Stairs
+      drawPoly3D([[0, STAGE_D_M, 0], [STAGE_W_M, STAGE_D_M, 0], [STAGE_W_M, STAGE_D_M, -0.85], [0, STAGE_D_M, -0.85]], "#6c3e20", "#9a5d34", 1.8);
+      drawPoly3D([[0, STAGE_D_M, 0], [STAGE_W_M, STAGE_D_M, 0], [STAGE_W_M, STAGE_D_M, -0.10], [0, STAGE_D_M, -0.10]], "#9a5d34", "#d97706", 1);
+      // Left & Right 3D Stage Stairs (4 steps)
+      for (let st = 0; st < 4; st++) {
+        const zTop = -st * 0.21;
+        const zBot = -(st + 1) * 0.21;
+        const w0 = 0 - (st + 1) * 0.28, w1 = 0 - st * 0.28;
+        drawPoly3D([[w0, 4.1, zTop], [w1, 4.1, zTop], [w1, 5.5, zTop], [w0, 5.5, zTop]], "#334155", "#64748b", 1);
+        drawPoly3D([[w0, 5.5, zTop], [w1, 5.5, zTop], [w1, 5.5, zBot], [w0, 5.5, zBot]], "#1e293b", "#475569", 1);
+        const e0 = STAGE_W_M + st * 0.28, e1 = STAGE_W_M + (st + 1) * 0.28;
+        drawPoly3D([[e0, 4.1, zTop], [e1, 4.1, zTop], [e1, 5.5, zTop], [e0, 5.5, zTop]], "#334155", "#64748b", 1);
+        drawPoly3D([[e0, 5.5, zTop], [e1, 5.5, zTop], [e1, 5.5, zBot], [e0, 5.5, zBot]], "#1e293b", "#475569", 1);
+      }
+
+      // 5. Walkable T-Shaped 3D Terrazzo Stage Floor (11m x 5.9m, z = 0)
+      const stageOutline = [
+        [INNER_X0_M, 0, 0], [INNER_X1_M, 0, 0], [INNER_X1_M, APRON_Y_M, 0],
+        [STAGE_W_M, APRON_Y_M, 0], [STAGE_W_M, STAGE_D_M, 0], [0, STAGE_D_M, 0],
+        [0, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 0]
+      ];
+      drawPoly3D(stageOutline, "#152540", "#64748b", 2.4);
+
+      // Subtle front wing pocket shading
+      drawPoly3D([[0, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 0], [INNER_X0_M, STAGE_D_M, 0], [0, STAGE_D_M, 0]], "rgba(51, 65, 85, 0.34)", null);
+      drawPoly3D([[INNER_X1_M, APRON_Y_M, 0], [STAGE_W_M, APRON_Y_M, 0], [STAGE_W_M, STAGE_D_M, 0], [INNER_X1_M, STAGE_D_M, 0]], "rgba(51, 65, 85, 0.34)", null);
+
+      // Front 0.5m Safety Buffer Strip on Stage Apron
+      drawPoly3D([[0, STAGE_D_M - 0.5, 0], [STAGE_W_M, STAGE_D_M - 0.5, 0], [STAGE_W_M, STAGE_D_M, 0], [0, STAGE_D_M, 0]], "rgba(239, 68, 68, 0.18)", null);
+      drawLine3D([0, STAGE_D_M - 0.5, 0.005], [STAGE_W_M, STAGE_D_M - 0.5, 0.005], "rgba(248, 113, 113, 0.78)", 2, [8, 6]);
+
+      // 1m x 1m Metric 3D Floor Grid
+      if (!document.getElementById("showGridCheck") || document.getElementById("showGridCheck").checked) {
+        for (let m = 1; m < STAGE_W_M; m++) {
+          const yStart = (m >= INNER_X0_M && m <= INNER_X1_M) ? 0 : APRON_Y_M;
+          drawLine3D([m, yStart, 0.003], [m, STAGE_D_M, 0.003], "rgba(148, 163, 184, 0.22)", 1);
+        }
+        for (let m = 1; m < STAGE_D_M; m++) {
+          const x0 = (m < APRON_Y_M) ? INNER_X0_M : 0;
+          const x1 = (m < APRON_Y_M) ? INNER_X1_M : STAGE_W_M;
+          drawLine3D([x0, m, 0.003], [x1, m, 0.003], "rgba(148, 163, 184, 0.22)", 1);
+        }
+        drawLine3D([5.5, 0, 0.006], [5.5, STAGE_D_M, 0.006], "rgba(56, 189, 248, 0.42)", 1.6, [6, 6]);
+      }
+
+      // Red Curtain Floor Line at y = 3.4m + Dashed Apron Wing Dividers
+      drawLine3D([INNER_X0_M, APRON_Y_M, 0.008], [INNER_X1_M, APRON_Y_M, 0.008], "#dc2626", 3, [10, 6]);
+      drawLine3D([INNER_X0_M, APRON_Y_M, 0.006], [INNER_X0_M, STAGE_D_M, 0.006], "rgba(148, 163, 184, 0.5)", 1.6, [7, 7]);
+      drawLine3D([INNER_X1_M, APRON_Y_M, 0.006], [INNER_X1_M, STAGE_D_M, 0.006], "rgba(148, 163, 184, 0.5)", 1.6, [7, 7]);
+
+      // 6. 3D Gray Low Risers at Back (y = 0.13..1.25m, height = 0.26m)
+      const riserH = 0.26;
+      const rX0 = INNER_X0_M + 0.16, rX1 = INNER_X1_M - 0.16;
+      // Front vertical step face of riser
+      drawPoly3D([[rX0, RISER_D_M, 0], [rX1, RISER_D_M, 0], [rX1, RISER_D_M, riserH], [rX0, RISER_D_M, riserH]], "#475569", "#94a3b8", 1.2);
+      // Top platform face of riser
+      drawPoly3D([[rX0, 0.13, riserH], [rX1, 0.13, riserH], [rX1, RISER_D_M, riserH], [rX0, RISER_D_M, riserH]], "#64748b", "#cbd5e1", 1.2, 0.58);
+      for (let rs = 1; rs < 5; rs++) {
+        const rx = rX0 + (rX1 - rX0) * (rs / 5);
+        drawLine3D([rx, 0.13, riserH + 0.004], [rx, RISER_D_M, riserH + 0.004], "rgba(226,232,240,0.4)", 1);
+        drawLine3D([rx, RISER_D_M, 0], [rx, RISER_D_M, riserH], "rgba(15,23,42,0.5)", 1);
+      }
+
+      // 7. Special 3D Floor Overlays (0:50–1:30 zigzag & 2:22–2:36 Bear Road)
+      if (currentTime >= 50 && currentTime < 90) {
+        const zz = ["T1", "T2", "T3", "T4", "T5"];
+        for (let i = 0; i < zz.length - 1; i++) {
+          const pA = positions[zz[i]], pB = positions[zz[i + 1]];
+          drawLine3D([pA.x, pA.y, 0.03], [pB.x, pB.y, 0.03], "rgba(199, 210, 254, 0.55)", 2.2, [8, 6]);
+        }
+      }
+      if (currentTime >= 142 && currentTime <= 156) {
+        drawPoly3D([[4.4, 0.5, 0.02], [6.6, 0.5, 0.02], [6.6, 5.4, 0.02], [4.4, 5.4, 0.02]], "rgba(168, 85, 247, 0.28)", "rgba(216, 180, 254, 0.85)", 2.2);
+        const roadLbl = project(5.5, 2.7, 0.08);
+        if (roadLbl) {
+          ctx.save();
+          ctx.fillStyle = "#f3e8ff";
+          ctx.font = "800 15px -apple-system, PingFang TC, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("✨ ROAD FOR THE BEAR ✨", roadLbl.x, roadLbl.y);
+          ctx.restore();
+        }
+      }
+
+      // Overhead 3D Center Stage Spotlight Cone (ambient festive lighting!)
+      const pSpotTop = project(5.5, 2.5, 4.6);
+      const pSpotL = project(3.2, 3.6, 0);
+      const pSpotR = project(7.8, 3.6, 0);
+      if (pSpotTop && pSpotL && pSpotR) {
+        ctx.save();
+        const coneGrad = ctx.createLinearGradient(pSpotTop.x, pSpotTop.y, (pSpotL.x + pSpotR.x) / 2, (pSpotL.y + pSpotR.y) / 2);
+        coneGrad.addColorStop(0, cur.color + "28");
+        coneGrad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(pSpotTop.x, pSpotTop.y);
+        ctx.lineTo(pSpotL.x, pSpotL.y);
+        ctx.lineTo(pSpotR.x, pSpotR.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 8. 3D Curved Next-Step Movement Trajectory Arcs
+      if (document.getElementById("showPathsCheck").checked && idx < SECTIONS.length - 1 && cur.id < 9) {
+        const nextSec = SECTIONS[idx + 1];
+        Object.keys(TEAM_META).forEach(k => {
+          if (selectedTeam !== "ALL" && selectedTeam !== k) return;
+          const p1 = positions[k], p2 = nextSec.pos[k];
+          if (Math.hypot(p2.x - p1.x, p2.y - p1.y) < 0.35) return;
+          const segs = 14;
+          const pts = [];
+          for (let s = 0; s <= segs; s++) {
+            const t = s / segs;
+            const mx = p1.x + (p2.x - p1.x) * t;
+            const my = p1.y + (p2.y - p1.y) * t;
+            const mz = 0.08 + Math.sin(t * Math.PI) * 0.52;
+            const pp = project(mx, my, mz);
+            if (pp) pts.push(pp);
+          }
+          if (pts.length < 2) return;
+          ctx.save();
+          ctx.strokeStyle = TEAM_META[k].color;
+          ctx.globalAlpha = selectedTeam === k ? 0.92 : 0.42;
+          ctx.lineWidth = selectedTeam === k ? 3.5 : 2.2;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const last = pts[pts.length - 1], prev = pts[pts.length - 2];
+          const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
+          ctx.fillStyle = TEAM_META[k].color;
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(last.x - 11 * Math.cos(ang - 0.45), last.y - 11 * Math.sin(ang - 0.45));
+          ctx.lineTo(last.x - 11 * Math.cos(ang + 0.45), last.y - 11 * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // 9. Collect ALL 3D Dancers + Bear Mascot + Translucent Wood Walls for Exact Depth-Sorted Painter's Rendering!
+      const drawables = [];
+      const scatterElapsed = currentTime - cur.start;
+      const scatterAlpha = easeInOutCubic(Math.min(1, Math.max(0, scatterElapsed / 2.2)));
+      const getFloorZ = (mx, my) => (mx >= rX0 && mx <= rX1 && my >= 0.13 && my <= RISER_D_M) ? riserH : 0;
+
+      // Translucent Wooden Proscenium Side Walls (y = 3.4m, x = 0..2 & 9..11) sorted into 3D depth!
+      [[0, INNER_X0_M], [INNER_X1_M, STAGE_W_M]].forEach(([wx0, wx1]) => {
+        const mid = project((wx0 + wx1) / 2, APRON_Y_M, 1.1);
+        if (mid) {
+          drawables.push({
+            type: "woodWall",
+            depth: mid.depth,
+            wx0, wx1
+          });
+        }
+      });
+
+      const teamLabels3D = [];
+      Object.keys(TEAM_META).forEach(k => {
+        const meta = TEAM_META[k];
+        const p = positions[k];
+        const isHighlighted = (selectedTeam === "ALL" || selectedTeam === k);
+        const isActive = (p.status === "active" || p.status === "freestyle" || p.status === "turnR" || p.status === "turnL" || p.status === "pose");
+        const isDown = (p.status === "down");
+        const isBackstage = (p.status === "backstage");
+        const alpha = isHighlighted ? (isBackstage ? 0.65 : 1.0) : 0.22;
+        const isIndividualScatter = (k !== "BEAR") && ((cur.id === 10 && (k === "T3" || k === "T4")) || (cur.id >= 11));
+        const count = getTeamDancerCount(k);
+
+        if (isIndividualScatter) {
+          const t34Spots = SCATTER_T34_SPOTS[k] || null;
+          const rSpots = SCATTER_ROAD_SPOTS[k] || [];
+          const prevSec = SECTIONS[idx - 1];
+          const fromPrevGrouped = prevSec
+            ? (count === 1 ? [[prevSec.pos[k].x, prevSec.pos[k].y]] : getTeamGroupedMetricSpots(k, prevSec.pos[k], count))
+            : null;
+          for (let idxD = 0; idxD < count; idxD++) {
+            const rPt = rSpots[idxD] || [p.x, p.y];
+            let mx, my;
+            if (cur.id === 10) {
+              const gPt = (fromPrevGrouped && fromPrevGrouped[idxD]) || rPt;
+              const fPt = (t34Spots && t34Spots[idxD]) || rPt;
+              mx = gPt[0] + (fPt[0] - gPt[0]) * scatterAlpha;
+              my = gPt[1] + (fPt[1] - gPt[1]) * scatterAlpha;
+            } else if (cur.id === 11) {
+              const startPt = t34Spots ? (t34Spots[idxD] || rPt) : ((fromPrevGrouped && fromPrevGrouped[idxD]) || rPt);
+              mx = startPt[0] + (rPt[0] - startPt[0]) * scatterAlpha;
+              my = startPt[1] + (rPt[1] - startPt[1]) * scatterAlpha;
+            } else {
+              mx = rPt[0]; my = rPt[1];
+            }
+            const baseZ = getFloorZ(mx, my);
+            const pr = project(mx, my, baseZ + 0.6);
+            if (pr) {
+              drawables.push({
+                type: "human", depth: pr.depth, mx, my, baseZ,
+                color: meta.color, status: p.status, isDown: false, isActive: true,
+                label: (count === 1) ? meta.short : `${idxD + 1}`, phase: idxD * 1.3 + mx, alpha
+              });
+            }
+          }
+          return;
+        }
+
+        if (k === "BEAR") {
+          const baseZ = getFloorZ(p.x, p.y);
+          const pr = project(p.x, p.y, baseZ + 0.8);
+          if (pr) {
+            drawables.push({
+              type: "bear", depth: pr.depth, mx: p.x, my: p.y, baseZ,
+              color: meta.color, status: p.status, isActive, alpha
+            });
+          }
+          teamLabels3D.push({ k, meta, p, baseZ: baseZ + 2.15, isActive, alpha });
+          return;
+        }
+
+        const inWingPocket = (p.x < 2.25 || p.x > 8.75);
+        const isCompact = (p.status === "standby" || p.status === "down" || inWingPocket);
+        const dxM = isCompact ? 0.62 : 0.80;
+        const dyM = isDown ? 0.34 : (isCompact ? 0.36 : 0.44);
+        const offsetsM = count === 1 ? [[0, 0]] : getMetricHumanOffsets(count, dxM, dyM);
+
+        offsetsM.forEach((off, idxD) => {
+          const mx = p.x + off[0];
+          const my = p.y + off[1];
+          const baseZ = getFloorZ(mx, my);
+          const pr = project(mx, my, baseZ + 0.6);
+          if (pr) {
+            drawables.push({
+              type: "human", depth: pr.depth, mx, my, baseZ,
+              color: meta.color, status: p.status, isDown, isActive,
+              label: (count === 1) ? meta.short : `${idxD + 1}`, phase: idxD * 1.15 + p.x, alpha
+            });
+          }
+        });
+        teamLabels3D.push({ k, meta, p, baseZ: getFloorZ(p.x, p.y) + (isDown ? 1.25 : 1.92), isActive, alpha });
+      });
+
+      // Painter's Sort: Farthest from camera FIRST -> Closest LAST!
+      drawables.sort((a, b) => b.depth - a.depth);
+
+      const draw3DHuman = (d) => {
+        const beat = isPlaying ? Math.sin(nowMs / 155 + d.phase) : Math.sin(d.phase) * 0.2;
+        const bounceZ = (d.isActive && d.status !== "pose") ? Math.max(0, beat) * 0.14 : 0;
+        const hScale = d.isDown ? 0.60 : 1.0;
+
+        const pFoot = project(d.mx, d.my, d.baseZ);
+        const pHip  = project(d.mx, d.my, d.baseZ + bounceZ + 0.68 * hScale);
+        const pShld = project(d.mx, d.my, d.baseZ + bounceZ + 1.24 * hScale);
+        const pHead = project(d.mx, d.my, d.baseZ + bounceZ + 1.48 * hScale);
+        if (!pFoot || !pHip || !pShld || !pHead) return;
+
+        const u = pFoot.scale; // pixels per meter at dancer's depth!
+        const bodyW = Math.max(8, u * 0.36);
+        const headR = Math.max(5, u * 0.165);
+
+        ctx.save();
+        ctx.globalAlpha = d.alpha;
+
+        // Ground shadow + glowing team ring
+        ctx.beginPath();
+        ctx.ellipse(pFoot.x, pFoot.y, Math.max(8, u * 0.26), Math.max(3.5, u * 0.11), 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(2, 6, 23, 0.58)";
+        ctx.fill();
+        if (d.isActive) {
+          ctx.beginPath();
+          ctx.ellipse(pFoot.x, pFoot.y, Math.max(11, u * 0.34), Math.max(5, u * 0.15), 0, 0, Math.PI * 2);
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Turn Right / Turn Left golden 3D spinning halo
+        if (d.status === "turnR" || d.status === "turnL") {
+          const rot = (nowMs / 240) * (d.status === "turnR" ? 1 : -1) + d.phase;
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(pShld.x, pShld.y, bodyW * 1.1, bodyW * 0.42, 0, rot, rot + Math.PI * 1.35);
+          ctx.stroke();
+        }
+        // Ending Pose golden sparkle rays
+        if (d.status === "pose") {
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2;
+          for (let a = 0; a < 6; a++) {
+            const ang = (a * Math.PI) / 3 + nowMs / 650 + d.phase;
+            ctx.beginPath();
+            ctx.moveTo(pHead.x + Math.cos(ang) * headR * 1.4, pHead.y + Math.sin(ang) * headR * 1.4);
+            ctx.lineTo(pHead.x + Math.cos(ang) * headR * 2.5, pHead.y + Math.sin(ang) * headR * 2.5);
+            ctx.stroke();
+          }
+        }
+
+        // 3D Legs (bent when down, slight dance step sway when active)
+        const legSpread = bodyW * 0.28;
+        const stepOff = (d.isActive && !d.isDown && d.status !== "pose") ? beat * bodyW * 0.14 : 0;
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineCap = "round";
+        ctx.lineWidth = Math.max(3.5, bodyW * 0.26);
+        if (d.isDown) {
+          // Bent crouching knees
+          const kneeY = (pHip.y + pFoot.y) * 0.52;
+          ctx.beginPath();
+          ctx.moveTo(pHip.x - legSpread, pHip.y);
+          ctx.lineTo(pHip.x - legSpread * 1.7, kneeY);
+          ctx.lineTo(pFoot.x - legSpread, pFoot.y);
+          ctx.moveTo(pHip.x + legSpread, pHip.y);
+          ctx.lineTo(pHip.x + legSpread * 1.7, kneeY);
+          ctx.lineTo(pFoot.x + legSpread, pFoot.y);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pHip.x - legSpread, pHip.y);
+          ctx.lineTo(pFoot.x - legSpread - stepOff, pFoot.y);
+          ctx.moveTo(pHip.x + legSpread, pHip.y);
+          ctx.lineTo(pFoot.x + legSpread + stepOff, pFoot.y);
+          ctx.stroke();
+        }
+
+        // 3D Animated Arms
+        const armLen = bodyW * 0.92;
+        ctx.strokeStyle = d.color;
+        ctx.lineWidth = Math.max(3, bodyW * 0.22);
+        let lArmAng = Math.PI * 0.65, rArmAng = Math.PI * 0.35;
+        if (d.status === "pose" || d.status === "turnR" || d.status === "turnL") {
+          lArmAng = -Math.PI * 0.72; rArmAng = -Math.PI * 0.28; // hands raised high in V!
+        } else if (d.isDown) {
+          lArmAng = Math.PI * 0.58; rArmAng = Math.PI * 0.42;
+        } else if (d.isActive) {
+          lArmAng = -Math.PI * 0.55 + beat * 0.65;
+          rArmAng = -Math.PI * 0.45 - beat * 0.65;
+        }
+        ctx.beginPath();
+        ctx.moveTo(pShld.x - bodyW * 0.42, pShld.y + bodyW * 0.08);
+        ctx.lineTo(pShld.x - bodyW * 0.42 + Math.cos(lArmAng) * armLen, pShld.y + Math.sin(lArmAng) * armLen);
+        ctx.moveTo(pShld.x + bodyW * 0.42, pShld.y + bodyW * 0.08);
+        ctx.lineTo(pShld.x + bodyW * 0.42 + Math.cos(rArmAng) * armLen, pShld.y + Math.sin(rArmAng) * armLen);
+        ctx.stroke();
+
+        // 3D Shaded Torso Jersey
+        const torsoH = Math.max(8, pHip.y - pShld.y);
+        const tGrad = ctx.createLinearGradient(pShld.x - bodyW / 2, pShld.y, pShld.x + bodyW / 2, pShld.y);
+        tGrad.addColorStop(0, d.color);
+        tGrad.addColorStop(0.65, d.color);
+        tGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = tGrad;
+        roundRect(ctx, pShld.x - bodyW * 0.48, pShld.y - bodyW * 0.06, bodyW * 0.96, torsoH + bodyW * 0.14, bodyW * 0.28);
+        ctx.fill();
+        ctx.strokeStyle = d.isActive ? "#ffffff" : "rgba(255,255,255,0.45)";
+        ctx.lineWidth = d.isActive ? 1.8 : 1.1;
+        ctx.stroke();
+
+        // Dancer Number on Chest
+        if (d.label && bodyW >= 14) {
+          ctx.fillStyle = (d.color === "#eab308" || d.color === "#06b6d4") ? "#0f172a" : "#ffffff";
+          ctx.font = `900 ${Math.round(Math.max(9, bodyW * 0.46))}px -apple-system, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillText(d.label, pShld.x, pShld.y + torsoH * 0.62);
+        }
+
+        // 3D Head (warm skin + subtle 3D shading + dark hair cap)
+        const hGrad = ctx.createRadialGradient(pHead.x - headR * 0.28, pHead.y - headR * 0.28, headR * 0.15, pHead.x, pHead.y, headR);
+        hGrad.addColorStop(0, "#fff2e0");
+        hGrad.addColorStop(0.7, "#f2c9a0");
+        hGrad.addColorStop(1, "#b8845a");
+        ctx.beginPath();
+        ctx.arc(pHead.x, pHead.y, headR, 0, Math.PI * 2);
+        ctx.fillStyle = hGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // Hair cap
+        ctx.beginPath();
+        ctx.arc(pHead.x, pHead.y - headR * 0.12, headR * 0.94, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.fillStyle = "#1e293b";
+        ctx.fill();
+
+        if (d.isDown && bodyW >= 12) {
+          ctx.fillStyle = "#fde047";
+          ctx.font = `900 ${Math.round(Math.max(9, headR * 1.05))}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillText("↓", pHead.x, pHead.y - headR - 3);
+        }
+        ctx.restore();
+      };
+
+      const draw3DBear = (d) => {
+        const beat = isPlaying ? Math.sin(nowMs / 170) : 0;
+        const bounceZ = d.isActive ? Math.max(0, beat) * 0.16 : 0;
+        const pFoot = project(d.mx, d.my, d.baseZ);
+        const pMid  = project(d.mx, d.my, d.baseZ + bounceZ + 0.85);
+        const pHead = project(d.mx, d.my, d.baseZ + bounceZ + 1.56);
+        if (!pFoot || !pMid || !pHead) return;
+        const u = pFoot.scale;
+        const bw = Math.max(18, u * 0.64);
+        const headR = Math.max(11, u * 0.30);
+
+        ctx.save();
+        ctx.globalAlpha = d.alpha;
+        // Ground shadow + golden glow
+        ctx.beginPath();
+        ctx.ellipse(pFoot.x, pFoot.y, bw * 0.65, bw * 0.24, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(2, 6, 23, 0.6)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(pFoot.x, pFoot.y, bw * 0.78, bw * 0.30, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Bear plush paws/legs
+        ctx.fillStyle = "#7e22ce";
+        ctx.beginPath();
+        ctx.ellipse(pFoot.x - bw * 0.24, pFoot.y - bw * 0.12, bw * 0.18, bw * 0.22, 0, 0, Math.PI * 2);
+        ctx.ellipse(pFoot.x + bw * 0.24, pFoot.y - bw * 0.12, bw * 0.18, bw * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bear waving arms
+        const wave = d.isActive ? beat * 0.45 : 0.1;
+        ctx.strokeStyle = "#9333ea";
+        ctx.lineCap = "round";
+        ctx.lineWidth = bw * 0.24;
+        ctx.beginPath();
+        ctx.moveTo(pMid.x - bw * 0.38, pMid.y - bw * 0.12);
+        ctx.lineTo(pMid.x - bw * 0.82, pMid.y - bw * (0.42 + wave));
+        ctx.moveTo(pMid.x + bw * 0.38, pMid.y - bw * 0.12);
+        ctx.lineTo(pMid.x + bw * 0.82, pMid.y - bw * (0.42 - wave));
+        ctx.stroke();
+
+        // Plump Bear Torso + Cream Belly
+        ctx.beginPath();
+        ctx.ellipse(pMid.x, pMid.y, bw * 0.50, Math.max(14, (pFoot.y - pHead.y) * 0.42), 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#9333ea";
+        ctx.fill();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(pMid.x, pMid.y + bw * 0.06, bw * 0.28, bw * 0.32, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#f3e8ff";
+        ctx.fill();
+
+        // Bear Ears + Head + Snout
+        ctx.fillStyle = "#7e22ce";
+        ctx.beginPath();
+        ctx.arc(pHead.x - headR * 0.78, pHead.y - headR * 0.72, headR * 0.40, 0, Math.PI * 2);
+        ctx.arc(pHead.x + headR * 0.78, pHead.y - headR * 0.72, headR * 0.40, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(pHead.x, pHead.y, headR, 0, Math.PI * 2);
+        ctx.fillStyle = "#a855f7";
+        ctx.fill();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // Snout & eyes
+        ctx.beginPath();
+        ctx.ellipse(pHead.x, pHead.y + headR * 0.24, headR * 0.44, headR * 0.32, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#fef3c7";
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(pHead.x - headR * 0.32, pHead.y - headR * 0.14, headR * 0.11, 0, Math.PI * 2);
+        ctx.arc(pHead.x + headR * 0.32, pHead.y - headR * 0.14, headR * 0.11, 0, Math.PI * 2);
+        ctx.arc(pHead.x, pHead.y + headR * 0.14, headR * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawables.forEach(item => {
+        if (item.type === "woodWall") {
+          drawPoly3D(
+            [[item.wx0, APRON_Y_M, 0], [item.wx1, APRON_Y_M, 0], [item.wx1, APRON_Y_M, 2.65], [item.wx0, APRON_Y_M, 2.65]],
+            "rgba(110, 62, 33, 0.38)", "rgba(180, 114, 70, 0.85)", 1.8
+          );
+        } else if (item.type === "bear") {
+          draw3DBear(item);
+        } else {
+          draw3DHuman(item);
+        }
+      });
+
+      // In Audience View, Audience seats are CLOSEST to camera -> draw AFTER stage & dancers!
+      if (!isFlipped) draw3DAudience();
+
+      // 10. Floating 3D Team Name Pills above grouped teams
+      const isAllIWantGrid = (cur.id >= 3 && cur.id <= 6);
+      teamLabels3D.forEach(tl => {
+        const pt = project(tl.p.x, tl.p.y, tl.baseZ);
+        if (!pt) return;
+        const statusTag = getStatusBadge(tl.p.status);
+        const showNum = isAllIWantGrid && tl.k !== "BEAR";
+        const massNumPrefix = showNum ? ({ T1:"① ", T2:"② ", T3:"③ ", T4:"④ ", T5:"⑤ " }[tl.k] || "") : "";
+        const pillText = statusTag ? `${massNumPrefix}${tl.meta.name} · ${statusTag}` : `${massNumPrefix}${tl.meta.name}`;
+        ctx.save();
+        ctx.globalAlpha = tl.alpha;
+        ctx.font = "800 13px -apple-system, PingFang TC, sans-serif";
+        const tw = ctx.measureText(pillText).width + 14;
+        ctx.fillStyle = "rgba(9, 15, 29, 0.90)";
+        roundRect(ctx, pt.x - tw / 2, pt.y - 11, tw, 21, 7);
+        ctx.fill();
+        ctx.strokeStyle = tl.isActive ? tl.meta.color : "#475569";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.fillText(pillText, pt.x, pt.y + 4);
+        ctx.restore();
+      });
+
+      // Compact 3D View HUD Badge (top-left of canvas)
+      ctx.save();
+      const hudText = isFlipped ? "🧊 3D 舞台 · Dancer View（面向觀眾）" : "🧊 3D 舞台 · 觀眾視角（面向舞台）";
+      ctx.font = "800 13px -apple-system, PingFang TC, sans-serif";
+      const htw = ctx.measureText(hudText).width + 20;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+      roundRect(ctx, 14, 14, htw, 28, 9);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(196, 181, 253, 0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = "#e9d5ff";
+      ctx.textAlign = "left";
+      ctx.fillText(hudText, 24, 32);
+      ctx.restore();
+
+      // Ending banner overlay at 2:36-2:40
+      if (currentTime >= 156) {
+        ctx.save();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.94)";
+        roundRect(ctx, W * 0.5 - 320, 56, 640, 58, 14);
+        ctx.fill();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 28px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🎄 ENDING POSE + MERRY CHRISTMAS! 🎉", W * 0.5, 95);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
     // REAL-SCALE 11m x 5.9m T-SHAPED SCHOOL HALL STAGE RENDERER
     // =========================================================================
     function drawStage(dt = 0.016) {
+      if (stageViewDim === "3d") {
+        drawStage3D(dt);
+        return;
+      }
       const W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
@@ -2970,6 +3897,7 @@
     let lastPeerSeenMs = 0;
     let activeLiveHostId = null;
     let liveYielded = false;
+    let autoPickedLiveUntil = 0;
     let remoteGraceUntil = 0;
     let lastBroadcastSig = "";
     let lastBroadcastWall = 0;
@@ -3092,11 +4020,22 @@
       if (msg.type === "leave") {
         roomPresenceMap.delete(msg.sender);
       } else if (msg.type === "here" && msg.room) {
+        const reportedRoom = String(msg.room).toUpperCase();
         roomPresenceMap.set(msg.sender, {
-          room: String(msg.room).toUpperCase(),
+          room: reportedRoom,
           role: msg.role || "live",
           seenMs: Date.now()
         });
+        if (
+          msg.sender !== LIVE_SENDER_ID &&
+          liveRole === "live" &&
+          Date.now() < autoPickedLiveUntil &&
+          reportedRoom === liveRoom &&
+          msg.role === "live"
+        ) {
+          hopToNextEmptyLiveRoom();
+          return;
+        }
       }
       updateRoomCountButtons();
       const modal = document.getElementById("roomsModal");
@@ -3159,19 +4098,19 @@
         if (!el) return;
         if (liveYielded) {
           el.textContent = `⚪ 同房已有新 Live 接管 (${liveRoom})`;
-          el.style.color = "#94a3b8";
+          el.style.color = "#f8fafc";
         } else if (pairedFresh) {
           el.textContent = `🟢 Remote 已配對 (${liveRoom})`;
-          el.style.color = "#34d399";
+          el.style.color = "#bbf7d0";
         } else if (readyBrokers > 0) {
           el.textContent = `🟡 等待手機 Remote (${liveRoom})`;
-          el.style.color = "#fbbf24";
+          el.style.color = "#fef08a";
         } else if (liveBC) {
           el.textContent = `🔵 雲端連線中 / 本機就緒 (${liveRoom})`;
-          el.style.color = "#38bdf8";
+          el.style.color = "#e0f2fe";
         } else {
           el.textContent = "🟠 連線中...";
-          el.style.color = "#fb923c";
+          el.style.color = "#fef3c7";
         }
       } else if (liveRole === "remote") {
         const el = document.getElementById("remoteConnStatus");
@@ -3289,7 +4228,7 @@
               try { ws.send(mqttBuildPublish(PRESENCE_TOPIC, JSON.stringify({ type: "who", sender: LIVE_SENDER_ID }))); } catch (e) {}
               if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
               else if (liveRole === "live" && !liveYielded) {
-                sendLivePayload({ type: "liveClaim" });
+                sendLivePayload({ type: "liveClaim", autoPick: Date.now() < autoPickedLiveUntil });
                 broadcastLiveState(true);
               }
             }
@@ -3346,7 +4285,7 @@
 
       if (liveRole === "live") {
         liveYielded = false;
-        sendLivePayload({ type: "liveClaim" });
+        sendLivePayload({ type: "liveClaim", autoPick: Date.now() < autoPickedLiveUntil });
         liveHeartbeatTimer = setInterval(() => {
           if (gen === liveSessionGen && liveRole === "live" && !liveYielded && !document.hidden) {
             broadcastLiveState(false);
@@ -3434,10 +4373,25 @@
       seenLiveMsgIds.add(msg.id);
 
       if (liveRole === "live") {
+        if (msg.type === "liveOccupied" || (msg.type === "state" && Date.now() < autoPickedLiveUntil)) {
+          roomPresenceMap.set(msg.sender, { room: liveRoom, role: "live", seenMs: Date.now() });
+          hopToNextEmptyLiveRoom();
+          return;
+        }
         if (msg.type === "liveClaim") {
+          if (msg.autoPick && !liveYielded) {
+            if (Date.now() >= autoPickedLiveUntil || LIVE_SENDER_ID < msg.sender) {
+              sendLivePayload({ type: "liveOccupied" });
+              publishMyPresence(false);
+              return;
+            }
+            roomPresenceMap.set(msg.sender, { room: liveRoom, role: "live", seenMs: Date.now() });
+            hopToNextEmptyLiveRoom();
+            return;
+          }
           liveYielded = true;
           refreshLiveConnStatus();
-          showLiveToast(`⚪ 房間 ${liveRoom} 已有新 Live 接管（按「🎲 找空房」可開獨立房間）`);
+          showLiveToast(`⚪ 房間 ${liveRoom} 已有新 Live 接管（按「🏠 空房」可切換其他房間）`);
           return;
         }
         if (msg.type === "cmd") {
@@ -3793,7 +4747,29 @@
       updateRoomCountButtons();
     }
 
+    function pickEmptyPresetRoom(excludeCode = "") {
+      const ex = (excludeCode || "").toUpperCase();
+      const free = PRESET_ROOMS.find(r => r.code !== ex && !getRoomOccupancy(r.code).occupied);
+      return free ? free.code : generateUniqueRoomCode();
+    }
+
+    function hopToNextEmptyLiveRoom() {
+      const prev = liveRoom;
+      const nextCode = pickEmptyPresetRoom(prev);
+      if (nextCode === prev) return;
+      autoPickedLiveUntil = Date.now() + 2500;
+      const matched = PRESET_ROOMS.find(r => r.code === nextCode);
+      const nextDisplay = matched ? matched.display : nextCode;
+      setLiveRoom(nextCode);
+      showLiveToast(`⚡ 已自動切換空房：${nextDisplay}`);
+      const qrModal = document.getElementById("liveQrModal");
+      if (qrModal && !qrModal.classList.contains("hidden")) {
+        toggleQrModal(nextDisplay);
+      }
+    }
+
     function pickRoomFromModal(displayCode) {
+      autoPickedLiveUntil = 0;
       closeRoomsModal();
       setLiveRoom(displayCode);
       if (liveRole === "live") {
@@ -3802,14 +4778,6 @@
         const fb = document.getElementById("remoteFeedback");
         if (fb) fb.textContent = `✓ 已切換至房間：${displayCode}`;
       }
-    }
-
-    function randomizeLiveRoom() {
-      const empties = PRESET_ROOMS.filter(r => r.code !== liveRoom && !getRoomOccupancy(r.code).occupied);
-      const picked = empties.length > 0 ? empties[Math.floor(Math.random() * empties.length)] : null;
-      const fresh = picked ? picked.code : generateUniqueRoomCode();
-      setLiveRoom(fresh);
-      showLiveToast(`🎲 已切換到空置房間：${picked ? picked.display : fresh}`);
     }
 
     function stopPresenceScanner() {
@@ -3913,10 +4881,14 @@
     function joinFirstEmptyLiveRoom() {
       const free = PRESET_ROOMS.find(r => !getRoomOccupancy(r.code).occupied);
       const target = free ? free.code : generateUniqueRoomCode();
+      const displayRoom = free ? free.display : target;
       closeRoomsModal();
-      setLiveRoom(target);
+      liveRoom = target;
+      autoPickedLiveUntil = Date.now() + 3000;
+      try { sessionStorage.setItem("sfa_xmas_session_room", liveRoom); } catch (e) {}
       setLiveRole("live");
-      showLiveToast(`⚡ 已自動進入空置房間：${free ? free.display : target}`);
+      showLiveToast(`⚡ 已自動進入空置房間：${displayRoom}`);
+      toggleQrModal(displayRoom);
     }
 
     function renderRoomsModalGrid() {
@@ -4059,7 +5031,9 @@
       if (!modal) return;
       const opening = overrideRoom ? true : modal.classList.contains("hidden");
       if (opening) {
-        const targetRoom = overrideRoom || liveRoom || "R01";
+        const rawRoom = overrideRoom || liveRoom || "Team1A";
+        const matched = PRESET_ROOMS.find(r => r.code === String(rawRoom).toUpperCase());
+        const targetRoom = matched ? matched.display : rawRoom;
         const base = window.location.href.split("?")[0];
         const remoteUrl = `${base}?mode=remote&room=${encodeURIComponent(targetRoom)}`;
         const codeEl = document.getElementById("qrRoomCode");
@@ -4078,10 +5052,18 @@
         publishMyPresence(true);
       }
       liveRole = role;
-      // Auto-pick the first unoccupied Team1A–Team5F room for each new Live session so multiple sessions NEVER collide!
-      if (role === "live" && !liveRoom) {
-        const free = PRESET_ROOMS.find(r => !getRoomOccupancy(r.code).occupied);
-        liveRoom = free ? free.code : generateUniqueRoomCode();
+      if (role === "normal") {
+        autoPickedLiveUntil = 0;
+        liveRoom = "";
+        try { sessionStorage.removeItem("sfa_xmas_session_room"); } catch (e) {}
+        const qrModal = document.getElementById("liveQrModal");
+        if (qrModal && !qrModal.classList.contains("hidden")) {
+          qrModal.classList.add("hidden");
+          syncModalBodyClass();
+        }
+      } else if (role === "live" && !liveRoom) {
+        liveRoom = pickEmptyPresetRoom();
+        autoPickedLiveUntil = Date.now() + 3000;
         try { sessionStorage.setItem("sfa_xmas_session_room", liveRoom); } catch (e) {}
       }
       document.body.classList.toggle("live-mode", role === "live");
@@ -4117,13 +5099,27 @@
       if (liveRole === "live" && liveYielded) {
         // Reclaim Live ownership cleanly if yielded!
         liveYielded = false;
-        sendLivePayload({ type: "liveClaim" });
+        autoPickedLiveUntil = 0;
+        sendLivePayload({ type: "liveClaim", autoPick: false });
         broadcastLiveState(true);
         refreshLiveConnStatus();
         showLiveToast("🔴 本頁已重新接管 Live 大螢幕！");
         return;
       }
-      setLiveRole(liveRole === "live" ? "normal" : "live");
+      if (liveRole === "live") {
+        setLiveRole("normal");
+      } else {
+        // 一按 Live 即自動進入空置房間並自動彈出 QR Code，方便手機即掃即遙控！
+        const target = pickEmptyPresetRoom();
+        liveRoom = target;
+        autoPickedLiveUntil = Date.now() + 3000;
+        try { sessionStorage.setItem("sfa_xmas_session_room", liveRoom); } catch (e) {}
+        const matched = PRESET_ROOMS.find(r => r.code === target);
+        const displayRoom = matched ? matched.display : target;
+        setLiveRole("live");
+        showLiveToast(`⚡ 已自動進入空房：${displayRoom}`);
+        toggleQrModal(displayRoom);
+      }
     }
 
     function toggleRemoteMode() {
@@ -4204,6 +5200,7 @@
 
     buildStaticUI();
     updateLyricOffsetLabel();
+    syncStageDimUI();
     syncUI(true);
     requestAnimationFrame(tick);
   </script>
