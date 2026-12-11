@@ -2026,7 +2026,7 @@
     } catch (e) {}
     let cam3dYawOffset = 0;     // user drag offset in radians around current perspective
     let cam3dPitch = 0.50;      // elevation angle in radians (~28.6°)
-    let cam3dDist = 13.4;       // camera distance in meters
+    let cam3dDist = 11.6;       // camera distance in meters (zoomed in +15%!)
 
     function syncStageDimUI() {
       const btn = document.getElementById("stageDimToggleBtn");
@@ -2051,7 +2051,7 @@
     function reset3dCamera() {
       cam3dYawOffset = 0;
       cam3dPitch = 0.50;
-      cam3dDist = 13.4;
+      cam3dDist = 11.6;
       drawStage(0);
     }
 
@@ -2090,7 +2090,7 @@
       canvas.addEventListener("wheel", (e) => {
         if (stageViewDim !== "3d") return;
         e.preventDefault();
-        cam3dDist = Math.max(9.5, Math.min(19.0, cam3dDist + e.deltaY * 0.008));
+        cam3dDist = Math.max(7.8, Math.min(18.5, cam3dDist + e.deltaY * 0.008));
         drawStage(0);
       }, { passive: false });
     })();
@@ -2129,10 +2129,14 @@
       ctx.globalAlpha = 1;
 
       // 3D Camera Setup (World: x=0..11m, y=0..5.9m, z=height in meters)
-      const targetX = 5.5, targetY = 3.15, targetZ = 0.45;
-      const yaw = (isFlipped ? Math.PI : 0) + cam3dYawOffset;
-      const pitch = cam3dPitch;
-      const dist = cam3dDist;
+      // 2D mode = Top-Down Overhead View of the exact same 3D stage!
+      const isTopView = (stageViewDim === "2d");
+      const targetX = 5.5;
+      const targetY = isTopView ? 4.25 : 3.15;
+      const targetZ = isTopView ? 0.0 : 0.45;
+      const yaw = (isFlipped ? Math.PI : 0) + (isTopView ? 0 : cam3dYawOffset);
+      const pitch = isTopView ? 1.47 : cam3dPitch;
+      const dist = isTopView ? 11.3 : cam3dDist;
       const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
 
@@ -2147,6 +2151,7 @@
       const Uy = Fz * Rx - Fx * Rz;
       const Uz = Fx * Ry - Fy * Rx;
       const focal = 1140;
+      const syCenter = isTopView ? (H * 0.50) : (H * 0.53);
 
       const project = (wx, wy, wz = 0) => {
         const vx = wx - camX, vy = wy - camY, vz = wz - camZ;
@@ -2155,7 +2160,7 @@
         const rx = vx * Rx + vy * Ry + vz * Rz;
         const uy = vx * Ux + vy * Uy + vz * Uz;
         const k = focal / depth;
-        return { x: W * 0.5 + rx * k, y: H * 0.53 - uy * k, depth, scale: k };
+        return { x: W * 0.5 + rx * k, y: syCenter - uy * k, depth, scale: k };
       };
 
       const drawPoly3D = (pts3d, fill, stroke, lineWidth = 1.5, alpha = 1) => {
@@ -2247,9 +2252,11 @@
       // In Dancer View, audience is FAR behind the front edge -> draw audience BEFORE stage!
       if (isFlipped) draw3DAudience();
 
-      // 2. Back Stage Architecture (blue curtain & red proscenium valance; semi-transparent cutaway in Dancer View so dancers stay 100% crisp!)
+      // 2. Back Stage Architecture (blue curtain; crisp low wall in Top View so nothing flares over the stage!)
       const drawBackCurtainAndValance = () => {
-        if (!isFlipped) {
+        if (isTopView) {
+          drawPoly3D([[INNER_X0_M, -0.14, 0], [INNER_X1_M, -0.14, 0], [INNER_X1_M, 0.08, 0], [INNER_X0_M, 0.08, 0]], "#1d4ed8", "#60a5fa", 1.5, 0.95);
+        } else if (!isFlipped) {
           // Pleated Blue Back Curtain (y = 0, x = 2..9, height = 3.35m)
           const pleats = 14;
           for (let i = 0; i < pleats; i++) {
@@ -2265,8 +2272,10 @@
           drawLine3D([INNER_X0_M, 0, 0.04], [INNER_X1_M, 0, 0.04], "#3b82f6", 4);
         }
         // Inner side dark walls (x = 2 and x = 9, y = 0..3.4)
-        drawPoly3D([[INNER_X0_M, 0, 0], [INNER_X0_M, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 3.35], [INNER_X0_M, 0, 3.35]], "#172033", "#334155", 1, 0.25);
-        drawPoly3D([[INNER_X1_M, 0, 0], [INNER_X1_M, APRON_Y_M, 0], [INNER_X1_M, APRON_Y_M, 3.35], [INNER_X1_M, 0, 3.35]], "#172033", "#334155", 1, 0.25);
+        if (!isTopView) {
+          drawPoly3D([[INNER_X0_M, 0, 0], [INNER_X0_M, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 3.35], [INNER_X0_M, 0, 3.35]], "#172033", "#334155", 1, 0.25);
+          drawPoly3D([[INNER_X1_M, 0, 0], [INNER_X1_M, APRON_Y_M, 0], [INNER_X1_M, APRON_Y_M, 3.35], [INNER_X1_M, 0, 3.35]], "#172033", "#334155", 1, 0.25);
+        }
       };
 
       drawBackCurtainAndValance();
@@ -2290,37 +2299,39 @@
         drawPoly3D([[e0, 5.5, zTop], [e1, 5.5, zTop], [e1, 5.5, zBot], [e0, 5.5, zBot]], "#1e293b", "#475569", 1);
       }
 
-      // 5. Walkable T-Shaped 3D Light Terrazzo Stage Floor (11m x 5.9m, z = 0)
+      // 5. Walkable T-Shaped 3D Stage Floor (11m x 5.9m, z = 0)
+      // 3D Angled View: bright light terrazzo (#e2e8f0) | 2D Top View of 3D: mid-grey at 70% opacity!
       const stageOutline = [
         [INNER_X0_M, 0, 0], [INNER_X1_M, 0, 0], [INNER_X1_M, APRON_Y_M, 0],
         [STAGE_W_M, APRON_Y_M, 0], [STAGE_W_M, STAGE_D_M, 0], [0, STAGE_D_M, 0],
         [0, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 0]
       ];
-      drawPoly3D(stageOutline, "#e2e8f0", "#94a3b8", 2.4);
+      drawPoly3D(stageOutline, isTopView ? "rgba(136, 150, 168, 0.70)" : "#e2e8f0", "#94a3b8", 2.4);
 
-      // Subtle light front wing pocket shading
-      drawPoly3D([[0, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 0], [INNER_X0_M, STAGE_D_M, 0], [0, STAGE_D_M, 0]], "rgba(148, 163, 184, 0.28)", null);
-      drawPoly3D([[INNER_X1_M, APRON_Y_M, 0], [STAGE_W_M, APRON_Y_M, 0], [STAGE_W_M, STAGE_D_M, 0], [INNER_X1_M, STAGE_D_M, 0]], "rgba(148, 163, 184, 0.28)", null);
+      // Subtle front wing pocket shading
+      const wingTint = isTopView ? "rgba(30, 41, 59, 0.22)" : "rgba(148, 163, 184, 0.28)";
+      drawPoly3D([[0, APRON_Y_M, 0], [INNER_X0_M, APRON_Y_M, 0], [INNER_X0_M, STAGE_D_M, 0], [0, STAGE_D_M, 0]], wingTint, null);
+      drawPoly3D([[INNER_X1_M, APRON_Y_M, 0], [STAGE_W_M, APRON_Y_M, 0], [STAGE_W_M, STAGE_D_M, 0], [INNER_X1_M, STAGE_D_M, 0]], wingTint, null);
 
       // Front 0.5m Safety Buffer Strip on Stage Apron
-      drawPoly3D([[0, STAGE_D_M - 0.5, 0], [STAGE_W_M, STAGE_D_M - 0.5, 0], [STAGE_W_M, STAGE_D_M, 0], [0, STAGE_D_M, 0]], "rgba(220, 38, 38, 0.14)", null);
-      drawLine3D([0, STAGE_D_M - 0.5, 0.005], [STAGE_W_M, STAGE_D_M - 0.5, 0.005], "rgba(220, 38, 38, 0.72)", 2, [8, 6]);
+      drawPoly3D([[0, STAGE_D_M - 0.5, 0], [STAGE_W_M, STAGE_D_M - 0.5, 0], [STAGE_W_M, STAGE_D_M, 0], [0, STAGE_D_M, 0]], isTopView ? "rgba(185, 28, 28, 0.36)" : "rgba(220, 38, 38, 0.14)", null);
+      drawLine3D([0, STAGE_D_M - 0.5, 0.005], [STAGE_W_M, STAGE_D_M - 0.5, 0.005], isTopView ? "#fecaca" : "rgba(220, 38, 38, 0.72)", 2, [8, 6]);
 
       // Red Curtain Floor Line at y = 3.4m + Dashed Apron Wing Dividers
       drawLine3D([INNER_X0_M, APRON_Y_M, 0.008], [INNER_X1_M, APRON_Y_M, 0.008], "#dc2626", 3, [10, 6]);
-      drawLine3D([INNER_X0_M, APRON_Y_M, 0.006], [INNER_X0_M, STAGE_D_M, 0.006], "rgba(71, 85, 105, 0.45)", 1.6, [7, 7]);
-      drawLine3D([INNER_X1_M, APRON_Y_M, 0.006], [INNER_X1_M, STAGE_D_M, 0.006], "rgba(71, 85, 105, 0.45)", 1.6, [7, 7]);
+      drawLine3D([INNER_X0_M, APRON_Y_M, 0.006], [INNER_X0_M, STAGE_D_M, 0.006], isTopView ? "rgba(30, 41, 59, 0.5)" : "rgba(71, 85, 105, 0.45)", 1.6, [7, 7]);
+      drawLine3D([INNER_X1_M, APRON_Y_M, 0.006], [INNER_X1_M, STAGE_D_M, 0.006], isTopView ? "rgba(30, 41, 59, 0.5)" : "rgba(71, 85, 105, 0.45)", 1.6, [7, 7]);
 
-      // 6. 3D Light Gray Low Risers at Back (y = 0.13..1.25m, height = 0.26m)
+      // 6. 3D Low Risers at Back (y = 0.13..1.25m, height = 0.26m)
       const riserH = 0.26;
       const rX0 = INNER_X0_M + 0.16, rX1 = INNER_X1_M - 0.16;
       // Front vertical step face of riser
-      drawPoly3D([[rX0, RISER_D_M, 0], [rX1, RISER_D_M, 0], [rX1, RISER_D_M, riserH], [rX0, RISER_D_M, riserH]], "#64748b", "#475569", 1.2);
+      drawPoly3D([[rX0, RISER_D_M, 0], [rX1, RISER_D_M, 0], [rX1, RISER_D_M, riserH], [rX0, RISER_D_M, riserH]], "#475569", "#334155", 1.2);
       // Top platform face of riser
-      drawPoly3D([[rX0, 0.13, riserH], [rX1, 0.13, riserH], [rX1, RISER_D_M, riserH], [rX0, RISER_D_M, riserH]], "#cbd5e1", "#94a3b8", 1.2, 0.96);
+      drawPoly3D([[rX0, 0.13, riserH], [rX1, 0.13, riserH], [rX1, RISER_D_M, riserH], [rX0, RISER_D_M, riserH]], isTopView ? "rgba(51, 65, 85, 0.42)" : "#cbd5e1", isTopView ? "#cbd5e1" : "#94a3b8", 1.2, 0.96);
       for (let rs = 1; rs < 5; rs++) {
         const rx = rX0 + (rX1 - rX0) * (rs / 5);
-        drawLine3D([rx, 0.13, riserH + 0.004], [rx, RISER_D_M, riserH + 0.004], "rgba(71, 85, 105, 0.42)", 1);
+        drawLine3D([rx, 0.13, riserH + 0.004], [rx, RISER_D_M, riserH + 0.004], isTopView ? "rgba(226, 232, 240, 0.45)" : "rgba(71, 85, 105, 0.42)", 1);
         drawLine3D([rx, RISER_D_M, 0], [rx, RISER_D_M, riserH], "rgba(15, 23, 42, 0.45)", 1);
       }
 
@@ -2329,15 +2340,15 @@
         const zz = ["T1", "T2", "T3", "T4", "T5"];
         for (let i = 0; i < zz.length - 1; i++) {
           const pA = positions[zz[i]], pB = positions[zz[i + 1]];
-          drawLine3D([pA.x, pA.y, 0.03], [pB.x, pB.y, 0.03], "rgba(71, 85, 105, 0.50)", 2.2, [8, 6]);
+          drawLine3D([pA.x, pA.y, 0.03], [pB.x, pB.y, 0.03], isTopView ? "rgba(241, 245, 249, 0.65)" : "rgba(71, 85, 105, 0.50)", 2.2, [8, 6]);
         }
       }
       if (currentTime >= 142 && currentTime <= 156) {
-        drawPoly3D([[4.4, 0.5, 0.02], [6.6, 0.5, 0.02], [6.6, 5.4, 0.02], [4.4, 5.4, 0.02]], "rgba(147, 51, 234, 0.24)", "rgba(126, 34, 206, 0.85)", 2.2);
+        drawPoly3D([[4.4, 0.5, 0.02], [6.6, 0.5, 0.02], [6.6, 5.4, 0.02], [4.4, 5.4, 0.02]], isTopView ? "rgba(126, 34, 206, 0.36)" : "rgba(147, 51, 234, 0.24)", isTopView ? "#f3e8ff" : "rgba(126, 34, 206, 0.85)", 2.2);
         const roadLbl = project(5.5, 2.7, 0.08);
         if (roadLbl) {
           ctx.save();
-          ctx.fillStyle = "#581c87";
+          ctx.fillStyle = isTopView ? "#ffffff" : "#581c87";
           ctx.font = "900 15px -apple-system, PingFang TC, sans-serif";
           ctx.textAlign = "center";
           ctx.fillText("✨ ROAD FOR THE BEAR ✨", roadLbl.x, roadLbl.y);
@@ -2345,23 +2356,25 @@
         }
       }
 
-      // Overhead 3D Center Stage Spotlight Cone (ambient festive lighting!)
-      const pSpotTop = project(5.5, 2.5, 4.6);
-      const pSpotL = project(3.2, 3.6, 0);
-      const pSpotR = project(7.8, 3.6, 0);
-      if (pSpotTop && pSpotL && pSpotR) {
-        ctx.save();
-        const coneGrad = ctx.createLinearGradient(pSpotTop.x, pSpotTop.y, (pSpotL.x + pSpotR.x) / 2, (pSpotL.y + pSpotR.y) / 2);
-        coneGrad.addColorStop(0, cur.color + "28");
-        coneGrad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = coneGrad;
-        ctx.beginPath();
-        ctx.moveTo(pSpotTop.x, pSpotTop.y);
-        ctx.lineTo(pSpotL.x, pSpotL.y);
-        ctx.lineTo(pSpotR.x, pSpotR.y);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+      // Overhead 3D Center Stage Spotlight Cone (only in angled 3D view!)
+      if (!isTopView) {
+        const pSpotTop = project(5.5, 2.5, 4.6);
+        const pSpotL = project(3.2, 3.6, 0);
+        const pSpotR = project(7.8, 3.6, 0);
+        if (pSpotTop && pSpotL && pSpotR) {
+          ctx.save();
+          const coneGrad = ctx.createLinearGradient(pSpotTop.x, pSpotTop.y, (pSpotL.x + pSpotR.x) / 2, (pSpotL.y + pSpotR.y) / 2);
+          coneGrad.addColorStop(0, cur.color + "28");
+          coneGrad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = coneGrad;
+          ctx.beginPath();
+          ctx.moveTo(pSpotTop.x, pSpotTop.y);
+          ctx.lineTo(pSpotL.x, pSpotL.y);
+          ctx.lineTo(pSpotR.x, pSpotR.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       // 8. 3D Curved Next-Step Movement Trajectory Arcs
@@ -2513,6 +2526,125 @@
         const bounceZ = (d.isActive && !d.isDown && d.status !== "pose") ? Math.max(0, beat) * 0.14 : 0;
 
         const pFoot = project(d.mx, d.my, d.baseZ);
+        if (!pFoot) return;
+
+        // Crisp Overhead 3D Miniature Renderer when viewing Top View of 3D (2D mode)!
+        if (isTopView) {
+          const u = pFoot.scale;
+          const sw = Math.max(14, u * (d.isDown ? 0.44 : 0.48));
+          const sd = Math.max(9, u * (d.isDown ? 0.30 : 0.26));
+          const headR = Math.max(5.5, u * 0.125);
+          const towardAud = isFlipped ? -1 : 1; // screen Y direction toward Audience!
+          const cx = pFoot.x, cy = pFoot.y - bounceZ * u * 0.15;
+
+          ctx.save();
+          ctx.globalAlpha = d.alpha;
+
+          // Contact shadow + active team glow ring
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 3, sw * 0.62, sd * 0.72, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+          ctx.fill();
+          if (d.isActive) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, u * 0.36, 0, Math.PI * 2);
+            ctx.strokeStyle = d.color;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+
+          // Turn Right / Turn Left golden spinning halo
+          if (d.status === "turnR" || d.status === "turnL") {
+            const rot = (nowMs / 240) * (d.status === "turnR" ? 1 : -1) + d.phase;
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, sw * 0.74, rot, rot + Math.PI * 1.3);
+            ctx.stroke();
+          }
+          // Ending Pose sparkle rays
+          if (d.status === "pose") {
+            ctx.strokeStyle = "#fde047";
+            ctx.lineWidth = 2;
+            for (let a = 0; a < 6; a++) {
+              const ang = (a * Math.PI) / 3 + nowMs / 650 + d.phase;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(ang) * sw * 0.56, cy + Math.sin(ang) * sw * 0.56);
+              ctx.lineTo(cx + Math.cos(ang) * sw * 0.85, cy + Math.sin(ang) * sw * 0.85);
+              ctx.stroke();
+            }
+          }
+
+          // Sit-Down Pose from Top View: visible bent seated knees sticking out toward Audience!
+          if (d.isDown) {
+            ctx.strokeStyle = "#1e293b";
+            ctx.lineCap = "round";
+            ctx.lineWidth = Math.max(3, sw * 0.19);
+            ctx.beginPath();
+            ctx.moveTo(cx - sw * 0.22, cy + towardAud * sd * 0.25);
+            ctx.lineTo(cx - sw * 0.42, cy + towardAud * sd * 0.92);
+            ctx.lineTo(cx - sw * 0.08, cy + towardAud * sd * 1.05);
+            ctx.moveTo(cx + sw * 0.22, cy + towardAud * sd * 0.25);
+            ctx.lineTo(cx + sw * 0.42, cy + towardAud * sd * 0.92);
+            ctx.lineTo(cx + sw * 0.08, cy + towardAud * sd * 1.05);
+            ctx.stroke();
+          } else if (d.isActive) {
+            // Overhead waving dance arms!
+            const armW = sw * 0.34;
+            const swing = beat * sd * 0.55;
+            ctx.strokeStyle = d.color;
+            ctx.lineCap = "round";
+            ctx.lineWidth = Math.max(3, sw * 0.16);
+            ctx.beginPath();
+            ctx.moveTo(cx - sw * 0.42, cy);
+            ctx.lineTo(cx - sw * 0.48 - armW, cy + towardAud * (sd * 0.35 + swing));
+            ctx.moveTo(cx + sw * 0.42, cy);
+            ctx.lineTo(cx + sw * 0.48 + armW, cy + towardAud * (sd * 0.35 - swing));
+            ctx.stroke();
+          }
+
+          // 3D Shaded Overhead Shoulders Capsule
+          const sGrad = ctx.createLinearGradient(cx - sw / 2, cy - sd / 2, cx + sw / 2, cy + sd / 2);
+          sGrad.addColorStop(0, d.color);
+          sGrad.addColorStop(0.75, d.color);
+          sGrad.addColorStop(1, "#0f172a");
+          ctx.fillStyle = sGrad;
+          roundRect(ctx, cx - sw / 2, cy - sd / 2, sw, sd, sd * 0.48);
+          ctx.fill();
+          ctx.strokeStyle = d.isActive ? "#ffffff" : "rgba(15, 23, 42, 0.72)";
+          ctx.lineWidth = d.isActive ? 1.8 : 1.3;
+          ctx.stroke();
+
+          // Overhead 3D Head (crown with subtle directional nose/hair cue + crisp dancer number!)
+          ctx.beginPath();
+          ctx.arc(cx, cy - towardAud * sd * 0.08, headR, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e293b";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          if (d.label) {
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `900 ${Math.round(Math.max(9.5, headR * 1.15))}px -apple-system, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(d.label, cx, cy - towardAud * sd * 0.06);
+            ctx.textBaseline = "alphabetic";
+          }
+          if (d.isDown) {
+            ctx.font = `900 ${Math.round(Math.max(10, headR * 1.15))}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#0f172a";
+            ctx.strokeText("↓", cx + sw * 0.44, cy - sd * 0.32);
+            ctx.fillStyle = "#fde047";
+            ctx.fillText("↓", cx + sw * 0.44, cy - sd * 0.32);
+          }
+          ctx.restore();
+          return;
+        }
+
         // True sit-down heights when cue is "Down" (hips resting on stage floor!) vs full standing height
         const hipZ  = d.isDown ? 0.16 : 0.68;
         const shldZ = d.isDown ? 0.68 : 1.24;
@@ -2701,6 +2833,87 @@
         const beat = isPlaying ? Math.sin(nowMs / 170) : 0;
         const bounceZ = d.isActive ? Math.max(0, beat) * 0.16 : 0;
         const pFoot = project(d.mx, d.my, d.baseZ);
+        if (!pFoot) return;
+
+        // Crisp Overhead 3D Bear when viewing Top View of 3D (2D mode)!
+        if (isTopView) {
+          const u = pFoot.scale;
+          const bw = Math.max(24, u * 0.68);
+          const bd = Math.max(18, u * 0.48);
+          const headR = Math.max(11, u * 0.24);
+          const towardAud = isFlipped ? -1 : 1;
+          const cx = pFoot.x, cy = pFoot.y;
+
+          ctx.save();
+          ctx.globalAlpha = d.alpha;
+          // Shadow & golden ring
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 4, bw * 0.62, bd * 0.64, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.36)";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, bw * 0.68, bd * 0.72, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Cute fluffy pom-pom tail pointing toward backstage (-towardAud)
+          ctx.beginPath();
+          ctx.arc(cx, cy - towardAud * bd * 0.56, bw * 0.16, 0, Math.PI * 2);
+          ctx.fillStyle = "#d8b4fe";
+          ctx.fill();
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Overhead waving plush paws
+          const wave = d.isActive ? beat * bd * 0.25 : 0;
+          ctx.strokeStyle = "#9333ea";
+          ctx.lineCap = "round";
+          ctx.lineWidth = bw * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(cx - bw * 0.38, cy);
+          ctx.lineTo(cx - bw * 0.66, cy + towardAud * (bd * 0.22 + wave));
+          ctx.moveTo(cx + bw * 0.38, cy);
+          ctx.lineTo(cx + bw * 0.66, cy + towardAud * (bd * 0.22 - wave));
+          ctx.stroke();
+
+          // Plush body oval
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, bw * 0.48, bd * 0.46, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#9333ea";
+          ctx.fill();
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Bear ears + overhead head + snout pointing toward Audience (+towardAud)
+          const hy = cy + towardAud * bd * 0.08;
+          ctx.fillStyle = "#6b21a8";
+          ctx.beginPath();
+          ctx.arc(cx - headR * 0.82, hy - towardAud * headR * 0.15, headR * 0.36, 0, Math.PI * 2);
+          ctx.arc(cx + headR * 0.82, hy - towardAud * headR * 0.15, headR * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(cx, hy, headR, 0, Math.PI * 2);
+          ctx.fillStyle = "#a855f7";
+          ctx.fill();
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          // Cream snout peeking toward Audience
+          ctx.beginPath();
+          ctx.ellipse(cx, hy + towardAud * headR * 0.78, headR * 0.38, headR * 0.26, 0, 0, Math.PI * 2);
+          ctx.fillStyle = "#fef3c7";
+          ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(cx, hy + towardAud * headR * 0.94, headR * 0.13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          return;
+        }
+
         const pMid  = project(d.mx, d.my, d.baseZ + bounceZ + 0.85);
         const pHead = project(d.mx, d.my, d.baseZ + bounceZ + 1.56);
         if (!pFoot || !pMid || !pHead) return;
@@ -2812,10 +3025,17 @@
 
       drawables.forEach(item => {
         if (item.type === "woodWall") {
-          drawPoly3D(
-            [[item.wx0, APRON_Y_M, 0], [item.wx1, APRON_Y_M, 0], [item.wx1, APRON_Y_M, 2.65], [item.wx0, APRON_Y_M, 2.65]],
-            "rgba(110, 62, 33, 0.38)", "rgba(180, 114, 70, 0.85)", 1.8
-          );
+          if (isTopView) {
+            drawPoly3D(
+              [[item.wx0, APRON_Y_M - 0.14, 0.04], [item.wx1, APRON_Y_M - 0.14, 0.04], [item.wx1, APRON_Y_M + 0.02, 0.04], [item.wx0, APRON_Y_M + 0.02, 0.04]],
+              "#6c3e20", "#b47246", 1.8
+            );
+          } else {
+            drawPoly3D(
+              [[item.wx0, APRON_Y_M, 0], [item.wx1, APRON_Y_M, 0], [item.wx1, APRON_Y_M, 2.65], [item.wx0, APRON_Y_M, 2.65]],
+              "rgba(110, 62, 33, 0.38)", "rgba(180, 114, 70, 0.85)", 1.8
+            );
+          }
         } else if (item.type === "bear") {
           draw3DBear(item);
         } else {
@@ -2829,7 +3049,9 @@
       // 10. Floating 3D Team Name Pills above grouped teams
       const isAllIWantGrid = (cur.id >= 3 && cur.id <= 6);
       teamLabels3D.forEach(tl => {
-        const pt = project(tl.p.x, tl.p.y, tl.baseZ);
+        const pt = isTopView
+          ? project(tl.p.x, tl.p.y + (isFlipped ? -0.72 : 0.72), 0.05)
+          : project(tl.p.x, tl.p.y, tl.baseZ);
         if (!pt) return;
         const statusTag = getStatusBadge(tl.p.status);
         const showNum = isAllIWantGrid && tl.k !== "BEAR";
@@ -2851,18 +3073,20 @@
         ctx.restore();
       });
 
-      // Compact 3D View HUD Badge (top-left of canvas)
+      // Compact View HUD Badge (top-left of canvas)
       ctx.save();
-      const hudText = isFlipped ? "🧊 3D 舞台 · Dancer View（面向觀眾）" : "🧊 3D 舞台 · 觀眾視角（面向舞台）";
+      const hudText = isTopView
+        ? (isFlipped ? "🗺️ 2D 俯視（3D 頂視角）· Dancer View" : "🗺️ 2D 俯視（3D 頂視角）· 觀眾視角")
+        : (isFlipped ? "🧊 3D 舞台 · Dancer View（面向觀眾）" : "🧊 3D 舞台 · 觀眾視角（面向舞台）");
       ctx.font = "800 13px -apple-system, PingFang TC, sans-serif";
       const htw = ctx.measureText(hudText).width + 20;
       ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
       roundRect(ctx, 14, 14, htw, 28, 9);
       ctx.fill();
-      ctx.strokeStyle = "rgba(196, 181, 253, 0.55)";
+      ctx.strokeStyle = isTopView ? "rgba(56, 189, 248, 0.6)" : "rgba(196, 181, 253, 0.55)";
       ctx.lineWidth = 1.4;
       ctx.stroke();
-      ctx.fillStyle = "#e9d5ff";
+      ctx.fillStyle = isTopView ? "#e0f2fe" : "#e9d5ff";
       ctx.textAlign = "left";
       ctx.fillText(hudText, 24, 32);
       ctx.restore();
@@ -2888,10 +3112,8 @@
     // REAL-SCALE 11m x 5.9m T-SHAPED SCHOOL HALL STAGE RENDERER
     // =========================================================================
     function drawStage(dt = 0.016) {
-      if (stageViewDim === "3d") {
-        drawStage3D(dt);
-        return;
-      }
+      drawStage3D(dt);
+      return;
       const W = canvas.width, H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
