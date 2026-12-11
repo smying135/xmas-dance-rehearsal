@@ -248,19 +248,33 @@
       color: #fff;
       box-shadow: 0 0 12px rgba(248, 113, 113, 0.55);
     }
-    .remote-mode-btn {
+    .remote-mode-btn, .qr-top-btn {
       background: linear-gradient(135deg, #10b981, #059669);
       border-color: #34d399;
       color: #fff;
       box-shadow: 0 2px 8px rgba(16, 185, 129, 0.32);
     }
-    .remote-mode-btn:hover { filter: brightness(1.1); border-color: #6ee7b7; }
+    .remote-mode-btn:hover, .qr-top-btn:hover { filter: brightness(1.1); border-color: #6ee7b7; }
     .remote-mode-btn.active {
       background: #065f46;
       border-color: #a7f3d0;
       color: #fff;
       box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
     }
+    .qr-top-btn {
+      display: none;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      border-width: 1px;
+      border-style: solid;
+    }
+    body.live-mode .qr-top-btn { display: inline-flex; }
     /* Live Banner & Live Presentation Layout */
     .live-banner {
       display: none;
@@ -525,9 +539,27 @@
       border-color: #fbbf24;
       box-shadow: 0 6px 18px rgba(217, 119, 6, 0.4);
     }
-    .remote-transport-grid {
+    .remote-play-row {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: 5px;
+      align-items: stretch;
+    }
+    .remote-play-row .remote-big-play {
+      padding: 10px 8px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .desktop-controls-dock .remote-play-row .remote-big-play {
+      padding: 6px 8px;
+      font-size: 13.5px;
+    }
+    .remote-nudge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 5px;
     }
     .remote-btn {
@@ -1192,8 +1224,8 @@
     <div class="header-top-row">
       <div class="top-left-group">
         <span class="top-time-pill" id="topTimeReadout">0:00 / 2:40</span>
-        <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
         <button class="top-btn-icon" onclick="stepSection(-1)" title="上一段">⏪</button>
+        <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
         <button class="top-btn-icon" onclick="stepSection(1)" title="下一段">⏩</button>
         <button class="top-btn-icon" onclick="jumpTo(0)" title="重頭">⏮</button>
         <select id="speedSelect" onchange="setSpeed(this.value)" title="播放速度">
@@ -1220,7 +1252,7 @@
               <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
               <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
             </div>
-            <div class="mode-pills" title="歌詞同步微調（若覺得歌詞早咗或遲咗可 ±0.5s 調整）">
+            <div class="mode-pills hidden" title="歌詞同步微調（若覺得歌詞早咗或遲咗可 ±0.5s 調整）">
               <button class="mode-btn" onclick="adjustLyricOffset(-0.5)" style="padding:4px 7px;">歌詞 -0.5s</button>
               <button class="mode-btn" id="lyricOffsetLabel" onclick="resetLyricOffset()" style="padding:4px 6px;color:#38bdf8;font-family:monospace;">0.0s</button>
               <button class="mode-btn" onclick="adjustLyricOffset(0.5)" style="padding:4px 7px;">+0.5s</button>
@@ -1239,6 +1271,7 @@
         <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
         <button class="live-mode-btn" id="liveModeBtn" onclick="toggleLiveMode()" title="開啟 Watch Live 大螢幕模式，接收手機 Remote 遙控">📺 Watch Live</button>
         <button class="remote-mode-btn" id="remoteModeBtn" onclick="toggleRemoteMode()" title="開啟手機遙控器，遙控 Live 畫面">📱 Remote</button>
+        <button type="button" class="qr-top-btn" id="topQrBtn" onclick="toggleQrModal()" title="顯示手機掃碼 QR 碼">📷 QR 碼</button>
       </div>
     </div>
 
@@ -1257,8 +1290,7 @@
         <span class="live-toast hidden" id="liveCmdToast"></span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <button class="btn" onclick="unlockLiveAudio()" id="unlockAudioBtn" style="padding:3px 9px;font-size:11.5px;background:#065f46;border-color:#10b981;color:#fff;">🔊 解鎖音效</button>
-        <button class="btn" onclick="toggleQrModal()" style="padding:3px 9px;font-size:11.5px;">📷 QR 碼</button>
+        <button class="btn" onclick="unlockLiveAudio()" id="unlockAudioBtn" style="padding:3px 9px;font-size:11.5px;background:linear-gradient(135deg,#7c3aed,#6d28d9);border-color:#c084fc;color:#fff;font-weight:800;">🔊 解鎖音效</button>
       </div>
     </div>
 
@@ -1347,14 +1379,16 @@
         </div>
       </div>
 
-      <button class="remote-big-play" id="remotePlayBtn" onclick="sendRemoteCmd('togglePlay')">▶ 播放 / ⏸ 暫停</button>
-
-      <div class="remote-transport-grid">
-        <button class="remote-btn" onclick="sendRemoteCmd('seek', { sec: 0 })">⏮<br/><span style="font-size:10px;">重頭</span></button>
+      <div class="remote-play-row">
         <button class="remote-btn" onclick="sendRemoteCmd('step', { dir: -1 })">⏪<br/><span style="font-size:10px;">上段</span></button>
-        <button class="remote-btn" onclick="sendRemoteCmd('nudge', { delta: -5 })">-5s<br/><span style="font-size:10px;">倒退</span></button>
-        <button class="remote-btn" onclick="sendRemoteCmd('nudge', { delta: 5 })">+5s<br/><span style="font-size:10px;">快進</span></button>
+        <button class="remote-big-play" id="remotePlayBtn" onclick="sendRemoteCmd('togglePlay')">▶ 播放 / ⏸ 暫停</button>
         <button class="remote-btn" onclick="sendRemoteCmd('step', { dir: 1 })">⏩<br/><span style="font-size:10px;">下段</span></button>
+      </div>
+
+      <div class="remote-nudge-grid">
+        <button class="remote-btn" onclick="sendRemoteCmd('seek', { sec: 0 })">⏮ 重頭</button>
+        <button class="remote-btn" onclick="sendRemoteCmd('nudge', { delta: -5 })">-5s 倒退</button>
+        <button class="remote-btn" onclick="sendRemoteCmd('nudge', { delta: 5 })">+5s 快進</button>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
@@ -1364,11 +1398,11 @@
         <button class="remote-btn" data-rspeed="1.25" onclick="sendRemoteCmd('speed', { rate: 1.25 })">1.25x</button>
       </div>
 
-      <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,0.85fr);gap:5px;">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
         <button class="remote-btn" id="remoteViewBtn" onclick="sendRemoteCmd('toggleView')">Mirror On ⇄</button>
         <button class="remote-btn" id="remoteDimBtn" onclick="sendRemoteCmd('toggleDim')">🧊 3D ⇄ 2D</button>
-        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: -0.5 })">詞 -0.5s</button>
-        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: 0.5 })">詞 +0.5s</button>
+        <button class="remote-btn hidden" onclick="sendRemoteCmd('offset', { delta: -0.5 })">詞 -0.5s</button>
+        <button class="remote-btn hidden" onclick="sendRemoteCmd('offset', { delta: 0.5 })">詞 +0.5s</button>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
@@ -1404,10 +1438,12 @@
           <canvas id="stageCanvas" width="1440" height="900"></canvas>
         </div>
 
-        <!-- Compact 3D Camera Controls Bar UNDER the stage (hidden automatically in 2D mode) -->
+        <!-- Compact Stage View & 3D Camera Controls Bar UNDER the stage -->
         <div class="stage-controls-footer" id="stageControlsFooter">
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
             <button type="button" class="btn" id="reset3dCamBtn" onclick="reset3dCamera()" style="padding:4px 9px;font-size:11.5px;">🔄 重設 3D 視角</button>
+            <button type="button" class="view-toggle-btn dancer-active" id="desktopViewBtn" onclick="togglePerspective()" style="padding:4px 9px;font-size:11.5px;">Mirror On ⇄</button>
+            <button type="button" class="dim-toggle-btn is-3d" id="desktopDimBtn" onclick="toggleStageDim()" style="padding:4px 9px;font-size:11.5px;">🧊 3D ⇄ 2D</button>
             <span id="hint3dCam" style="font-size:11px;color:#94a3b8;font-weight:600;">🖱️ 拖曳旋轉角度 · 滾輪縮放 · 雙擊重設</span>
           </div>
         </div>
@@ -1495,28 +1531,23 @@
             </div>
           </div>
 
-          <button type="button" class="remote-big-play" id="desktopPlayBtn" onclick="togglePlay()">▶ 播放 / ⏸ 暫停</button>
-
-          <div class="remote-transport-grid">
-            <button type="button" class="remote-btn" onclick="jumpTo(0)">⏮<br/><span style="font-size:10px;">重頭</span></button>
-            <button type="button" class="remote-btn" onclick="stepSection(-1)">⏪<br/><span style="font-size:10px;">上段</span></button>
-            <button type="button" class="remote-btn" onclick="jumpTo(currentTime - 5)">-5s<br/><span style="font-size:10px;">倒退</span></button>
-            <button type="button" class="remote-btn" onclick="jumpTo(currentTime + 5)">+5s<br/><span style="font-size:10px;">快進</span></button>
-            <button type="button" class="remote-btn" onclick="stepSection(1)">⏩<br/><span style="font-size:10px;">下段</span></button>
+          <div class="remote-play-row">
+            <button type="button" class="remote-btn" onclick="stepSection(-1)">⏪ 上段</button>
+            <button type="button" class="remote-big-play" id="desktopPlayBtn" onclick="togglePlay()">▶ 播放 / ⏸ 暫停</button>
+            <button type="button" class="remote-btn" onclick="stepSection(1)">⏩ 下段</button>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;">
+          <div class="remote-nudge-grid">
+            <button type="button" class="remote-btn" onclick="jumpTo(0)">⏮ 重頭</button>
+            <button type="button" class="remote-btn" onclick="jumpTo(currentTime - 5)">-5s 倒退</button>
+            <button type="button" class="remote-btn" onclick="jumpTo(currentTime + 5)">+5s 快進</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
             <button type="button" class="remote-btn" data-dspeed="0.5" onclick="setDesktopSpeed(0.5)">0.5x</button>
             <button type="button" class="remote-btn" data-dspeed="0.75" onclick="setDesktopSpeed(0.75)">0.75x</button>
             <button type="button" class="remote-btn active" data-dspeed="1" onclick="setDesktopSpeed(1)">1.0x</button>
             <button type="button" class="remote-btn" data-dspeed="1.25" onclick="setDesktopSpeed(1.25)">1.25x</button>
-          </div>
-
-          <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,0.85fr);gap:5px;">
-            <button type="button" class="remote-btn" id="desktopViewBtn" onclick="togglePerspective()">Mirror On ⇄</button>
-            <button type="button" class="remote-btn" id="desktopDimBtn" onclick="toggleStageDim()">🧊 3D ⇄ 2D</button>
-            <button type="button" class="remote-btn" onclick="adjustLyricOffset(-0.5)">詞 -0.5s</button>
-            <button type="button" class="remote-btn" onclick="adjustLyricOffset(0.5)">詞 +0.5s</button>
           </div>
 
           <div class="remote-sec-grid" id="desktopSecGrid"></div>
@@ -2191,7 +2222,11 @@
         btn.classList.toggle("dancer-active", isDancer);
       }
       const dView = document.getElementById("desktopViewBtn");
-      if (dView) dView.textContent = (perspective === "dancer") ? "Mirror On ⇄" : "Mirror Off ⇄";
+      if (dView) {
+        const isDancer = (perspective === "dancer");
+        dView.textContent = isDancer ? "Mirror On ⇄" : "Mirror Off ⇄";
+        dView.classList.toggle("dancer-active", isDancer);
+      }
       drawStage();
       if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
     }
@@ -2364,15 +2399,20 @@
 
     function syncStageDimUI() {
       const btn = document.getElementById("stageDimToggleBtn");
-      const footer = document.getElementById("stageControlsFooter");
+      const rstBtn = document.getElementById("reset3dCamBtn");
+      const hintEl = document.getElementById("hint3dCam");
       const is3D = (stageViewDim === "3d");
       if (btn) {
         btn.classList.toggle("is-3d", is3D);
         btn.textContent = is3D ? "🧊 3D ⇄ 2D" : "🗺️ 2D ⇄ 3D";
       }
       const dDim = document.getElementById("desktopDimBtn");
-      if (dDim) dDim.textContent = is3D ? "🧊 3D ⇄ 2D" : "🗺️ 2D ⇄ 3D";
-      if (footer) footer.classList.toggle("hidden", !is3D);
+      if (dDim) {
+        dDim.classList.toggle("is-3d", is3D);
+        dDim.textContent = is3D ? "🧊 3D ⇄ 2D" : "🗺️ 2D ⇄ 3D";
+      }
+      if (rstBtn) rstBtn.classList.toggle("hidden", !is3D);
+      if (hintEl) hintEl.classList.toggle("hidden", !is3D);
       if (canvas) canvas.classList.toggle("mode-3d", is3D);
     }
 
