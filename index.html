@@ -2758,6 +2758,12 @@
     let liveToastTimer = null;
     let livePeerPaired = false;
     let lastPeerSeenMs = 0;
+    let activeLiveHostId = null;
+    let liveYielded = false;
+    let remoteGraceUntil = 0;
+    let lastBroadcastSig = "";
+    let lastBroadcastWall = 0;
+    let lastRemoteMirror = {};
 
     const MQTT_BROKERS = [
       "wss://broker.emqx.io:8084/mqtt",
@@ -2823,7 +2829,10 @@
       if (liveRole === "live") {
         const el = document.getElementById("liveConnStatus");
         if (!el) return;
-        if (pairedFresh) {
+        if (liveYielded) {
+          el.textContent = `⚪ 已有新 Live 畫面接管 (${liveRoom})`;
+          el.style.color = "#94a3b8";
+        } else if (pairedFresh) {
           el.textContent = `🟢 Remote 已配對 (${liveRoom})`;
           el.style.color = "#34d399";
         } else if (mqttReady) {
@@ -2947,7 +2956,11 @@
             }, 20000);
             refreshLiveConnStatus();
             if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
-            else if (liveRole === "live") broadcastLiveState();
+            else if (liveRole === "live") {
+              liveYielded = false;
+              sendLivePayload({ type: "liveClaim" });
+              broadcastLiveState(true);
+            }
           } else if (type === 0x30) { // PUBLISH
             const tLen = (buf[pos] << 8) | buf[pos + 1];
             let pStart = pos + 2 + tLen;
@@ -2990,23 +3003,28 @@
       }
 
       if (liveRole === "live") {
+        liveYielded = false;
+        sendLivePayload({ type: "liveClaim" });
         liveHeartbeatTimer = setInterval(() => {
-          if (liveRole === "live") {
-            broadcastLiveState();
+          if (liveRole === "live" && !liveYielded && !document.hidden) {
+            broadcastLiveState(false);
             refreshLiveConnStatus();
           }
         }, 1200);
-        broadcastLiveState();
+        broadcastLiveState(true);
       } else if (liveRole === "remote") {
+        activeLiveHostId = null;
+        lastRemoteMirror = {};
         sendLivePayload({ type: "cmd", cmd: "ping" });
         remotePingTimer = setInterval(() => {
           if (liveRole === "remote") {
             refreshLiveConnStatus();
-            if (!livePeerPaired || Date.now() - lastPeerSeenMs > 5000) {
+            if (!livePeerPaired || Date.now() - lastPeerSeenMs > 8000) {
+              activeLiveHostId = null;
               sendLivePayload({ type: "cmd", cmd: "ping" });
             }
           }
-        }, 2500);
+        }, 3000);
       }
     }
 
@@ -3028,11 +3046,19 @@
       }
     }
 
-    function broadcastLiveState() {
-      if (liveRole !== "live") return;
+    function broadcastLiveState(force = false, fromCmd = false) {
+      if (liveRole !== "live" || liveYielded) return;
+      const now = Date.now();
+      const tRounded = Number(currentTime.toFixed(1));
+      const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${selectedTeam}|${lyricSyncOffset}`;
+      // While paused with no change, only send keepalive every 6s to prevent unnecessary traffic/flicker
+      if (!force && !fromCmd && sig === lastBroadcastSig && (now - lastBroadcastWall < 6000)) return;
+      lastBroadcastSig = sig;
+      lastBroadcastWall = now;
       sendLivePayload({
         type: "state",
-        t: Number(currentTime.toFixed(2)),
+        fromCmd: !!fromCmd,
+        t: tRounded,
         playing: isPlaying,
         rate: playbackRate,
         view: perspective,
@@ -3046,16 +3072,43 @@
       if (seenLiveMsgIds.has(msg.id)) return;
       seenLiveMsgIds.add(msg.id);
 
-      if (liveRole === "live" && msg.type === "cmd") {
-        livePeerPaired = true;
-        lastPeerSeenMs = Date.now();
-        refreshLiveConnStatus();
-        applyRemoteCommand(msg);
-      } else if (liveRole === "remote" && msg.type === "state") {
-        livePeerPaired = true;
-        lastPeerSeenMs = Date.now();
-        refreshLiveConnStatus();
-        updateRemoteMirrorUI(msg);
+      if (liveRole === "live") {
+        if (msg.type === "liveClaim") {
+          // A newer Live screen took over this room; yield so two Live tabs don't fight on Remote!
+          liveYielded = true;
+          refreshLiveConnStatus();
+          showLiveToast("⚪ 另一個視窗已開啟同房間 Live，本頁暫停廣播（按 📺 Live 可重新接管）");
+          return;
+        }
+        if (msg.type === "cmd") {
+          if (liveYielded) {
+            // Ignore remote commands while yielded unless user re-activates Live on this screen
+            return;
+          }
+          livePeerPaired = true;
+          lastPeerSeenMs = Date.now();
+          refreshLiveConnStatus();
+          applyRemoteCommand(msg);
+        }
+      } else if (liveRole === "remote") {
+        if (msg.type === "liveClaim") {
+          activeLiveHostId = msg.sender;
+          return;
+        }
+        if (msg.type === "state") {
+          // Lock onto a single Live host so two open Live tabs never make time/button flicker!
+          if (!activeLiveHostId || msg.fromCmd || (Date.now() - lastPeerSeenMs > 5000)) {
+            activeLiveHostId = msg.sender;
+          }
+          if (msg.sender !== activeLiveHostId) return;
+          // During brief grace window after tapping a remote button, ignore older periodic heartbeats
+          if (!msg.fromCmd && Date.now() < remoteGraceUntil) return;
+
+          livePeerPaired = true;
+          lastPeerSeenMs = Date.now();
+          refreshLiveConnStatus();
+          updateRemoteMirrorUI(msg);
+        }
       }
     }
 
@@ -3099,7 +3152,7 @@
     function applyRemoteCommand(msg) {
       const c = msg.cmd;
       if (c === "ping") {
-        broadcastLiveState();
+        broadcastLiveState(true, true);
         return;
       }
       if (c === "play") { triggerRemotePlayWithFallback(); showLiveToast("📱 遙控：▶ 播放"); }
@@ -3132,11 +3185,12 @@
         adjustLyricOffset(Number(msg.delta) || 0);
         showLiveToast(`📱 遙控：歌詞微調 ${(lyricSyncOffset > 0 ? "+" : "") + lyricSyncOffset.toFixed(1)}s`);
       }
-      broadcastLiveState();
+      broadcastLiveState(true, true);
     }
 
     function sendRemoteCmd(cmd, extra = {}) {
       if (liveRole !== "remote") return;
+      remoteGraceUntil = Date.now() + 900;
       sendLivePayload(Object.assign({ type: "cmd", cmd }, extra));
       const fb = document.getElementById("remoteFeedback");
       const labels = {
@@ -3170,36 +3224,50 @@
 
     function updateRemoteMirrorUI(st) {
       const t = Math.max(0, Math.min(TOTAL_DURATION, Number(st.t) || 0));
+      const timeLabel = `${formatTime(t)} / 2:40`;
       const secIdx = getSectionIndex(t);
       const sec = SECTIONS[secIdx];
-      const clk = document.getElementById("remoteClock");
-      if (clk) clk.textContent = `${formatTime(t)} / 2:40`;
-      const secLbl = document.getElementById("remoteNowSection");
-      if (secLbl && sec) secLbl.textContent = `${sec.timeLabel} · ${sec.song}`;
-      const ps = document.getElementById("remotePlayState");
-      if (ps) {
-        ps.textContent = st.playing ? "▶ Live 播放中" : "⏸ Live 已暫停";
-        ps.style.color = st.playing ? "#34d399" : "#fbbf24";
+      if (lastRemoteMirror.timeLabel !== timeLabel) {
+        lastRemoteMirror.timeLabel = timeLabel;
+        const clk = document.getElementById("remoteClock");
+        if (clk) clk.textContent = timeLabel;
       }
-      const pbtn = document.getElementById("remotePlayBtn");
-      if (pbtn) {
-        pbtn.textContent = st.playing ? "⏸ 暫停 Live 播放" : "▶ 開始 Live 播放";
-        pbtn.classList.toggle("playing", !!st.playing);
+      if (sec && lastRemoteMirror.secId !== sec.id) {
+        lastRemoteMirror.secId = sec.id;
+        const secLbl = document.getElementById("remoteNowSection");
+        if (secLbl) secLbl.textContent = `${sec.timeLabel} · ${sec.song}`;
+        SECTIONS.forEach(s => {
+          const pad = document.getElementById(`rpad-${s.id}`);
+          if (pad) pad.classList.toggle("active", s.id === sec.id);
+        });
       }
-      const vbtn = document.getElementById("remoteViewBtn");
-      if (vbtn && st.view) {
-        vbtn.textContent = st.view === "dancer" ? "Dancer View ⇄" : "觀眾View ⇄";
+      const playing = !!st.playing;
+      if (lastRemoteMirror.playing !== playing) {
+        lastRemoteMirror.playing = playing;
+        const ps = document.getElementById("remotePlayState");
+        if (ps) {
+          ps.textContent = playing ? "▶ Live 播放中" : "⏸ Live 已暫停";
+          ps.style.color = playing ? "#34d399" : "#fbbf24";
+        }
+        const pbtn = document.getElementById("remotePlayBtn");
+        if (pbtn) {
+          pbtn.textContent = playing ? "⏸ 暫停 Live 播放" : "▶ 開始 Live 播放";
+          pbtn.classList.toggle("playing", playing);
+        }
       }
-      if (st.rate) {
+      if (st.view && lastRemoteMirror.view !== st.view) {
+        lastRemoteMirror.view = st.view;
+        const vbtn = document.getElementById("remoteViewBtn");
+        if (vbtn) vbtn.textContent = st.view === "dancer" ? "Dancer View ⇄" : "觀眾View ⇄";
+      }
+      if (st.rate && lastRemoteMirror.rate !== st.rate) {
+        lastRemoteMirror.rate = st.rate;
         document.querySelectorAll("[data-rspeed]").forEach(b => b.classList.toggle("active", Number(b.dataset.rspeed) === Number(st.rate)));
       }
-      if (st.team) {
+      if (st.team && lastRemoteMirror.team !== st.team) {
+        lastRemoteMirror.team = st.team;
         document.querySelectorAll("[data-rteam]").forEach(b => b.classList.toggle("active", b.dataset.rteam === st.team));
       }
-      SECTIONS.forEach(s => {
-        const pad = document.getElementById(`rpad-${s.id}`);
-        if (pad) pad.classList.toggle("active", s.id === sec.id);
-      });
     }
 
     function setLiveRoom(val) {
@@ -3241,6 +3309,15 @@
     }
 
     function toggleLiveMode() {
+      if (liveRole === "live" && liveYielded) {
+        // Reclaim Live ownership cleanly if yielded!
+        liveYielded = false;
+        sendLivePayload({ type: "liveClaim" });
+        broadcastLiveState(true);
+        refreshLiveConnStatus();
+        showLiveToast("🔴 本頁已重新接管 Live 大螢幕！");
+        return;
+      }
       setLiveRole(liveRole === "live" ? "normal" : "live");
     }
 
