@@ -2993,7 +2993,7 @@
 
       ctx.save();
       traceStagePerimeter();
-      ctx.fillStyle = "#dce4ef";
+      ctx.fillStyle = "rgba(136, 150, 168, 0.70)";
       ctx.fill();
 
       // Clip interior features to walkable floor
@@ -3006,9 +3006,9 @@
 
       // Gray Low Risers (活動地台 along back of 7m inner stage)
       const riserR = rectY(0.13, RISER_D_M);
-      ctx.fillStyle = "rgba(100, 116, 139, 0.24)";
+      ctx.fillStyle = "rgba(30, 41, 59, 0.28)";
       ctx.fillRect(innerX0 + 18, riserR.y, innerW - 36, riserR.h);
-      ctx.strokeStyle = "rgba(71, 85, 105, 0.55)";
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.55)";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(innerX0 + 18, riserR.y, innerW - 36, riserR.h);
       for (let rs = 1; rs < 5; rs++) {
@@ -3018,7 +3018,7 @@
         ctx.lineTo(rx, riserR.y + riserR.h);
         ctx.stroke();
       }
-      ctx.fillStyle = "#1e293b";
+      ctx.fillStyle = "#f8fafc";
       ctx.font = "700 14px -apple-system, PingFang TC, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("藍幕 · 灰色活動地台 (Risers · 深約 1.25m)", W / 2, riserR.y + riserR.h * 0.55);
@@ -3026,18 +3026,18 @@
       // Left Backstage Door Marker (flips to bottom-right in Dancer View!)
       const doorR = rectY(0.13, 0.44);
       const doorX = isFlipped ? (innerX1 - 122) : (innerX0 + 10);
-      ctx.fillStyle = "rgba(245, 158, 11, 0.24)";
+      ctx.fillStyle = "rgba(180, 83, 9, 0.62)";
       ctx.fillRect(doorX, doorR.y, 112, doorR.h);
-      ctx.strokeStyle = "#d97706";
+      ctx.strokeStyle = "#fbbf24";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(doorX, doorR.y, 112, doorR.h);
-      ctx.fillStyle = "#92400e";
+      ctx.fillStyle = "#fef3c7";
       ctx.font = "800 12px -apple-system, PingFang TC, sans-serif";
       ctx.fillText("🚪 後台門入口", doorX + 56, doorR.y + doorR.h * 0.62);
 
       // Wing standby zone tint on front 2m x 2.5m pockets
       const apronR = rectY(APRON_Y_M, STAGE_D_M);
-      ctx.fillStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.fillStyle = "rgba(30, 41, 59, 0.22)";
       ctx.fillRect(originX, apronR.y, wingPxW, apronR.h);
       ctx.fillRect(innerX1, apronR.y, wingPxW, apronR.h);
 
@@ -3060,7 +3060,7 @@
 
       // Dashed Wing Separators at x = 2m & x = 9m on front apron
       ctx.save();
-      ctx.strokeStyle = "rgba(71, 85, 105, 0.50)";
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.45)";
       ctx.setLineDash([8, 8]);
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -3072,17 +3072,17 @@
       // Front 0.5m Safety Buffer near audience wooden lip & floor speakers
       const safetyR = rectY(STAGE_D_M - 0.5, STAGE_D_M);
       const safetyLineY = toScreenY(STAGE_D_M - 0.5);
-      ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
+      ctx.fillStyle = "rgba(185, 28, 28, 0.42)";
       ctx.fillRect(originX, safetyR.y, stagePxW, safetyR.h);
       ctx.save();
-      ctx.strokeStyle = "rgba(220, 38, 38, 0.72)";
+      ctx.strokeStyle = "#fecaca";
       ctx.setLineDash([8, 6]);
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(originX, safetyLineY); ctx.lineTo(originX + stagePxW, safetyLineY);
       ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = "#991b1b";
+      ctx.fillStyle = "#fff1f2";
       ctx.font = "800 13px -apple-system, PingFang TC, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("⚠ 台邊 0.5m 安全線（前方有木邊欄及地箱喇叭，切勿踩出）", W / 2, safetyR.y + safetyR.h * 0.60);
@@ -3091,7 +3091,7 @@
       if (currentTime >= 50 && currentTime < 90) {
         ctx.save();
         const zz = ["T1", "T2", "T3", "T4", "T5"];
-        ctx.strokeStyle = "rgba(71, 85, 105, 0.48)";
+        ctx.strokeStyle = "rgba(241, 245, 249, 0.65)";
         ctx.setLineDash([8, 6]);
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -3109,17 +3109,17 @@
         const roadX = W / 2 - roadW / 2;
         const roadR = rectY(0.50, STAGE_D_M - 0.50);
         const roadGrad = ctx.createLinearGradient(0, toScreenY(0.50), 0, toScreenY(STAGE_D_M - 0.50));
-        roadGrad.addColorStop(0, "rgba(147, 51, 234, 0.16)");
-        roadGrad.addColorStop(0.5, "rgba(147, 51, 234, 0.28)");
-        roadGrad.addColorStop(1, "rgba(217, 119, 6, 0.26)");
+        roadGrad.addColorStop(0, "rgba(126, 34, 206, 0.28)");
+        roadGrad.addColorStop(0.5, "rgba(126, 34, 206, 0.42)");
+        roadGrad.addColorStop(1, "rgba(217, 119, 6, 0.36)");
         ctx.fillStyle = roadGrad;
         ctx.fillRect(roadX, roadR.y, roadW, roadR.h);
-        ctx.strokeStyle = "rgba(126, 34, 206, 0.78)";
+        ctx.strokeStyle = "#f3e8ff";
         ctx.setLineDash([10, 8]);
         ctx.lineWidth = 2.5;
         ctx.strokeRect(roadX, roadR.y, roadW, roadR.h);
         ctx.setLineDash([]);
-        ctx.fillStyle = "#581c87";
+        ctx.fillStyle = "#ffffff";
         ctx.font = "900 17px -apple-system, PingFang TC, sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("✨ ROAD FOR THE BEAR (2.2m 寬) ✨", W / 2, toScreenY(0.75));
@@ -3978,8 +3978,11 @@
       const body = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x1e, ...mqttEncodeStr(clientId)];
       return new Uint8Array([0x10, ...mqttEncodeRemLen(body.length), ...body]);
     }
+    let mqttSubPktId = 1;
     function mqttBuildSubscribe(topic) {
-      const body = [0x00, 0x01, ...mqttEncodeStr(topic), 0x00];
+      const pid = mqttSubPktId;
+      mqttSubPktId = (mqttSubPktId % 65535) + 1;
+      const body = [(pid >> 8) & 0xff, pid & 0xff, ...mqttEncodeStr(topic), 0x00];
       return new Uint8Array([0x82, ...mqttEncodeRemLen(body.length), ...body]);
     }
     function mqttBuildPublish(topic, text) {
@@ -4034,6 +4037,28 @@
       });
     }
 
+    const pairedRemoteSenders = new Set();
+    let qrAutoOpened = false;
+
+    function handleLiveRemotePaired(senderId, isExplicitAction = false, fromPresence = false) {
+      if (liveRole !== "live" || liveYielded) return;
+      const isNewRemote = senderId ? !pairedRemoteSenders.has(senderId) : !livePeerPaired;
+      if (senderId) pairedRemoteSenders.add(senderId);
+      livePeerPaired = true;
+      lastPeerSeenMs = Date.now();
+      refreshLiveConnStatus();
+      const qrModal = document.getElementById("liveQrModal");
+      if (qrModal && !qrModal.classList.contains("hidden") && (isNewRemote || qrAutoOpened || isExplicitAction)) {
+        qrModal.classList.add("hidden");
+        qrAutoOpened = false;
+        syncModalBodyClass();
+        showLiveToast("🟢 手機 Remote 已配對，已自動關閉 QR 碼！");
+      }
+      if (fromPresence && isNewRemote) {
+        broadcastLiveState(true, true);
+      }
+    }
+
     function handlePresenceMsg(msg) {
       if (!msg || !msg.sender) return;
       if (msg.type === "who") {
@@ -4049,15 +4074,14 @@
           role: msg.role || "live",
           seenMs: Date.now()
         });
-        if (
-          msg.sender !== LIVE_SENDER_ID &&
-          liveRole === "live" &&
-          Date.now() < autoPickedLiveUntil &&
-          reportedRoom === liveRoom &&
-          msg.role === "live"
-        ) {
-          hopToNextEmptyLiveRoom();
-          return;
+        if (msg.sender !== LIVE_SENDER_ID && liveRole === "live" && reportedRoom === liveRoom) {
+          if (msg.role === "live" && Date.now() < autoPickedLiveUntil) {
+            hopToNextEmptyLiveRoom();
+            return;
+          }
+          if (msg.role === "remote" && !liveYielded) {
+            handleLiveRemotePaired(msg.sender, false, true);
+          }
         }
       }
       updateRoomCountButtons();
@@ -4170,6 +4194,7 @@
       publishMyPresence(true);
       liveSessionGen++;
       livePeerPaired = false;
+      pairedRemoteSenders.clear();
       activeLiveHostId = null;
       lastBroadcastSig = "";
       if (liveBC) { try { liveBC.close(); } catch (e) {} liveBC = null; }
@@ -4249,8 +4274,15 @@
               refreshLiveConnStatus();
               publishMyPresence(false);
               try { ws.send(mqttBuildPublish(PRESENCE_TOPIC, JSON.stringify({ type: "who", sender: LIVE_SENDER_ID }))); } catch (e) {}
-              if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
-              else if (liveRole === "live" && !liveYielded) {
+              if (liveRole === "remote") {
+                sendLivePayload({ type: "cmd", cmd: "ping" });
+                setTimeout(() => {
+                  if (gen === liveSessionGen && liveRole === "remote") {
+                    sendLivePayload({ type: "cmd", cmd: "ping" });
+                    publishMyPresence(false);
+                  }
+                }, 600);
+              } else if (liveRole === "live" && !liveYielded) {
                 sendLivePayload({ type: "liveClaim", autoPick: Date.now() < autoPickedLiveUntil });
                 broadcastLiveState(true);
               }
@@ -4325,10 +4357,12 @@
             refreshLiveConnStatus();
             if (!livePeerPaired || Date.now() - lastPeerSeenMs > 9000) {
               activeLiveHostId = null;
+            }
+            if (!document.hidden) {
               sendLivePayload({ type: "cmd", cmd: "ping" });
             }
           }
-        }, 3000);
+        }, 4000);
       }
 
       // Presence beacon every 8s while active so other users' 30-Room view sees this room is occupied!
@@ -4419,19 +4453,7 @@
         }
         if (msg.type === "cmd") {
           if (liveYielded) return;
-          const wasPaired = livePeerPaired;
-          livePeerPaired = true;
-          lastPeerSeenMs = Date.now();
-          refreshLiveConnStatus();
-          // Remote 已配對 -> 自動關閉彈出嘅 QR Code！
-          const qrModal = document.getElementById("liveQrModal");
-          if (qrModal && !qrModal.classList.contains("hidden")) {
-            qrModal.classList.add("hidden");
-            syncModalBodyClass();
-            if (!wasPaired || msg.cmd === "ping") {
-              showLiveToast("🟢 手機 Remote 已配對，已自動關閉 QR 碼！");
-            }
-          }
+          handleLiveRemotePaired(msg.sender, msg.cmd !== "ping", false);
           applyRemoteCommand(msg);
         }
       } else if (liveRole === "remote") {
@@ -4446,10 +4468,15 @@
           if (msg.sender !== activeLiveHostId) return;
           if (!msg.fromCmd && Date.now() < remoteGraceUntil) return;
 
+          const firstPair = !livePeerPaired;
           livePeerPaired = true;
           lastPeerSeenMs = Date.now();
           refreshLiveConnStatus();
           updateRemoteMirrorUI(msg);
+          if (firstPair) {
+            sendLivePayload({ type: "cmd", cmd: "ping" });
+            publishMyPresence(false);
+          }
         }
       }
     }
@@ -4797,7 +4824,7 @@
       showLiveToast(`⚡ 已自動切換空房：${nextDisplay}`);
       const qrModal = document.getElementById("liveQrModal");
       if (qrModal && !qrModal.classList.contains("hidden")) {
-        toggleQrModal(nextDisplay);
+        toggleQrModal(nextDisplay, qrAutoOpened);
       }
     }
 
@@ -4921,7 +4948,8 @@
       try { sessionStorage.setItem("sfa_xmas_session_room", liveRoom); } catch (e) {}
       setLiveRole("live");
       showLiveToast(`⚡ 已自動進入空置房間：${displayRoom}`);
-      toggleQrModal(displayRoom);
+      qrAutoOpened = true;
+      toggleQrModal(displayRoom, true);
     }
 
     function renderRoomsModalGrid() {
@@ -5059,11 +5087,12 @@
       }
     }
 
-    function toggleQrModal(overrideRoom) {
+    function toggleQrModal(overrideRoom, isAuto = false) {
       const modal = document.getElementById("liveQrModal");
       if (!modal) return;
       const opening = overrideRoom ? true : modal.classList.contains("hidden");
       if (opening) {
+        if (!isAuto) qrAutoOpened = false;
         const rawRoom = overrideRoom || liveRoom || "Team1A";
         const matched = PRESET_ROOMS.find(r => r.code === String(rawRoom).toUpperCase());
         const targetRoom = matched ? matched.display : rawRoom;
@@ -5151,7 +5180,8 @@
         const displayRoom = matched ? matched.display : target;
         setLiveRole("live");
         showLiveToast(`⚡ 已自動進入空房：${displayRoom}`);
-        toggleQrModal(displayRoom);
+        qrAutoOpened = true;
+        toggleQrModal(displayRoom, true);
       }
     }
 
