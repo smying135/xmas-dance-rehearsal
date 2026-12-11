@@ -228,6 +228,32 @@
       text-transform: uppercase;
       text-align: center;
     }
+    .room-count-btn {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .room-count-btn:hover {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+    .room-count-btn.low {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+    .room-count-btn.full {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #fca5a5;
+    }
+    body.modal-open .video-box iframe { visibility: hidden; }
     .live-toast {
       font-size: 11.5px;
       font-weight: 700;
@@ -889,7 +915,7 @@
               <button class="mode-btn" onclick="adjustLyricOffset(0.5)" style="padding:4px 7px;">+0.5s</button>
             </div>
             <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
-            <button class="btn" onclick="openRoomsModal()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🏠 30 間房總覽</button>
+            <button class="btn room-count-btn" id="moreRoomsCountBtn" onclick="openRoomsModal()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🏠 有30 間空房</button>
             <button class="btn" onclick="window.print()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🖨️ 列印分組表</button>
           </div>
         </details>
@@ -905,20 +931,17 @@
         <span style="display:inline-flex;align-items:center;gap:5px;font-weight:900;color:#fca5a5;">
           <span class="live-dot"></span> LIVE 大螢幕模式
         </span>
-        <label style="display:inline-flex;align-items:center;gap:4px;color:#cbd5e1;font-weight:700;">
+        <span style="display:inline-flex;align-items:center;gap:4px;color:#cbd5e1;font-weight:700;">
           房間
-          <select id="liveRoomPreset" onchange="if(this.value)setLiveRoom(this.value)" style="padding:2px 6px;font-size:11.5px;font-family:monospace;font-weight:800;color:#38bdf8;">
-            <option value="">自訂</option>
-          </select>
+          <button type="button" class="btn room-count-btn" id="liveRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 有30 間空房</button>
           <input class="room-input" id="liveRoomInput" value="" maxlength="10" placeholder="Team1A" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
-        </label>
+        </span>
         <button class="btn" onclick="setLiveRoom(document.getElementById('liveRoomInput').value)" style="padding:2px 7px;font-size:11px;">套用</button>
         <button class="btn" onclick="randomizeLiveRoom()" title="產生全新隨機房間碼" style="padding:2px 7px;font-size:11px;">🎲</button>
         <span id="liveConnStatus" style="font-weight:700;color:#34d399;">🟡 連線中...</span>
         <span class="live-toast hidden" id="liveCmdToast"></span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <button class="btn" onclick="openRoomsModal()" style="padding:3px 9px;font-size:11.5px;">🏠 30 間房</button>
         <button class="btn" onclick="unlockLiveAudio()" id="unlockAudioBtn" style="padding:3px 9px;font-size:11.5px;background:#065f46;border-color:#10b981;color:#fff;">🔊 解鎖音效</button>
         <button class="btn" onclick="toggleQrModal()" style="padding:3px 9px;font-size:11.5px;">📷 QR 碼</button>
         <button class="btn" onclick="copyRemoteLink()" id="copyRemoteBtn" style="padding:3px 9px;font-size:11.5px;">🔗 複製遙控連結</button>
@@ -981,15 +1004,12 @@
       <div class="remote-status-row">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:15px;font-weight:900;color:#e9d5ff;">📱 LIVE Remote 遙控器</span>
-          <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94a3b8;font-weight:700;">
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94a3b8;font-weight:700;">
             房間
-            <select id="remoteRoomPreset" onchange="if(this.value)setLiveRoom(this.value)" style="padding:2px 6px;font-size:11.5px;font-family:monospace;font-weight:800;color:#38bdf8;">
-              <option value="">自訂</option>
-            </select>
+            <button type="button" class="btn room-count-btn" id="remoteRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 有30 間空房</button>
             <input class="room-input" id="remoteRoomInput" value="" maxlength="10" placeholder="Team1A" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
-          </label>
+          </span>
           <button class="btn primary" onclick="setLiveRoom(document.getElementById('remoteRoomInput').value)" style="padding:3px 8px;font-size:11px;">連線</button>
-          <button class="btn" onclick="openRoomsModal()" style="padding:3px 7px;font-size:11px;">🏠 30房</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span id="remoteConnStatus" style="font-size:11.5px;font-weight:700;color:#fbbf24;">🟡 等待 Live 畫面...</span>
@@ -3079,6 +3099,7 @@
           seenMs: Date.now()
         });
       }
+      updateRoomCountButtons();
       const modal = document.getElementById("roomsModal");
       if (modal && !modal.classList.contains("hidden")) renderRoomsModalGrid();
     }
@@ -3266,6 +3287,7 @@
               }, 20000);
               refreshLiveConnStatus();
               publishMyPresence(false);
+              try { ws.send(mqttBuildPublish(PRESENCE_TOPIC, JSON.stringify({ type: "who", sender: LIVE_SENDER_ID }))); } catch (e) {}
               if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
               else if (liveRole === "live" && !liveYielded) {
                 sendLivePayload({ type: "liveClaim" });
@@ -3562,7 +3584,10 @@
     }
 
     function openLiveWindow() {
-      if (!liveRoom) setLiveRoom(generateUniqueRoomCode());
+      if (!liveRoom) {
+        const free = PRESET_ROOMS.find(r => !getRoomOccupancy(r.code).occupied);
+        setLiveRoom(free ? free.code : generateUniqueRoomCode());
+      }
       const base = window.location.href.split("?")[0];
       window.open(`${base}?mode=live&room=${encodeURIComponent(liveRoom)}`, "_blank");
     }
@@ -3635,54 +3660,156 @@
       });
     });
 
-    function populateRoomPresetSelects() {
-      ["liveRoomPreset", "remoteRoomPreset"].forEach(id => {
-        const sel = document.getElementById(id);
-        if (!sel || sel.querySelector("optgroup")) return;
-        PRESET_ROOM_TEAMS.forEach(t => {
-          const grp = document.createElement("optgroup");
-          grp.label = `${t.label} (${t.prefix}A–${t.prefix}F)`;
-          PRESET_ROOM_SLOTS.forEach(slot => {
-            const opt = document.createElement("option");
-            opt.value = (t.prefix + slot).toUpperCase();
-            opt.textContent = t.prefix + slot;
-            grp.appendChild(opt);
-          });
-          sel.appendChild(grp);
-        });
+    function getEmptyRoomStats() {
+      let emptyCount = 0, busyCount = 0;
+      PRESET_ROOMS.forEach(r => {
+        if (getRoomOccupancy(r.code).occupied) busyCount++;
+        else emptyCount++;
+      });
+      return { emptyCount, busyCount, total: PRESET_ROOMS.length };
+    }
+
+    function updateRoomCountButtons() {
+      const { emptyCount, total } = getEmptyRoomStats();
+      const label = `🏠 有${emptyCount} 間空房`;
+      ["liveRoomsCountBtn", "remoteRoomsCountBtn", "moreRoomsCountBtn"].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (btn.textContent !== label) btn.textContent = label;
+        btn.classList.toggle("full", emptyCount === 0);
+        btn.classList.toggle("low", emptyCount > 0 && emptyCount <= 5);
+        btn.title = `目前有 ${emptyCount} / ${total} 間空房，點擊開啟 30 間房選擇畫面`;
       });
     }
-    populateRoomPresetSelects();
+
+    let bgPresenceEntry = null;
+    function stopBackgroundPresence() {
+      if (!bgPresenceEntry) return;
+      if (bgPresenceEntry.pingTimer) clearInterval(bgPresenceEntry.pingTimer);
+      if (bgPresenceEntry.retryTimer) clearTimeout(bgPresenceEntry.retryTimer);
+      if (bgPresenceEntry.ws) {
+        try { bgPresenceEntry.ws.onopen = null; bgPresenceEntry.ws.onmessage = null; bgPresenceEntry.ws.onerror = null; bgPresenceEntry.ws.onclose = null; bgPresenceEntry.ws.close(); } catch (e) {}
+      }
+      bgPresenceEntry = null;
+    }
+
+    function startBackgroundPresence() {
+      if ("BroadcastChannel" in window && !presenceBC) {
+        try {
+          presenceBC = new BroadcastChannel("sfa-xmas-v2-presence");
+          presenceBC.onmessage = (ev) => handlePresenceMsg(ev.data);
+          presenceBC.postMessage({ type: "who", sender: LIVE_SENDER_ID });
+        } catch (e) {}
+      }
+      // When in Live/Remote mode, mqttConns already subscribes to PRESENCE_TOPIC on PORT443_BROKER + its shard.
+      if (liveRole !== "normal") { stopBackgroundPresence(); return; }
+      if (bgPresenceEntry || !("WebSocket" in window)) return;
+      const entry = { url: PORT443_BROKER, ws: null, ready: false, pingTimer: null, retryTimer: null };
+      bgPresenceEntry = entry;
+      const connectBg = () => {
+        if (bgPresenceEntry !== entry || liveRole !== "normal") return;
+        let ws;
+        try {
+          ws = new WebSocket(entry.url, "mqtt");
+          ws.binaryType = "arraybuffer";
+        } catch (e) { return; }
+        entry.ws = ws;
+        ws.onopen = () => {
+          if (bgPresenceEntry !== entry) return;
+          try { ws.send(mqttBuildConnect("sfa_bg_" + genCryptoHex(12))); } catch (e) {}
+        };
+        ws.onmessage = (ev) => {
+          if (bgPresenceEntry !== entry) return;
+          const buf = new Uint8Array(ev.data);
+          let off = 0;
+          while (off < buf.length) {
+            const type = buf[off] & 0xf0;
+            const flags = buf[off] & 0x0f;
+            let mult = 1, remLen = 0, pos = off + 1, b;
+            do {
+              if (pos >= buf.length) return;
+              b = buf[pos++];
+              remLen += (b & 0x7f) * mult;
+              mult *= 128;
+            } while ((b & 0x80) !== 0);
+            const end = pos + remLen;
+            if (end > buf.length) return;
+            if (type === 0x20 && buf[pos + 1] === 0) {
+              try { ws.send(mqttBuildSubscribe(PRESENCE_TOPIC)); } catch (e) {}
+            } else if (type === 0x90) {
+              entry.ready = true;
+              if (entry.pingTimer) clearInterval(entry.pingTimer);
+              entry.pingTimer = setInterval(() => {
+                if (bgPresenceEntry === entry && ws.readyState === 1) {
+                  try { ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
+                }
+              }, 20000);
+              try { ws.send(mqttBuildPublish(PRESENCE_TOPIC, JSON.stringify({ type: "who", sender: LIVE_SENDER_ID }))); } catch (e) {}
+            } else if (type === 0x30) {
+              const tLen = (buf[pos] << 8) | buf[pos + 1];
+              let pStart = pos + 2 + tLen;
+              const qos = (flags >> 1) & 0x03;
+              if (qos > 0) pStart += 2;
+              try { handlePresenceMsg(JSON.parse(_dec.decode(buf.subarray(pStart, end)))); } catch (e) {}
+            }
+            off = end;
+          }
+        };
+        ws.onerror = () => {};
+        ws.onclose = () => {
+          if (bgPresenceEntry !== entry) return;
+          entry.ready = false;
+          if (entry.pingTimer) { clearInterval(entry.pingTimer); entry.pingTimer = null; }
+          if (liveRole === "normal") {
+            entry.retryTimer = setTimeout(connectBg, 6000);
+          }
+        };
+      };
+      connectBg();
+    }
 
     function syncRoomInputsUI() {
-      populateRoomPresetSelects();
       const matched = PRESET_ROOMS.find(r => r.code === liveRoom);
       const displayVal = matched ? matched.display : liveRoom;
       const i1 = document.getElementById("liveRoomInput");
       const i2 = document.getElementById("remoteRoomInput");
-      const s1 = document.getElementById("liveRoomPreset");
-      const s2 = document.getElementById("remoteRoomPreset");
       if (i1) i1.value = displayVal;
       if (i2) i2.value = displayVal;
-      if (s1) s1.value = matched ? matched.code : "";
-      if (s2) s2.value = matched ? matched.code : "";
+      updateRoomCountButtons();
     }
 
     function setLiveRoom(val) {
       const clean = (val || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10);
       if (!clean) return;
       const changed = (clean !== liveRoom);
+      if (changed && liveRole !== "normal" && liveRoom) {
+        publishMyPresence(true);
+      }
       liveRoom = clean;
       try { sessionStorage.setItem("sfa_xmas_session_room", clean); } catch (e) {}
       syncRoomInputsUI();
       syncUrlParams();
       if (liveRole !== "normal" && (changed || mqttConns.length === 0)) connectLiveChannels();
+      updateRoomCountButtons();
+    }
+
+    function pickRoomFromModal(displayCode) {
+      closeRoomsModal();
+      setLiveRoom(displayCode);
+      if (liveRole === "live") {
+        showLiveToast(`📺 已切換至房間：${displayCode}`);
+      } else if (liveRole === "remote") {
+        const fb = document.getElementById("remoteFeedback");
+        if (fb) fb.textContent = `✓ 已切換至房間：${displayCode}`;
+      }
     }
 
     function randomizeLiveRoom() {
-      const fresh = generateUniqueRoomCode();
+      const empties = PRESET_ROOMS.filter(r => r.code !== liveRoom && !getRoomOccupancy(r.code).occupied);
+      const picked = empties.length > 0 ? empties[Math.floor(Math.random() * empties.length)] : null;
+      const fresh = picked ? picked.code : generateUniqueRoomCode();
       setLiveRoom(fresh);
-      showLiveToast(`🎲 已切換到全新獨立房間：${fresh}`);
+      showLiveToast(`🎲 已切換到空置房間：${picked ? picked.display : fresh}`);
     }
 
     function stopPresenceScanner() {
@@ -3835,15 +3962,24 @@
 
           const liveUrl = `${base}?mode=live&room=${display}`;
           const remUrl = `${base}?mode=remote&room=${display}`;
+          const liveBtnHtml = (liveRole === "live")
+            ? `<button type="button" class="btn" onclick="pickRoomFromModal('${display}')" style="text-align:center;padding:4px 3px;font-size:10.5px;background:rgba(220,38,38,0.16);border-color:#ef4444;color:#fca5a5;">${isCur ? "✓ 目前房間" : "📺 切換 Live"}</button>`
+            : `<a href="${liveUrl}" target="_blank" class="btn" style="text-align:center;text-decoration:none;padding:4px 3px;font-size:10.5px;background:rgba(220,38,38,0.16);border-color:#ef4444;color:#fca5a5;">📺 Live</a>`;
+          const remBtnHtml = (liveRole === "remote")
+            ? `<button type="button" class="btn" onclick="pickRoomFromModal('${display}')" style="text-align:center;padding:4px 3px;font-size:10.5px;background:rgba(124,58,237,0.18);border-color:#a855f7;color:#e9d5ff;">${isCur ? "✓ 目前房間" : "📱 切換 Remote"}</button>`
+            : `<a href="${remUrl}" target="_blank" class="btn" style="text-align:center;text-decoration:none;padding:4px 3px;font-size:10.5px;background:rgba(124,58,237,0.18);border-color:#a855f7;color:#e9d5ff;">📱 Remote</a>`;
+          const roomTitleHtml = (liveRole !== "normal")
+            ? `<button type="button" onclick="pickRoomFromModal('${display}')" style="background:none;border:none;padding:0;cursor:pointer;font-family:monospace;font-size:12.5px;font-weight:900;color:#f8fafc;text-align:left;" title="切換至 ${display}">${display}</button>`
+            : `<span style="font-family:monospace;font-size:12.5px;font-weight:900;color:#f8fafc;">${display}</span>`;
           html += `
             <div style="background:${cardBg};border:1.5px solid ${cardBorder};border-radius:9px;padding:7px;display:grid;gap:5px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;">
-                <span style="font-family:monospace;font-size:12.5px;font-weight:900;color:#f8fafc;">${display}</span>
+                ${roomTitleHtml}
                 ${statusBadge}
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-                <a href="${liveUrl}" target="_blank" class="btn" style="text-align:center;text-decoration:none;padding:4px 3px;font-size:10.5px;background:rgba(220,38,38,0.16);border-color:#ef4444;color:#fca5a5;">📺 Live</a>
-                <a href="${remUrl}" target="_blank" class="btn" style="text-align:center;text-decoration:none;padding:4px 3px;font-size:10.5px;background:rgba(124,58,237,0.18);border-color:#a855f7;color:#e9d5ff;">📱 Remote</a>
+                ${liveBtnHtml}
+                ${remBtnHtml}
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
                 <button class="btn" onclick="closeRoomsModal();toggleQrModal('${display}')" style="padding:3px 3px;font-size:10px;">📷 QR</button>
@@ -3858,6 +3994,14 @@
       if (summaryEl) {
         summaryEl.innerHTML = `<span style="color:#34d399;">🟢 空置可用：${emptyCount} / 30 間</span> ｜ <span style="color:#fca5a5;">🔴 有人使用中：${busyCount} 間</span> <span style="color:#94a3b8;font-weight:600;">（揀綠色空房開 Live 可避免撞房）</span>`;
       }
+      updateRoomCountButtons();
+    }
+
+    function syncModalBodyClass() {
+      const m1 = document.getElementById("roomsModal");
+      const m2 = document.getElementById("liveQrModal");
+      const anyOpen = (m1 && !m1.classList.contains("hidden")) || (m2 && !m2.classList.contains("hidden"));
+      document.body.classList.toggle("modal-open", !!anyOpen);
     }
 
     function openRoomsModal() {
@@ -3865,12 +4009,14 @@
       if (!modal) return;
       renderRoomsModalGrid();
       modal.classList.remove("hidden");
+      syncModalBodyClass();
       startPresenceScanner();
     }
 
     function closeRoomsModal() {
       const modal = document.getElementById("roomsModal");
       if (modal) modal.classList.add("hidden");
+      syncModalBodyClass();
       stopPresenceScanner();
     }
 
@@ -3924,13 +4070,18 @@
         if (imgEl) imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=4&data=${encodeURIComponent(remoteUrl)}`;
       }
       modal.classList.toggle("hidden", !opening);
+      syncModalBodyClass();
     }
 
     function setLiveRole(role) {
+      if (role === "normal" && liveRole !== "normal" && liveRoom) {
+        publishMyPresence(true);
+      }
       liveRole = role;
-      // Auto-create a fresh unique 4-digit room code for each new Live session so multiple sessions NEVER collide!
+      // Auto-pick the first unoccupied Team1A–Team5F room for each new Live session so multiple sessions NEVER collide!
       if (role === "live" && !liveRoom) {
-        liveRoom = generateUniqueRoomCode();
+        const free = PRESET_ROOMS.find(r => !getRoomOccupancy(r.code).occupied);
+        liveRoom = free ? free.code : generateUniqueRoomCode();
         try { sessionStorage.setItem("sfa_xmas_session_room", liveRoom); } catch (e) {}
       }
       document.body.classList.toggle("live-mode", role === "live");
@@ -3952,8 +4103,14 @@
         pausePlayback(); // Avoid double audio on the controller phone
         buildRemoteSectionPads();
       }
-      if (role === "normal") closeLiveChannels();
-      else connectLiveChannels();
+      if (role === "normal") {
+        closeLiveChannels();
+        startBackgroundPresence();
+      } else {
+        stopBackgroundPresence();
+        connectLiveChannels();
+      }
+      updateRoomCountButtons();
     }
 
     function toggleLiveMode() {
@@ -3995,7 +4152,10 @@
         const m = (params.get("mode") || "").toLowerCase();
         if (m === "live") setLiveRole("live");
         else if (m === "remote") setLiveRole("remote");
+        else startBackgroundPresence();
       } catch (e) {}
+      updateRoomCountButtons();
+      setInterval(updateRoomCountButtons, 2500);
     })();
 
     // Draggable Desktop Splitter between Left (Stage) and Right (YouTube)
