@@ -552,6 +552,14 @@
       color: #e2e8f0;
       line-height: 1.25;
     }
+    #remoteDeck.remote-locked .remote-big-play,
+    #remoteDeck.remote-locked .remote-transport-grid,
+    #remoteDeck.remote-locked .remote-btn,
+    #remoteDeck.remote-locked .remote-sec-grid,
+    #remoteDeck.remote-locked #remoteTeamRow {
+      opacity: 0.46;
+      filter: grayscale(0.25);
+    }
     .mode-pills {
       display: inline-flex; background: #0f172a; border: 1px solid var(--border);
       border-radius: 9px; padding: 3px; gap: 3px;
@@ -1150,6 +1158,7 @@
           <img id="liveQrImg" alt="Remote QR Code" width="180" height="180" style="display:block;" />
         </div>
         <div style="font-size:11px;color:#94a3b8;word-break:break-all;margin-bottom:10px;" id="qrUrlPreview"></div>
+        <button class="btn" id="copyViewerLinkBtn" onclick="copyViewerLink()" style="width:100%;margin-bottom:7px;background:rgba(56,189,248,0.16);border-color:#38bdf8;color:#e0f2fe;">👥 複製同步觀看連結（多螢幕 Live）</button>
         <button class="btn primary" onclick="toggleQrModal()" style="width:100%;">關閉</button>
       </div>
     </div>
@@ -1188,6 +1197,11 @@
           <button class="btn" onclick="openLiveWindow()" style="padding:4px 8px;font-size:11px;" title="在新分頁打開 Live 大螢幕">📺 開 Live</button>
           <button class="btn" onclick="toggleRemoteMode()" style="padding:4px 9px;font-size:11.5px;">✕ 返回</button>
         </div>
+      </div>
+
+      <div id="remoteLockBanner" class="hidden" style="background:rgba(245,158,11,0.18);border:1.5px solid #f59e0b;border-radius:10px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;font-weight:800;color:#fde68a;">🔒 此房已有 1 部 Remote 主控中（唯讀觀看）</span>
+        <button type="button" class="btn" onclick="claimRemoteControl()" style="background:#d97706;border-color:#fbbf24;color:#fff;padding:4px 10px;font-size:11.5px;font-weight:800;">🔓 接管控制權</button>
       </div>
 
       <div class="remote-clock-box">
@@ -4014,7 +4028,11 @@
     let livePeerPaired = false;
     let lastPeerSeenMs = 0;
     let activeLiveHostId = null;
-    let liveYielded = false;
+    let liveIsFollower = false;       // true = Multi-Viewer Sync Live following Primary Live + active Remote!
+    let lastPrimaryStateMs = 0;       // heartbeat watch so a Follower auto-promotes if Primary closes
+    let activeRemoteId = null;        // single-controller Remote lock per room!
+    let activeRemoteLastSeenMs = 0;
+    let remoteIsLockedOut = false;    // true on a 2nd Remote when another phone holds the single controller lock
     let autoPickedLiveUntil = 0;
     let remoteGraceUntil = 0;
     let lastBroadcastSig = "";
@@ -4136,7 +4154,7 @@
     let qrAutoOpened = false;
 
     function handleLiveRemotePaired(senderId, isExplicitAction = false, fromPresence = false) {
-      if (liveRole !== "live" || liveYielded) return;
+      if (liveRole !== "live") return;
       const isNewRemote = senderId ? !pairedRemoteSenders.has(senderId) : !livePeerPaired;
       if (senderId) pairedRemoteSenders.add(senderId);
       livePeerPaired = true;
@@ -4149,7 +4167,7 @@
         syncModalBodyClass();
         showLiveToast("🟢 手機 Remote 已配對，已自動關閉 QR 碼！");
       }
-      if (fromPresence && isNewRemote) {
+      if (fromPresence && isNewRemote && !liveIsFollower) {
         broadcastLiveState(true, true);
       }
     }
@@ -4157,11 +4175,17 @@
     function handlePresenceMsg(msg) {
       if (!msg || !msg.sender) return;
       if (msg.type === "who") {
-        if (liveRole !== "normal" && liveRoom && !liveYielded) publishMyPresence(false);
+        if (liveRole !== "normal" && liveRoom) publishMyPresence(false);
         return;
       }
       if (msg.type === "leave") {
         roomPresenceMap.delete(msg.sender);
+        if (liveRole === "live" && msg.sender === activeRemoteId) {
+          activeRemoteId = null;
+          livePeerPaired = false;
+          refreshLiveConnStatus();
+          if (!liveIsFollower) broadcastLiveState(true, true);
+        }
       } else if (msg.type === "here" && msg.room) {
         const reportedRoom = String(msg.room).toUpperCase();
         roomPresenceMap.set(msg.sender, {
@@ -4174,11 +4198,17 @@
             hopToNextEmptyLiveRoom();
             return;
           }
-          if (msg.role === "remote" && !liveYielded) {
-            handleLiveRemotePaired(msg.sender, false, true);
+          if (msg.role === "remote") {
+            const remoteExpired = !activeRemoteId || (Date.now() - activeRemoteLastSeenMs > 14000);
+            if (remoteExpired || activeRemoteId === msg.sender) {
+              activeRemoteId = msg.sender;
+              activeRemoteLastSeenMs = Date.now();
+              handleLiveRemotePaired(msg.sender, false, true);
+            }
           }
         }
       }
+      if (liveRole !== "normal") refreshLiveConnStatus();
       updateRoomCountButtons();
       const modal = document.getElementById("roomsModal");
       if (modal && !modal.classList.contains("hidden")) renderRoomsModalGrid();
@@ -4188,7 +4218,7 @@
       const now = Date.now();
       let liveCount = 0, remoteCount = 0;
       const target = roomCode.toUpperCase();
-      if (liveRole !== "normal" && liveRoom === target && !liveYielded) {
+      if (liveRole !== "normal" && liveRoom === target) {
         if (liveRole === "live") liveCount++;
         else if (liveRole === "remote") remoteCount++;
       }
@@ -4282,36 +4312,49 @@
       }).join("");
     }
 
+    function syncRemoteLockUI() {
+      const deck = document.getElementById("remoteDeck");
+      const banner = document.getElementById("remoteLockBanner");
+      if (deck) deck.classList.toggle("remote-locked", liveRole === "remote" && remoteIsLockedOut);
+      if (banner) banner.classList.toggle("hidden", !(liveRole === "remote" && remoteIsLockedOut));
+    }
+
     function refreshLiveConnStatus() {
       const pairedFresh = livePeerPaired && (Date.now() - lastPeerSeenMs < 15000);
       const readyBrokers = getReadyBrokerCount();
+      const occ = liveRoom ? getRoomOccupancy(liveRoom) : { liveCount: 0, remoteCount: 0 };
+      const viewerSuffix = occ.liveCount > 1 ? ` · 共${occ.liveCount}部同步` : "";
       if (liveRole === "live") {
         const el = document.getElementById("liveConnStatus");
         if (!el) return;
-        if (liveYielded) {
-          el.textContent = `⚪ 同房已有新 Live 接管 (${liveRoom})`;
-          el.style.color = "#f8fafc";
+        if (liveIsFollower) {
+          el.textContent = `📺 多螢幕同步觀看中 (${liveRoom}${viewerSuffix})`;
+          el.style.color = "#e0f2fe";
         } else if (pairedFresh) {
-          el.textContent = `🟢 Remote 已配對 (${liveRoom})`;
+          el.textContent = `🟢 Remote 已配對 (${liveRoom}${viewerSuffix})`;
           el.style.color = "#bbf7d0";
         } else if (readyBrokers > 0) {
-          el.textContent = `🟡 等待手機 Remote (${liveRoom})`;
+          el.textContent = `🟡 等待手機 Remote (${liveRoom}${viewerSuffix})`;
           el.style.color = "#fef08a";
         } else if (liveBC) {
-          el.textContent = `🔵 雲端連線中 / 本機就緒 (${liveRoom})`;
+          el.textContent = `🔵 雲端連線中 / 本機就緒 (${liveRoom}${viewerSuffix})`;
           el.style.color = "#e0f2fe";
         } else {
           el.textContent = "🟠 連線中...";
           el.style.color = "#fef3c7";
         }
       } else if (liveRole === "remote") {
+        syncRemoteLockUI();
         const el = document.getElementById("remoteConnStatus");
         if (!el) return;
         if (!liveRoom) {
           el.textContent = "⚪ 請輸入 Live 房間碼";
           el.style.color = "#94a3b8";
+        } else if (remoteIsLockedOut) {
+          el.textContent = `🔒 唯讀觀看 (${liveRoom} · 他機主控)`;
+          el.style.color = "#fbbf24";
         } else if (pairedFresh) {
-          el.textContent = `🟢 已配對 Live (${liveRoom})`;
+          el.textContent = `🟢 主控中 (${liveRoom}${occ.liveCount > 1 ? ` · ${occ.liveCount}部Live` : ""})`;
           el.style.color = "#34d399";
         } else if (readyBrokers > 0) {
           el.textContent = `🟡 等待 Live 畫面 (${liveRoom})`;
@@ -4336,12 +4379,21 @@
     }
 
     function closeLiveChannels() {
+      if (liveRole === "remote" && liveRoom) {
+        sendLivePayload({ type: "remoteLeave" });
+      }
       publishMyPresence(true);
       liveSessionGen++;
       livePeerPaired = false;
+      liveIsFollower = false;
+      lastPrimaryStateMs = 0;
+      activeRemoteId = null;
+      activeRemoteLastSeenMs = 0;
+      remoteIsLockedOut = false;
       pairedRemoteSenders.clear();
       activeLiveHostId = null;
       lastBroadcastSig = "";
+      syncRemoteLockUI();
       if (liveBC) { try { liveBC.close(); } catch (e) {} liveBC = null; }
       mqttConns.forEach(c => {
         if (c.pingTimer) clearInterval(c.pingTimer);
@@ -4427,9 +4479,9 @@
                     publishMyPresence(false);
                   }
                 }, 600);
-              } else if (liveRole === "live" && !liveYielded) {
+              } else if (liveRole === "live") {
                 sendLivePayload({ type: "liveClaim", autoPick: Date.now() < autoPickedLiveUntil });
-                broadcastLiveState(true);
+                if (!liveIsFollower) broadcastLiveState(true);
               }
             }
           } else if (type === 0x30) { // PUBLISH
@@ -4484,10 +4536,25 @@
       }
 
       if (liveRole === "live") {
-        liveYielded = false;
+        liveIsFollower = false;
+        lastPrimaryStateMs = Date.now();
         sendLivePayload({ type: "liveClaim", autoPick: Date.now() < autoPickedLiveUntil });
         liveHeartbeatTimer = setInterval(() => {
-          if (gen === liveSessionGen && liveRole === "live" && !liveYielded && !document.hidden) {
+          if (gen !== liveSessionGen || liveRole !== "live") return;
+          if (activeRemoteId && (Date.now() - activeRemoteLastSeenMs > 14000)) {
+            activeRemoteId = null;
+            livePeerPaired = false;
+          }
+          if (liveIsFollower) {
+            // Auto-promote to Primary Live if the original Primary Live disconnects!
+            if (Date.now() - lastPrimaryStateMs > 7500) {
+              liveIsFollower = false;
+              sendLivePayload({ type: "liveClaim", autoPick: false });
+              broadcastLiveState(true);
+              showLiveToast("👑 本螢幕已自動升為主 Live 畫面！");
+            }
+            refreshLiveConnStatus();
+          } else if (!document.hidden) {
             broadcastLiveState(false);
             refreshLiveConnStatus();
           }
@@ -4495,7 +4562,9 @@
         broadcastLiveState(true);
       } else if (liveRole === "remote") {
         activeLiveHostId = null;
+        remoteIsLockedOut = false;
         lastRemoteMirror = {};
+        syncRemoteLockUI();
         sendLivePayload({ type: "cmd", cmd: "ping" });
         remotePingTimer = setInterval(() => {
           if (gen === liveSessionGen && liveRole === "remote") {
@@ -4514,13 +4583,16 @@
       publishMyPresence(false);
       sendWhoQuery();
       presenceBeaconTimer = setInterval(() => {
-        if (gen === liveSessionGen && liveRole !== "normal" && !liveYielded) {
+        if (gen === liveSessionGen && liveRole !== "normal") {
           publishMyPresence(false);
         }
       }, 8000);
     }
 
-    window.addEventListener("pagehide", () => { publishMyPresence(true); });
+    window.addEventListener("pagehide", () => {
+      if (liveRole === "remote" && liveRoom) sendLivePayload({ type: "remoteLeave" });
+      publishMyPresence(true);
+    });
 
     function sendLivePayload(obj) {
       if (!liveRoom) return;
@@ -4549,11 +4621,14 @@
     }
 
     function broadcastLiveState(force = false, fromCmd = false) {
-      if (liveRole !== "live" || liveYielded) return;
+      if (liveRole !== "live" || liveIsFollower) return;
       const now = Date.now();
+      if (activeRemoteId && (now - activeRemoteLastSeenMs > 14000)) {
+        activeRemoteId = null;
+      }
       const tRounded = Number(currentTime.toFixed(1));
       const isTheater = !!document.querySelector(".main-grid")?.classList.contains("theater-mode");
-      const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${stageViewDim}|${isTheater}|${selectedTeam}|${lyricSyncOffset}`;
+      const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${stageViewDim}|${isTheater}|${selectedTeam}|${lyricSyncOffset}|${activeRemoteId || ""}`;
       if (!force && !fromCmd && sig === lastBroadcastSig && (now - lastBroadcastWall < 6000)) return;
       lastBroadcastSig = sig;
       lastBroadcastWall = now;
@@ -4567,8 +4642,43 @@
         dim: stageViewDim,
         theater: isTheater,
         team: selectedTeam,
-        offset: lyricSyncOffset
+        offset: lyricSyncOffset,
+        controllerId: activeRemoteId || ""
       });
+    }
+
+    function syncLiveFollowerFromState(st) {
+      if (liveRole !== "live") return;
+      const t = Math.max(0, Math.min(TOTAL_DURATION, Number(st.t) || 0));
+      const drift = Math.abs(currentTime - t);
+      if ((st.playing && drift > 1.4) || (!st.playing && drift > 0.35)) {
+        jumpTo(t);
+      }
+      if (st.playing && !isPlaying) triggerRemotePlayWithFallback();
+      else if (!st.playing && isPlaying) pausePlayback();
+      if (st.rate && Math.abs(Number(st.rate) - playbackRate) > 0.01) {
+        const sel = document.getElementById("speedSelect");
+        if (sel) sel.value = String(st.rate);
+        setSpeed(Number(st.rate));
+      }
+      if (st.view && st.view !== perspective) togglePerspective(true);
+      if (st.dim && st.dim !== stageViewDim) toggleStageDim(st.dim, true);
+      if (typeof st.theater === "boolean") {
+        const grid = document.querySelector(".main-grid");
+        const curTh = !!(grid && grid.classList.contains("theater-mode"));
+        if (curTh !== st.theater) toggleTheaterMode(true);
+      }
+      if (st.team && st.team !== selectedTeam) selectTeam(st.team);
+      if (typeof st.offset === "number" && Math.abs(st.offset - lyricSyncOffset) > 0.05) {
+        lyricSyncOffset = st.offset;
+        updateLyricOffsetLabel();
+        syncUI(true);
+      }
+      if (st.controllerId) {
+        activeRemoteId = st.controllerId;
+        activeRemoteLastSeenMs = Date.now();
+        handleLiveRemotePaired(st.controllerId, false, false);
+      }
     }
 
     function handleLivePayload(msg) {
@@ -4578,35 +4688,110 @@
       seenLiveMsgIds.add(msg.id);
 
       if (liveRole === "live") {
-        if (msg.type === "liveOccupied" || (msg.type === "state" && Date.now() < autoPickedLiveUntil)) {
+        if (msg.type === "liveOccupied" || ((msg.type === "state" || msg.type === "liveHostHere") && Date.now() < autoPickedLiveUntil)) {
           roomPresenceMap.set(msg.sender, { room: liveRoom, role: "live", seenMs: Date.now() });
           hopToNextEmptyLiveRoom();
           return;
         }
+        if (msg.type === "liveHostHere") {
+          const wasFollower = liveIsFollower;
+          liveIsFollower = true;
+          lastPrimaryStateMs = Date.now();
+          refreshLiveConnStatus();
+          if (!wasFollower) showLiveToast("📺 已加入多螢幕同步觀看模式（跟隨主 Live 與遙控器）");
+          return;
+        }
+        if (msg.type === "state") {
+          // Another Live is broadcasting state in this room:
+          // If already Follower, stay Follower; if both started simultaneously, deterministic tie-breaker keeps lower ID Primary!
+          if (!liveIsFollower) {
+            if (msg.sender < LIVE_SENDER_ID) {
+              liveIsFollower = true;
+              showLiveToast("📺 已加入多螢幕同步觀看模式！");
+            } else {
+              sendLivePayload({ type: "liveHostHere" });
+              return;
+            }
+          }
+          lastPrimaryStateMs = Date.now();
+          syncLiveFollowerFromState(msg);
+          refreshLiveConnStatus();
+          return;
+        }
         if (msg.type === "liveClaim") {
-          if (msg.autoPick && !liveYielded) {
-            if (Date.now() >= autoPickedLiveUntil || LIVE_SENDER_ID < msg.sender) {
+          if (msg.autoPick) {
+            if (!liveIsFollower && (Date.now() >= autoPickedLiveUntil || LIVE_SENDER_ID < msg.sender)) {
               sendLivePayload({ type: "liveOccupied" });
               publishMyPresence(false);
               return;
             }
-            roomPresenceMap.set(msg.sender, { room: liveRoom, role: "live", seenMs: Date.now() });
-            hopToNextEmptyLiveRoom();
+            if (Date.now() < autoPickedLiveUntil) {
+              roomPresenceMap.set(msg.sender, { room: liveRoom, role: "live", seenMs: Date.now() });
+              hopToNextEmptyLiveRoom();
+              return;
+            }
             return;
           }
-          liveYielded = true;
+          // Intentional Multi-Viewer Live joined the SAME room! Primary stays Primary & welcomes the sync viewer!
+          if (!liveIsFollower) {
+            sendLivePayload({ type: "liveHostHere" });
+            broadcastLiveState(true, true);
+            showLiveToast("👥 新 Live 螢幕已加入本房同步觀看！");
+          }
           refreshLiveConnStatus();
-          showLiveToast(`⚪ 房間 ${liveRoom} 已有新 Live 接管（按「🏠 空房」可切換其他房間）`);
+          return;
+        }
+        if (msg.type === "remoteLeave") {
+          if (msg.sender === activeRemoteId) {
+            activeRemoteId = null;
+            livePeerPaired = false;
+            refreshLiveConnStatus();
+            if (!liveIsFollower) broadcastLiveState(true, true);
+            showLiveToast("📱 Remote 已離開房間");
+          }
           return;
         }
         if (msg.type === "cmd") {
-          if (liveYielded) return;
+          const now = Date.now();
+          if (activeRemoteId && (now - activeRemoteLastSeenMs > 14000)) {
+            activeRemoteId = null;
+          }
+          // Deliberate Remote takeover from another phone
+          if (msg.cmd === "claimRemote") {
+            activeRemoteId = msg.sender;
+            activeRemoteLastSeenMs = now;
+            handleLiveRemotePaired(msg.sender, true, false);
+            if (!liveIsFollower) broadcastLiveState(true, true);
+            showLiveToast("📱 已有新手機接管本房 Remote 控制權！");
+            return;
+          }
+          // Single-Remote Lock: ignore commands from a 2nd unauthorized phone while Phone 1 is active!
+          if (activeRemoteId && activeRemoteId !== msg.sender) {
+            if (!liveIsFollower) {
+              if (msg.cmd !== "ping") sendLivePayload({ type: "remoteLocked", controllerId: activeRemoteId });
+              broadcastLiveState(true, true);
+            }
+            return;
+          }
+          // Authorize & refresh the 1 active Remote controller; BOTH Primary & ALL Follower Live screens execute!
+          activeRemoteId = msg.sender;
+          activeRemoteLastSeenMs = now;
           handleLiveRemotePaired(msg.sender, msg.cmd !== "ping", false);
           applyRemoteCommand(msg);
         }
       } else if (liveRole === "remote") {
         if (msg.type === "liveClaim") {
           activeLiveHostId = msg.sender;
+          return;
+        }
+        if (msg.type === "remoteLocked") {
+          if (msg.controllerId && msg.controllerId !== LIVE_SENDER_ID) {
+            remoteIsLockedOut = true;
+            syncRemoteLockUI();
+            refreshLiveConnStatus();
+            const fb = document.getElementById("remoteFeedback");
+            if (fb) fb.textContent = "🔒 已被其他手機主控，可按「🔓 接管控制權」";
+          }
           return;
         }
         if (msg.type === "state") {
@@ -4619,9 +4804,11 @@
           const firstPair = !livePeerPaired;
           livePeerPaired = true;
           lastPeerSeenMs = Date.now();
+          remoteIsLockedOut = !!(msg.controllerId && msg.controllerId !== LIVE_SENDER_ID);
+          syncRemoteLockUI();
           refreshLiveConnStatus();
           updateRemoteMirrorUI(msg);
-          if (firstPair) {
+          if (firstPair && !remoteIsLockedOut) {
             sendLivePayload({ type: "cmd", cmd: "ping" });
             publishMyPresence(false);
           }
@@ -4669,7 +4856,7 @@
     function applyRemoteCommand(msg) {
       const c = msg.cmd;
       if (c === "ping") {
-        broadcastLiveState(true, true);
+        if (!liveIsFollower) broadcastLiveState(true, true);
         return;
       }
       if (c === "play") { triggerRemotePlayWithFallback(); showLiveToast("📱 遙控：▶ 播放"); }
@@ -4709,11 +4896,28 @@
         adjustLyricOffset(Number(msg.delta) || 0);
         showLiveToast(`📱 遙控：歌詞微調 ${(lyricSyncOffset > 0 ? "+" : "") + lyricSyncOffset.toFixed(1)}s`);
       }
-      broadcastLiveState(true, true);
+      if (!liveIsFollower) broadcastLiveState(true, true);
+    }
+
+    function claimRemoteControl() {
+      if (liveRole !== "remote" || !liveRoom) return;
+      remoteIsLockedOut = false;
+      remoteGraceUntil = Date.now() + 900;
+      sendLivePayload({ type: "cmd", cmd: "claimRemote" });
+      publishMyPresence(false);
+      syncRemoteLockUI();
+      refreshLiveConnStatus();
+      const fb = document.getElementById("remoteFeedback");
+      if (fb) fb.textContent = "🔓 已接管本房 Remote 主控權！";
     }
 
     function sendRemoteCmd(cmd, extra = {}) {
       if (liveRole !== "remote") return;
+      if (remoteIsLockedOut && cmd !== "claimRemote") {
+        const fb = document.getElementById("remoteFeedback");
+        if (fb) fb.textContent = "🔒 已被其他手機主控，請按上方「🔓 接管控制權」";
+        return;
+      }
       // If user typed a new room code in the input without pressing Enter/Connect, apply it first!
       const rIn = document.getElementById("remoteRoomInput");
       if (rIn) {
@@ -5162,11 +5366,13 @@
           let cardBg = "#131c31";
           let cardBorder = isCur ? t.color : "#283655";
           if (occ.liveCount > 0 && occ.remoteCount > 0) {
-            statusBadge = '<span style="font-size:9.5px;font-weight:800;color:#fca5a5;background:rgba(239,68,68,0.22);border:1px solid rgba(248,113,113,0.5);padding:1px 5px;border-radius:999px;">🔴 使用中</span>';
+            const liveTxt = occ.liveCount > 1 ? ` · ${occ.liveCount}部` : "";
+            statusBadge = `<span style="font-size:9.5px;font-weight:800;color:#fca5a5;background:rgba(239,68,68,0.22);border:1px solid rgba(248,113,113,0.5);padding:1px 5px;border-radius:999px;">🔴 使用中${liveTxt}</span>`;
             cardBg = "rgba(127, 29, 29, 0.24)";
             cardBorder = "#ef4444";
           } else if (occ.liveCount > 0) {
-            statusBadge = '<span style="font-size:9.5px;font-weight:800;color:#fde047;background:rgba(234,179,8,0.20);border:1px solid rgba(250,204,21,0.5);padding:1px 5px;border-radius:999px;">🟠 已有Live</span>';
+            const liveTxt = occ.liveCount > 1 ? `${occ.liveCount}部Live` : "已有Live";
+            statusBadge = `<span style="font-size:9.5px;font-weight:800;color:#fde047;background:rgba(234,179,8,0.20);border:1px solid rgba(250,204,21,0.5);padding:1px 5px;border-radius:999px;">🟠 ${liveTxt}</span>`;
             cardBg = "rgba(120, 53, 15, 0.22)";
             cardBorder = "#f59e0b";
           } else if (occ.remoteCount > 0) {
@@ -5339,17 +5545,22 @@
       updateRoomCountButtons();
     }
 
-    function toggleLiveMode() {
-      if (liveRole === "live" && liveYielded) {
-        // Reclaim Live ownership cleanly if yielded!
-        liveYielded = false;
-        autoPickedLiveUntil = 0;
-        sendLivePayload({ type: "liveClaim", autoPick: false });
-        broadcastLiveState(true);
-        refreshLiveConnStatus();
-        showLiveToast("🔴 本頁已重新接管 Live 大螢幕！");
-        return;
+    function copyViewerLink() {
+      const codeEl = document.getElementById("qrRoomCode");
+      const targetRoom = (codeEl && codeEl.textContent) || liveRoom || "Team1A";
+      const base = window.location.href.split("?")[0];
+      const url = `${base}?mode=live&room=${encodeURIComponent(targetRoom)}`;
+      const b = document.getElementById("copyViewerLinkBtn");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          if (b) { b.textContent = "✓ 已複製同步觀看連結！"; setTimeout(() => { b.textContent = "👥 複製同步觀看連結（多螢幕 Live）"; }, 2200); }
+        }).catch(() => window.prompt("複製以下多螢幕同步觀看連結：", url));
+      } else {
+        window.prompt("複製以下多螢幕同步觀看連結：", url);
       }
+    }
+
+    function toggleLiveMode() {
       if (liveRole === "live") {
         setLiveRole("normal");
       } else {
