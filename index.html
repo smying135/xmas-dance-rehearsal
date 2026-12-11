@@ -33,26 +33,44 @@
     header {
       display: flex;
       flex-direction: column;
-      background: rgba(15, 23, 42, 0.98);
+      background: linear-gradient(180deg, rgba(11, 17, 32, 0.98) 0%, rgba(15, 23, 42, 0.95) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       position: sticky;
       top: 0;
       z-index: 1000;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
     }
     .header-top-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      padding: 6px 12px;
+      width: 100%;
+    }
+    .header-row-1 {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 5px 12px;
       width: 100%;
     }
-    .top-left-group {
+    .header-row-2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .header-row-3 {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
     }
     .top-right-group {
       display: flex;
@@ -60,10 +78,9 @@
       align-items: center;
       justify-content: flex-end;
       gap: 6px;
-      margin-left: auto;
     }
     .top-title {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.2px;
       color: #f8fafc;
@@ -79,38 +96,55 @@
       align-items: center;
     }
     .top-btn-icon {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 4px 7px;
-      border-radius: 7px;
-      font-size: 12px;
+      background: rgba(30, 41, 59, 0.92);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
     }
-    .top-btn-icon:hover { background: #263556; }
-    @media (max-width: 1120px) {
-      .top-right-group { width: 100%; justify-content: space-between; margin-left: 0; }
-      .top-title { font-size: 13.5px; }
+    .top-btn-icon:hover { background: #334155; border-color: #60a5fa; color: #fff; }
+    .header-row-3 select,
+    .header-row-3 .btn {
+      background: rgba(30, 41, 59, 0.88);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .header-row-3 select:hover,
+    .header-row-3 .btn:hover {
+      background: #334155;
+      border-color: rgba(125, 211, 252, 0.5);
+      color: #f8fafc;
+    }
+    .top-step-lg {
+      padding: 7px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 9px;
     }
     @media (max-width: 720px) {
-      .header-top-row { justify-content: center; padding: 4px 8px; gap: 4px; }
-      .top-left-group { justify-content: center; gap: 4px; }
-      .top-right-group { justify-content: center; gap: 5px; }
-      .top-title { font-size: 13px; }
-      .top-btn-icon { padding: 3px 6px; font-size: 11.5px; }
-      .top-play-btn { padding: 4px 9px; font-size: 12px; }
+      .header-top-row { padding: 5px 8px; gap: 4px; }
+      .header-row-1 { gap: 4px; }
+      .header-row-3 { gap: 4px; }
+      .top-title { font-size: 13.5px; }
+      .top-btn-icon { padding: 4px 7px; font-size: 12px; }
+      .top-step-lg { padding: 6px 11px; font-size: 14px; }
+      .top-play-btn { padding: 6px 14px; font-size: 13.5px; }
       #hint3dCam { display: none; }
       .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
-      .top-time-pill { font-size: 16.5px; }
+      .top-time-pill { font-size: 18px; }
     }
     .view-toggle-btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 7px;
+      background: rgba(30, 41, 59, 0.88);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 4px 9px;
+      border-radius: 8px;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
@@ -120,11 +154,11 @@
       transition: all 0.15s;
       white-space: nowrap;
     }
-    .view-toggle-btn:hover { background: #263556; border-color: #38bdf8; }
+    .view-toggle-btn:hover { background: #334155; border-color: rgba(125, 211, 252, 0.55); color: #f8fafc; }
     .view-toggle-btn.dancer-active {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: #10b981;
-      color: #6ee7b7;
+      background: rgba(14, 165, 233, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
     }
     details.more-menu {
       position: relative;
@@ -132,13 +166,13 @@
     details.more-menu summary {
       list-style: none;
       cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--muted);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.24);
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -146,8 +180,8 @@
       user-select: none;
     }
     details.more-menu summary::-webkit-details-marker { display: none; }
-    details.more-menu summary:hover { color: #fff; background: #263556; }
-    details.more-menu[open] summary { color: #38bdf8; border-color: #38bdf8; }
+    details.more-menu summary:hover { color: #f8fafc; background: #334155; border-color: rgba(125, 211, 252, 0.5); }
+    details.more-menu[open] summary { color: #7dd3fc; border-color: #38bdf8; background: rgba(14, 165, 233, 0.16); }
     .more-menu-panel {
       position: fixed;
       left: 50%;
@@ -197,11 +231,11 @@
       white-space: nowrap;
     }
     .dim-toggle-btn {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid #38bdf8;
-      color: #e0f2fe;
-      padding: 4px 8px;
-      border-radius: 7px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      padding: 4px 9px;
+      border-radius: 8px;
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
@@ -211,12 +245,12 @@
       transition: all 0.16s;
       white-space: nowrap;
     }
-    .dim-toggle-btn:hover { filter: brightness(1.14); transform: translateY(-1px); }
+    .dim-toggle-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
     .dim-toggle-btn.is-3d {
-      background: linear-gradient(135deg, #7c3aed, #2563eb);
-      border-color: #c4b5fd;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      border-color: rgba(165, 180, 252, 0.6);
       color: #ffffff;
-      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.45);
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
     }
     #stageCanvas.mode-3d { cursor: grab; touch-action: none; }
     #stageCanvas.mode-3d.dragging { cursor: grabbing; }
@@ -236,23 +270,23 @@
       white-space: nowrap;
     }
     .live-mode-btn {
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-      border-color: #f87171;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: rgba(251, 113, 133, 0.65);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+      box-shadow: 0 2px 10px rgba(225, 29, 72, 0.28);
     }
-    .live-mode-btn:hover { filter: brightness(1.1); border-color: #fca5a5; }
+    .live-mode-btn:hover { filter: brightness(1.08); border-color: #fda4af; }
     .live-mode-btn.active {
-      background: #7f1d1d;
-      border-color: #fecaca;
+      background: #881337;
+      border-color: #fecdd3;
       color: #fff;
-      box-shadow: 0 0 12px rgba(248, 113, 113, 0.55);
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.48);
     }
     .remote-mode-btn, .qr-top-btn {
-      background: linear-gradient(135deg, #10b981, #059669);
-      border-color: #34d399;
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: rgba(52, 211, 153, 0.55);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.32);
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
     }
     .remote-mode-btn:hover, .qr-top-btn:hover { filter: brightness(1.1); border-color: #6ee7b7; }
     .remote-mode-btn.active {
@@ -1089,46 +1123,44 @@
       border-bottom: 1px solid var(--border);
     }
     .top-play-btn {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      border: 1px solid #60a5fa;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border: 1px solid rgba(147, 197, 253, 0.65);
       color: #fff;
-      padding: 5px 11px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 800;
+      padding: 7px 18px;
+      border-radius: 9px;
+      font-size: 14.5px;
+      font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.38);
       transition: all 0.15s;
     }
     .top-play-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .top-play-btn.playing {
-      background: linear-gradient(135deg, #d97706, #b45309);
-      border-color: #fbbf24;
-      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fcd34d;
+      box-shadow: 0 3px 12px rgba(217, 119, 6, 0.38);
     }
     .top-time-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 19px;
       font-weight: 900;
-      letter-spacing: 0;
+      letter-spacing: 0.4px;
       line-height: 1;
-      color: #38bdf8;
+      color: #7dd3fc;
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
       background: transparent;
       border: none;
-      padding: 0 4px 0 0;
+      padding: 0;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       text-align: center;
     }
     @media (max-width: 720px) {
-      .top-play-btn { padding: 4px 9px; font-size: 12px; }
       #hint3dCam { display: none; }
-      .top-time-pill { font-size: 16.5px; }
       .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
-      .top-btn-icon { padding: 3px 6px; font-size: 11.5px; }
       .lyrics-box { padding: 4px 8px 5px; }
       .lyrics-header { gap: 3px 6px; margin-bottom: 3px; padding-bottom: 3px; }
       .active-team-header { gap: 4px; }
@@ -1231,11 +1263,21 @@
 <body>
   <header>
     <div class="header-top-row">
-      <div class="top-left-group">
+      <div class="header-row-1">
+        <div class="top-title">🎄 SFA Xmas Dance 2026</div>
+        <div class="top-right-group">
+          <button class="live-mode-btn" id="liveModeBtn" onclick="toggleLiveMode()" title="開啟 Watch Live 大螢幕模式，接收手機 Remote 遙控">📺 Watch Live</button>
+          <button class="remote-mode-btn" id="remoteModeBtn" onclick="toggleRemoteMode()" title="開啟手機遙控器，遙控 Live 畫面">📱 Remote</button>
+          <button type="button" class="qr-top-btn" id="topQrBtn" onclick="toggleQrModal()" title="顯示手機掃碼 QR 碼">📷 QR 碼</button>
+        </div>
+      </div>
+      <div class="header-row-2">
         <span class="top-time-pill" id="topTimeReadout">0:00 / 2:40</span>
-        <button class="top-btn-icon" onclick="stepSection(-1)" title="上一段">⏪</button>
+      </div>
+      <div class="header-row-3">
+        <button class="top-btn-icon top-step-lg" onclick="stepSection(-1)" title="上一段">⏪</button>
         <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
-        <button class="top-btn-icon" onclick="stepSection(1)" title="下一段">⏩</button>
+        <button class="top-btn-icon top-step-lg" onclick="stepSection(1)" title="下一段">⏩</button>
         <button class="top-btn-icon" onclick="jumpTo(0)" title="重頭">↺</button>
         <select id="speedSelect" onchange="setSpeed(this.value)" title="播放速度">
           <option value="0.5">0.5x</option>
@@ -1271,16 +1313,10 @@
               <label><input type="checkbox" id="showPathsCheck" checked onchange="drawStage()" /> 顯示下一步移動箭頭</label>
               <label><input type="checkbox" id="chimeCheck" checked /> 換段提示音</label>
             </div>
-            <button class="btn room-count-btn" id="moreRoomsCountBtn" onclick="openRoomsModal()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🏠 有30 間空房</button>
+            <button class="btn room-count-btn" id="moreRoomsCountBtn" onclick="openRoomsModal()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🏠 揀 Live 房</button>
             <button class="btn" onclick="window.print()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🖨️ 列印分組表</button>
           </div>
         </details>
-      </div>
-      <div class="top-right-group">
-        <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
-        <button class="live-mode-btn" id="liveModeBtn" onclick="toggleLiveMode()" title="開啟 Watch Live 大螢幕模式，接收手機 Remote 遙控">📺 Watch Live</button>
-        <button class="remote-mode-btn" id="remoteModeBtn" onclick="toggleRemoteMode()" title="開啟手機遙控器，遙控 Live 畫面">📱 Remote</button>
-        <button type="button" class="qr-top-btn" id="topQrBtn" onclick="toggleQrModal()" title="顯示手機掃碼 QR 碼">📷 QR 碼</button>
       </div>
     </div>
 
@@ -1292,7 +1328,7 @@
         </span>
         <span style="display:inline-flex;align-items:center;gap:5px;color:#fee2e2;font-weight:800;">
           房間
-          <button type="button" class="btn room-count-btn" id="liveRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 有30 間空房</button>
+          <button type="button" class="btn room-count-btn" id="liveRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 揀 Live 房</button>
           <input class="room-input" id="liveRoomInput" value="" maxlength="10" placeholder="Team1A" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
         </span>
         <span id="liveConnStatus" style="font-weight:800;color:#fef08a;text-shadow:0 1px 2px rgba(0,0,0,0.25);">🟡 連線中...</span>
@@ -1364,7 +1400,7 @@
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-width:0;">
           <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94a3b8;font-weight:700;">
-            <button type="button" class="btn room-count-btn" id="remoteRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 有30 間空房</button>
+            <button type="button" class="btn room-count-btn" id="remoteRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 揀 Live 房</button>
             <input class="room-input" id="remoteRoomInput" value="" maxlength="10" placeholder="Team1A" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
           </span>
           <span id="remoteConnStatus" style="font-size:11.5px;font-weight:700;color:#fbbf24;">🟡 等待 Live 畫面...</span>
@@ -4662,21 +4698,26 @@
         const el = document.getElementById("remoteConnStatus");
         if (!el) return;
         if (!liveRoom) {
-          el.textContent = "⚪ 請輸入 Live 房間碼";
-          el.style.color = "#94a3b8";
+          el.textContent = "";
+          el.style.display = "none";
         } else if (remoteIsLockedOut) {
+          el.style.display = "";
           el.textContent = `🔒 唯讀觀看 (${liveRoom} · 他機主控)`;
           el.style.color = "#fbbf24";
         } else if (pairedFresh) {
+          el.style.display = "";
           el.textContent = `🟢 主控中 (${liveRoom}${occ.liveCount > 1 ? ` · ${occ.liveCount}部Live` : ""})`;
           el.style.color = "#34d399";
         } else if (readyBrokers > 0) {
+          el.style.display = "";
           el.textContent = `🟡 等待 Live 畫面 (${liveRoom})`;
           el.style.color = "#fbbf24";
         } else if (liveBC) {
+          el.style.display = "";
           el.textContent = `🔵 雲端連線中 (${liveRoom})`;
           el.style.color = "#38bdf8";
         } else {
+          el.style.display = "";
           el.textContent = "🟠 重連中...";
           el.style.color = "#fb923c";
         }
@@ -5388,7 +5429,7 @@
 
     function updateRoomCountButtons() {
       const { emptyCount, total } = getEmptyRoomStats();
-      const label = `🏠 有${emptyCount} 間空房`;
+      const label = "🏠 揀 Live 房";
       ["liveRoomsCountBtn", "remoteRoomsCountBtn", "moreRoomsCountBtn"].forEach(id => {
         const btn = document.getElementById(id);
         if (!btn) return;
