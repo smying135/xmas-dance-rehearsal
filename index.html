@@ -874,6 +874,7 @@
         <span class="live-toast hidden" id="liveCmdToast"></span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="btn" onclick="unlockLiveAudio()" id="unlockAudioBtn" style="padding:3px 9px;font-size:11.5px;background:#065f46;border-color:#10b981;color:#fff;">🔊 解鎖音效</button>
         <button class="btn" onclick="copyRemoteLink()" id="copyRemoteBtn" style="padding:3px 9px;font-size:11.5px;">🔗 複製遙控連結</button>
         <button class="btn" onclick="toggleLiveMode()" style="padding:3px 9px;font-size:11.5px;">✕ 退出 Live</button>
       </div>
@@ -906,8 +907,9 @@
             <input class="room-input" id="remoteRoomInput" value="SFA1" maxlength="10" onchange="setLiveRoom(this.value)" />
           </label>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span id="remoteConnStatus" style="font-size:11.5px;font-weight:700;color:#34d399;">🟡 連線中...</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span id="remoteConnStatus" style="font-size:11.5px;font-weight:700;color:#fbbf24;">🟡 等待 Live 畫面...</span>
+          <button class="btn" onclick="openLiveWindow()" style="padding:4px 8px;font-size:11px;" title="在新分頁打開 Live 大螢幕">📺 開 Live</button>
           <button class="btn" onclick="toggleRemoteMode()" style="padding:4px 9px;font-size:11.5px;">✕ 返回</button>
         </div>
       </div>
@@ -2731,7 +2733,11 @@
     window.addEventListener("resize", positionMoreMenu);
 
     // =========================================================================
-    // LIVE DISPLAY MODE & LIVE REMOTE CONTROLLER (BroadcastChannel + HTTPS SSE)
+    // LIVE DISPLAY MODE & LIVE REMOTE CONTROLLER
+    // Dual real-time transport:
+    //  1) BroadcastChannel (<2ms same-device multi-tab sync)
+    //  2) Zero-dependency pure-JS MQTT 3.1.1 over WebSocket (multi-broker failover
+    //     incl. port 443, ZERO HTTP 429 rate limits, instant cross-device sync!)
     // =========================================================================
     let liveRole = "normal"; // 'normal' | 'live' | 'remote'
     let liveRoom = "SFA1";
@@ -2742,9 +2748,64 @@
     const LIVE_SENDER_ID = "dev-" + Math.random().toString(36).slice(2, 9);
     const seenLiveMsgIds = new Set();
     let liveBC = null;
-    let liveSSE = null;
+    let mqttWS = null;
+    let mqttReady = false;
+    let mqttPingTimer = null;
+    let mqttFailoverTimer = null;
+    let mqttBrokerIdx = 0;
     let liveHeartbeatTimer = null;
+    let remotePingTimer = null;
     let liveToastTimer = null;
+    let livePeerPaired = false;
+    let lastPeerSeenMs = 0;
+
+    const MQTT_BROKERS = [
+      "wss://broker.emqx.io:8084/mqtt",
+      "wss://mqtt.eclipseprojects.io:443/mqtt",
+      "wss://broker.hivemq.com:8884/mqtt"
+    ];
+    const _enc = new TextEncoder();
+    const _dec = new TextDecoder();
+
+    function mqttEncodeRemLen(n) {
+      const out = [];
+      do {
+        let b = n % 128;
+        n = Math.floor(n / 128);
+        if (n > 0) b |= 0x80;
+        out.push(b);
+      } while (n > 0);
+      return out;
+    }
+    function mqttEncodeStr(s) {
+      const b = _enc.encode(s);
+      return [(b.length >> 8) & 0xff, b.length & 0xff, ...b];
+    }
+    function mqttBuildConnect(clientId) {
+      const body = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x1e, ...mqttEncodeStr(clientId)];
+      return new Uint8Array([0x10, ...mqttEncodeRemLen(body.length), ...body]);
+    }
+    function mqttBuildSubscribe(topic) {
+      const body = [0x00, 0x01, ...mqttEncodeStr(topic), 0x00];
+      return new Uint8Array([0x82, ...mqttEncodeRemLen(body.length), ...body]);
+    }
+    function mqttBuildPublish(topic, text) {
+      const tBytes = mqttEncodeStr(topic);
+      const pBytes = _enc.encode(text);
+      const body = new Uint8Array(tBytes.length + pBytes.length);
+      body.set(tBytes, 0);
+      body.set(pBytes, tBytes.length);
+      const rem = mqttEncodeRemLen(body.length);
+      const pkt = new Uint8Array(1 + rem.length + body.length);
+      pkt[0] = 0x30; // PUBLISH QoS 0
+      pkt.set(rem, 1);
+      pkt.set(body, 1 + rem.length);
+      return pkt;
+    }
+
+    function getLiveTopic() {
+      return "sfa/xmas2026/rehearsal/" + liveRoom.toLowerCase();
+    }
 
     function buildRemoteSectionPads() {
       const grid = document.getElementById("remoteSecGrid");
@@ -2757,11 +2818,41 @@
       `).join("");
     }
 
-    function setLiveConnText(text, color) {
-      ["liveConnStatus", "remoteConnStatus"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.textContent = text; el.style.color = color; }
-      });
+    function refreshLiveConnStatus() {
+      const pairedFresh = livePeerPaired && (Date.now() - lastPeerSeenMs < 15000);
+      if (liveRole === "live") {
+        const el = document.getElementById("liveConnStatus");
+        if (!el) return;
+        if (pairedFresh) {
+          el.textContent = `🟢 Remote 已配對 (${liveRoom})`;
+          el.style.color = "#34d399";
+        } else if (mqttReady) {
+          el.textContent = `🟡 等待手機 Remote (${liveRoom})`;
+          el.style.color = "#fbbf24";
+        } else if (liveBC) {
+          el.textContent = `🔵 雲端連線中 / 本機就緒 (${liveRoom})`;
+          el.style.color = "#38bdf8";
+        } else {
+          el.textContent = "🟠 連線中...";
+          el.style.color = "#fb923c";
+        }
+      } else if (liveRole === "remote") {
+        const el = document.getElementById("remoteConnStatus");
+        if (!el) return;
+        if (pairedFresh) {
+          el.textContent = `🟢 已配對 Live (${liveRoom})`;
+          el.style.color = "#34d399";
+        } else if (mqttReady) {
+          el.textContent = `🟡 等待 Live 畫面 (${liveRoom})`;
+          el.style.color = "#fbbf24";
+        } else if (liveBC) {
+          el.textContent = `🔵 雲端連線中 (${liveRoom})`;
+          el.style.color = "#38bdf8";
+        } else {
+          el.textContent = "🟠 重連中...";
+          el.style.color = "#fb923c";
+        }
+      }
     }
 
     function showLiveToast(msg) {
@@ -2770,23 +2861,120 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(liveToastTimer);
-      liveToastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+      liveToastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
     function closeLiveChannels() {
+      mqttReady = false;
+      livePeerPaired = false;
       if (liveBC) { try { liveBC.close(); } catch (e) {} liveBC = null; }
-      if (liveSSE) { try { liveSSE.close(); } catch (e) {} liveSSE = null; }
+      if (mqttWS) {
+        try { mqttWS.onclose = null; mqttWS.onerror = null; mqttWS.onmessage = null; mqttWS.close(); } catch (e) {}
+        mqttWS = null;
+      }
+      if (mqttPingTimer) { clearInterval(mqttPingTimer); mqttPingTimer = null; }
+      if (mqttFailoverTimer) { clearTimeout(mqttFailoverTimer); mqttFailoverTimer = null; }
       if (liveHeartbeatTimer) { clearInterval(liveHeartbeatTimer); liveHeartbeatTimer = null; }
+      if (remotePingTimer) { clearInterval(remotePingTimer); remotePingTimer = null; }
     }
 
-    function getNtfyTopic() {
-      return "sfa-xmas-medley-2026-" + liveRoom.toLowerCase();
+    function connectMqttBroker(idx) {
+      if (liveRole === "normal") return;
+      mqttReady = false;
+      if (mqttWS) {
+        try { mqttWS.onclose = null; mqttWS.onerror = null; mqttWS.close(); } catch (e) {}
+        mqttWS = null;
+      }
+      if (mqttPingTimer) { clearInterval(mqttPingTimer); mqttPingTimer = null; }
+      if (mqttFailoverTimer) { clearTimeout(mqttFailoverTimer); mqttFailoverTimer = null; }
+
+      mqttBrokerIdx = idx % MQTT_BROKERS.length;
+      const url = MQTT_BROKERS[mqttBrokerIdx];
+      let ws;
+      try {
+        ws = new WebSocket(url, "mqtt");
+        ws.binaryType = "arraybuffer";
+      } catch (e) {
+        mqttFailoverTimer = setTimeout(() => connectMqttBroker(mqttBrokerIdx + 1), 1500);
+        return;
+      }
+      mqttWS = ws;
+
+      // Failover cleanly if this broker doesn't complete handshake within 4s
+      mqttFailoverTimer = setTimeout(() => {
+        if (!mqttReady && mqttWS === ws && liveRole !== "normal") {
+          connectMqttBroker(mqttBrokerIdx + 1);
+        }
+      }, 4000);
+
+      ws.onopen = () => {
+        if (mqttWS !== ws) return;
+        const cid = "sfa_" + LIVE_SENDER_ID + "_" + Math.floor(Math.random() * 999);
+        try { ws.send(mqttBuildConnect(cid)); } catch (e) {}
+      };
+
+      ws.onmessage = (ev) => {
+        if (mqttWS !== ws) return;
+        const buf = new Uint8Array(ev.data);
+        let off = 0;
+        while (off < buf.length) {
+          const type = buf[off] & 0xf0;
+          const flags = buf[off] & 0x0f;
+          let mult = 1, remLen = 0, pos = off + 1, b;
+          do {
+            if (pos >= buf.length) return;
+            b = buf[pos++];
+            remLen += (b & 0x7f) * mult;
+            mult *= 128;
+          } while ((b & 0x80) !== 0);
+          const end = pos + remLen;
+          if (end > buf.length) return;
+
+          if (type === 0x20) { // CONNACK
+            if (buf[pos + 1] === 0) {
+              try { ws.send(mqttBuildSubscribe(getLiveTopic())); } catch (e) {}
+            } else {
+              connectMqttBroker(mqttBrokerIdx + 1);
+              return;
+            }
+          } else if (type === 0x90) { // SUBACK
+            mqttReady = true;
+            if (mqttFailoverTimer) { clearTimeout(mqttFailoverTimer); mqttFailoverTimer = null; }
+            mqttPingTimer = setInterval(() => {
+              if (mqttWS === ws && ws.readyState === 1) {
+                try { ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
+              }
+            }, 20000);
+            refreshLiveConnStatus();
+            if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
+            else if (liveRole === "live") broadcastLiveState();
+          } else if (type === 0x30) { // PUBLISH
+            const tLen = (buf[pos] << 8) | buf[pos + 1];
+            let pStart = pos + 2 + tLen;
+            const qos = (flags >> 1) & 0x03;
+            if (qos > 0) pStart += 2;
+            try {
+              const payload = JSON.parse(_dec.decode(buf.subarray(pStart, end)));
+              handleLivePayload(payload);
+            } catch (e) {}
+          }
+          off = end;
+        }
+      };
+
+      ws.onerror = () => {};
+      ws.onclose = () => {
+        if (mqttWS !== ws || liveRole === "normal") return;
+        mqttReady = false;
+        refreshLiveConnStatus();
+        mqttFailoverTimer = setTimeout(() => connectMqttBroker(mqttBrokerIdx + 1), 2200);
+      };
     }
 
     function connectLiveChannels() {
       closeLiveChannels();
       if (liveRole === "normal") return;
-      setLiveConnText("🟡 連線中...", "#fbbf24");
+      refreshLiveConnStatus();
 
       // Channel 1: Same-device / multi-tab instant BroadcastChannel (<2ms)
       if ("BroadcastChannel" in window) {
@@ -2796,66 +2984,47 @@
         } catch (e) {}
       }
 
-      // Channel 2: Cross-device HTTPS SSE relay (works across phone 4G/5G & school Wi-Fi!)
-      if ("EventSource" in window && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
-        try {
-          liveSSE = new EventSource(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic())}/sse`);
-          liveSSE.onopen = () => {
-            setLiveConnText(`🟢 已連線 (${liveRoom})`, "#34d399");
-            if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
-            else if (liveRole === "live") broadcastLiveState();
-          };
-          liveSSE.onmessage = (ev) => {
-            try {
-              const wrap = JSON.parse(ev.data);
-              if (wrap && wrap.event === "message" && wrap.message) {
-                const payload = JSON.parse(wrap.message);
-                handleLivePayload(payload);
-              }
-            } catch (e) {}
-          };
-          liveSSE.onerror = () => {
-            // Even if external HTTPS relay is blocked/offline, BroadcastChannel still works locally!
-            setLiveConnText(liveBC ? `🟢 本機同步 (${liveRoom})` : "🟠 重連中...", liveBC ? "#38bdf8" : "#fb923c");
-          };
-        } catch (e) {
-          if (liveBC) setLiveConnText(`🟢 本機同步 (${liveRoom})`, "#38bdf8");
-        }
-      } else if (liveBC) {
-        setLiveConnText(`🟢 本機同步 (${liveRoom})`, "#38bdf8");
+      // Channel 2: Cross-device MQTT over WSS (works across phone 4G/5G & school Wi-Fi!)
+      if ("WebSocket" in window) {
+        connectMqttBroker(mqttBrokerIdx);
       }
 
       if (liveRole === "live") {
         liveHeartbeatTimer = setInterval(() => {
-          if (liveRole === "live") broadcastLiveState();
-        }, 1400);
+          if (liveRole === "live") {
+            broadcastLiveState();
+            refreshLiveConnStatus();
+          }
+        }, 1200);
         broadcastLiveState();
       } else if (liveRole === "remote") {
         sendLivePayload({ type: "cmd", cmd: "ping" });
+        remotePingTimer = setInterval(() => {
+          if (liveRole === "remote") {
+            refreshLiveConnStatus();
+            if (!livePeerPaired || Date.now() - lastPeerSeenMs > 5000) {
+              sendLivePayload({ type: "cmd", cmd: "ping" });
+            }
+          }
+        }, 2500);
       }
     }
 
     function sendLivePayload(obj) {
       const payload = Object.assign({
         id: LIVE_SENDER_ID + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        sender: LIVE_SENDER_ID,
-        ts: Date.now()
+        sender: LIVE_SENDER_ID
       }, obj);
       seenLiveMsgIds.add(payload.id);
-      if (seenLiveMsgIds.size > 200) {
+      if (seenLiveMsgIds.size > 250) {
         const first = seenLiveMsgIds.values().next().value;
         seenLiveMsgIds.delete(first);
       }
       if (liveBC) {
         try { liveBC.postMessage(payload); } catch (e) {}
       }
-      if (window.location.protocol === "https:" || window.location.protocol === "http:") {
-        try {
-          fetch(`https://ntfy.sh/${encodeURIComponent(getNtfyTopic())}`, {
-            method: "POST",
-            body: JSON.stringify(payload)
-          }).catch(() => {});
-        } catch (e) {}
+      if (mqttReady && mqttWS && mqttWS.readyState === 1) {
+        try { mqttWS.send(mqttBuildPublish(getLiveTopic(), JSON.stringify(payload))); } catch (e) {}
       }
     }
 
@@ -2877,22 +3046,68 @@
       if (seenLiveMsgIds.has(msg.id)) return;
       seenLiveMsgIds.add(msg.id);
 
-      // Ignore stale cached commands older than 12 seconds
-      if (msg.type === "cmd" && msg.ts && (Date.now() - msg.ts > 12000)) return;
-
       if (liveRole === "live" && msg.type === "cmd") {
+        livePeerPaired = true;
+        lastPeerSeenMs = Date.now();
+        refreshLiveConnStatus();
         applyRemoteCommand(msg);
       } else if (liveRole === "remote" && msg.type === "state") {
+        livePeerPaired = true;
+        lastPeerSeenMs = Date.now();
+        refreshLiveConnStatus();
         updateRemoteMirrorUI(msg);
+      }
+    }
+
+    function unlockLiveAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+      if (sourceMode === "youtube" && ytReady && ytPlayer) {
+        try {
+          if (ytPlayer.unMute) ytPlayer.unMute();
+          ytPlayer.playVideo();
+          setTimeout(() => {
+            if (!isPlaying && ytPlayer.pauseVideo) {
+              try { ytPlayer.pauseVideo(); } catch (e) {}
+            }
+          }, 250);
+        } catch (e) {}
+      }
+      const btn = document.getElementById("unlockAudioBtn");
+      if (btn) { btn.textContent = "✓ 音效已解鎖"; btn.style.opacity = "0.75"; }
+      showLiveToast("🔊 大螢幕音效已解鎖，可全程用手機遙控播放！");
+    }
+
+    function triggerRemotePlayWithFallback() {
+      startPlayback();
+      // If browser autoplay policy blocks unmuted YouTube play triggered remotely, fallback to muted play so dance & lyrics still run!
+      if (sourceMode === "youtube" && ytReady && ytPlayer && ytPlayer.getPlayerState) {
+        setTimeout(() => {
+          if (liveRole === "live" && isPlaying && ytPlayer.getPlayerState() !== 1 && ytPlayer.getPlayerState() !== 3) {
+            try {
+              if (ytPlayer.mute) ytPlayer.mute();
+              ytPlayer.playVideo();
+              showLiveToast("🔇 瀏覽器限制自動播聲：已靜音播放，輕點「🔊 解鎖音效」即開聲");
+            } catch (e) {}
+          }
+        }, 700);
       }
     }
 
     function applyRemoteCommand(msg) {
       const c = msg.cmd;
-      if (c === "play") { startPlayback(); showLiveToast("📱 遙控：▶ 播放"); }
+      if (c === "ping") {
+        broadcastLiveState();
+        return;
+      }
+      if (c === "play") { triggerRemotePlayWithFallback(); showLiveToast("📱 遙控：▶ 播放"); }
       else if (c === "pause") { pausePlayback(); showLiveToast("📱 遙控：⏸ 暫停"); }
-      else if (c === "togglePlay") { togglePlay(); showLiveToast(isPlaying ? "📱 遙控：▶ 播放" : "📱 遙控：⏸ 暫停"); }
-      else if (c === "seek") {
+      else if (c === "togglePlay") {
+        if (isPlaying) { pausePlayback(); showLiveToast("📱 遙控：⏸ 暫停"); }
+        else { triggerRemotePlayWithFallback(); showLiveToast("📱 遙控：▶ 播放"); }
+      } else if (c === "seek") {
         jumpTo(Number(msg.sec) || 0);
         showLiveToast(`📱 遙控：跳至 ${msg.label || formatTime(Number(msg.sec) || 0)}`);
       } else if (c === "nudge") {
@@ -2934,13 +3149,23 @@
         team: `高亮 ${extra.team === "ALL" ? "全部" : (TEAM_META[extra.team]?.name || extra.team)}`,
         offset: `歌詞 ${extra.delta > 0 ? "+" : ""}${extra.delta}s`
       };
-      if (fb) fb.textContent = `✓ 已發送：${labels[cmd] || cmd}`;
+      if (fb) {
+        const paired = livePeerPaired && (Date.now() - lastPeerSeenMs < 15000);
+        fb.textContent = paired
+          ? `✓ 已送達 Live：${labels[cmd] || cmd}`
+          : `⚠ 已發送（尚未偵測到房間 ${liveRoom} 嘅 Live 畫面）`;
+      }
       if (cmd === "speed") {
         document.querySelectorAll("[data-rspeed]").forEach(b => b.classList.toggle("active", Number(b.dataset.rspeed) === Number(extra.rate)));
       }
       if (cmd === "team") {
         document.querySelectorAll("[data-rteam]").forEach(b => b.classList.toggle("active", b.dataset.rteam === extra.team));
       }
+    }
+
+    function openLiveWindow() {
+      const base = window.location.href.split("?")[0];
+      window.open(`${base}?mode=live&room=${encodeURIComponent(liveRoom)}`, "_blank");
     }
 
     function updateRemoteMirrorUI(st) {
