@@ -83,31 +83,71 @@
     @media (max-width: 720px) {
       header { justify-content: center; padding: 8px 10px; gap: 6px; }
     }
-    details.more-drawer {
-      border-top: 1px solid var(--border);
-      background: #0c1324;
+    .view-toggle-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
     }
-    details.more-drawer summary {
+    .view-toggle-btn:hover { background: #263556; border-color: #38bdf8; }
+    .view-toggle-btn.dancer-active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    details.more-menu {
+      position: relative;
+    }
+    details.more-menu summary {
       list-style: none;
       cursor: pointer;
-      padding: 9px 16px;
-      font-size: 12.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      display: flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 3px;
+      transition: all 0.15s;
+      user-select: none;
     }
-    details.more-drawer summary::-webkit-details-marker { display: none; }
-    details.more-drawer summary:hover { color: #fff; background: rgba(255,255,255,0.03); }
-    details.more-drawer[open] summary { color: #38bdf8; border-bottom: 1px solid #1e293b; }
-    .more-drawer-body {
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
+    details.more-menu summary::-webkit-details-marker { display: none; }
+    details.more-menu summary:hover { color: #fff; background: #263556; }
+    details.more-menu[open] summary { color: #38bdf8; border-color: #38bdf8; }
+    .more-menu-panel {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 60;
+      min-width: 215px;
+      padding: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+      display: grid;
       gap: 8px;
-      align-items: center;
-      justify-content: space-between;
+    }
+    .more-menu-panel .mode-pills {
+      display: grid;
+      gap: 4px;
+      background: #090f1d;
+    }
+    .more-menu-panel .mode-btn {
+      text-align: left;
+      width: 100%;
     }
     .mode-pills {
       display: inline-flex; background: #0f172a; border: 1px solid var(--border);
@@ -548,16 +588,25 @@
     </div>
     <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
     <div class="header-actions">
-      <select id="perspectiveSelect" onchange="updateSettings()" title="切換視角">
-        <option value="audience">觀眾View</option>
-        <option value="dancer">Dancer View</option>
-      </select>
+      <button class="view-toggle-btn" id="viewToggleBtn" onclick="togglePerspective()" title="一鍵切換觀眾／Dancer 視角">觀眾View ⇄</button>
       <select id="dancerCountSelect" onchange="updateSettings()" title="每組舞者人數">
         <option value="actual" selected>人數：55666</option>
         <option value="5">人數：每組5人</option>
         <option value="6">人數：每組6人</option>
         <option value="1">人數：單點</option>
       </select>
+      <details class="more-menu" id="moreMenu">
+        <summary>more ▾</summary>
+        <div class="more-menu-panel">
+          <div class="mode-pills">
+            <button class="mode-btn active" id="modeYT" onclick="setSourceMode('youtube')">YouTube 同步</button>
+            <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
+            <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
+          </div>
+          <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
+          <button class="btn" onclick="window.print()" style="width:100%;font-size:12px;padding:6px 10px;">🖨️ 列印分組表</button>
+        </div>
+      </details>
     </div>
   </header>
 
@@ -667,23 +716,6 @@
             <input type="range" id="seekSlider" min="0" max="160" step="0.1" value="0" oninput="onSeekInput(this.value)" />
           </div>
         </div>
-
-        <!-- Hidden / Collapsible Extra Settings (Source Mode + Print) -->
-        <details class="more-drawer">
-          <summary>
-            <span>⚙️ 更多設定（切換播放模式／本機影片／列印分組表）</span>
-            <span style="font-size:11px;opacity:0.75;">點擊展開 ▾</span>
-          </summary>
-          <div class="more-drawer-body">
-            <div class="mode-pills">
-              <button class="mode-btn active" id="modeYT" onclick="setSourceMode('youtube')">YouTube 同步</button>
-              <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
-              <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
-            </div>
-            <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
-            <button class="btn" onclick="window.print()">🖨️ 列印分組表</button>
-          </div>
-        </details>
       </div>
     </div>
 
@@ -1235,11 +1267,26 @@
       syncUI(true);
     }
 
-    function updateSettings() {
-      dancerMode = document.getElementById("dancerCountSelect").value;
-      perspective = document.getElementById("perspectiveSelect").value;
+    function togglePerspective() {
+      perspective = (perspective === "audience") ? "dancer" : "audience";
+      const btn = document.getElementById("viewToggleBtn");
+      if (btn) {
+        const isDancer = (perspective === "dancer");
+        btn.textContent = isDancer ? "Dancer View ⇄" : "觀眾View ⇄";
+        btn.classList.toggle("dancer-active", isDancer);
+      }
       drawStage();
     }
+
+    function updateSettings() {
+      dancerMode = document.getElementById("dancerCountSelect").value;
+      drawStage();
+    }
+
+    document.addEventListener("click", (e) => {
+      const more = document.getElementById("moreMenu");
+      if (more && more.open && !more.contains(e.target)) more.open = false;
+    });
 
     function toggleTheaterMode() {
       const grid = document.querySelector(".main-grid");
