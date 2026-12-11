@@ -497,11 +497,27 @@
     .cue-next-val { font-size: 13px; font-weight: 700; color: #fff; }
 
     /* Video & Lyrics Panel */
+    .video-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    .video-card .card-header {
+      display: none;
+    }
+    .video-card .controls {
+      border-top: none;
+      background: transparent;
+      padding: 8px 2px 0;
+    }
     .video-box {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
+      border-radius: 8px;
+      overflow: hidden;
     }
     #ytPlayer, #localVideo {
       width: 100%; height: 100%; border: none; display: block;
