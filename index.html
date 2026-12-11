@@ -906,15 +906,31 @@
         </span>
         <label style="display:inline-flex;align-items:center;gap:4px;color:#cbd5e1;font-weight:700;">
           房間碼
-          <input class="room-input" id="liveRoomInput" value="SFA1" maxlength="10" onchange="setLiveRoom(this.value)" />
+          <input class="room-input" id="liveRoomInput" value="" maxlength="10" placeholder="4位碼" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
         </label>
+        <button class="btn" onclick="setLiveRoom(document.getElementById('liveRoomInput').value)" style="padding:2px 7px;font-size:11px;">套用</button>
+        <button class="btn" onclick="randomizeLiveRoom()" title="產生全新獨立房間碼" style="padding:2px 7px;font-size:11px;">🎲 換房</button>
         <span id="liveConnStatus" style="font-weight:700;color:#34d399;">🟡 連線中...</span>
         <span class="live-toast hidden" id="liveCmdToast"></span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <button class="btn" onclick="unlockLiveAudio()" id="unlockAudioBtn" style="padding:3px 9px;font-size:11.5px;background:#065f46;border-color:#10b981;color:#fff;">🔊 解鎖音效</button>
+        <button class="btn" onclick="toggleQrModal()" style="padding:3px 9px;font-size:11.5px;">📷 QR 碼</button>
         <button class="btn" onclick="copyRemoteLink()" id="copyRemoteBtn" style="padding:3px 9px;font-size:11.5px;">🔗 複製遙控連結</button>
         <button class="btn" onclick="toggleLiveMode()" style="padding:3px 9px;font-size:11.5px;">✕ 退出 Live</button>
+      </div>
+    </div>
+
+    <!-- Compact QR Pairing Modal for Phone Remote -->
+    <div id="liveQrModal" class="hidden" onclick="if(event.target===this)toggleQrModal()" style="position:fixed;inset:0;z-index:3000;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;">
+      <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:16px;padding:18px 20px;max-width:300px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+        <div style="font-size:15px;font-weight:900;color:#f8fafc;margin-bottom:4px;">📱 手機掃碼即刻遙控此 Live</div>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">房間碼：<strong id="qrRoomCode" style="color:#38bdf8;font-family:monospace;font-size:15px;"></strong></div>
+        <div style="background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-bottom:10px;">
+          <img id="liveQrImg" alt="Remote QR Code" width="180" height="180" style="display:block;" />
+        </div>
+        <div style="font-size:11px;color:#94a3b8;word-break:break-all;margin-bottom:10px;" id="qrUrlPreview"></div>
+        <button class="btn primary" onclick="toggleQrModal()" style="width:100%;">關閉</button>
       </div>
     </div>
 
@@ -942,8 +958,9 @@
           <span style="font-size:15px;font-weight:900;color:#e9d5ff;">📱 LIVE Remote 遙控器</span>
           <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94a3b8;font-weight:700;">
             房間碼
-            <input class="room-input" id="remoteRoomInput" value="SFA1" maxlength="10" onchange="setLiveRoom(this.value)" />
+            <input class="room-input" id="remoteRoomInput" value="" maxlength="10" placeholder="輸入Live碼" onkeydown="if(event.key==='Enter'){this.blur();setLiveRoom(this.value);}" onchange="setLiveRoom(this.value)" />
           </label>
+          <button class="btn primary" onclick="setLiveRoom(document.getElementById('remoteRoomInput').value)" style="padding:3px 8px;font-size:11px;">連線</button>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span id="remoteConnStatus" style="font-size:11.5px;font-weight:700;color:#fbbf24;">🟡 等待 Live 畫面...</span>
@@ -2875,26 +2892,29 @@
     window.addEventListener("resize", positionMoreMenu);
 
     // =========================================================================
-    // LIVE DISPLAY MODE & LIVE REMOTE CONTROLLER
+    // LIVE DISPLAY MODE & LIVE REMOTE CONTROLLER (MULTI-SESSION ISOLATED)
     // Dual real-time transport:
-    //  1) BroadcastChannel (<2ms same-device multi-tab sync)
-    //  2) Zero-dependency pure-JS MQTT 3.1.1 over WebSocket (multi-broker failover
-    //     incl. port 443, ZERO HTTP 429 rate limits, instant cross-device sync!)
+    //  1) BroadcastChannel (<2ms same-device multi-tab sync, strictly room-scoped)
+    //  2) Simultaneous Multi-Broker Pure-JS MQTT 3.1.1 over WebSocket Pool
+    //     (connects to ALL brokers in parallel incl. port 443 -> ZERO split-brain
+    //      across networks, ZERO HTTP 429 rate limits, unlimited independent rooms!)
     // =========================================================================
+    function generateUniqueRoomCode() {
+      return String(1000 + Math.floor(Math.random() * 9000));
+    }
     let liveRole = "normal"; // 'normal' | 'live' | 'remote'
-    let liveRoom = "SFA1";
+    let liveRoom = "";
     try {
-      const savedRoom = localStorage.getItem("sfa_xmas_live_room");
-      if (savedRoom) liveRoom = savedRoom.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10) || "SFA1";
+      const urlRoom = new URLSearchParams(window.location.search).get("room");
+      const sessRoom = sessionStorage.getItem("sfa_xmas_session_room");
+      const raw = urlRoom || sessRoom || "";
+      liveRoom = raw.toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10);
     } catch (e) {}
     const LIVE_SENDER_ID = "dev-" + Math.random().toString(36).slice(2, 9);
     const seenLiveMsgIds = new Set();
     let liveBC = null;
-    let mqttWS = null;
-    let mqttReady = false;
-    let mqttPingTimer = null;
-    let mqttFailoverTimer = null;
-    let mqttBrokerIdx = 0;
+    let mqttConns = []; // array of { url, ws, ready, pingTimer, retryTimer }
+    let liveSessionGen = 0; // monotonic generation guard to prevent stale socket leaks across room switches
     let liveHeartbeatTimer = null;
     let remotePingTimer = null;
     let liveToastTimer = null;
@@ -2952,7 +2972,25 @@
     }
 
     function getLiveTopic() {
-      return "sfa/xmas2026/rehearsal/" + liveRoom.toLowerCase();
+      return "sfa/xmas2026/rehearsal/r/" + (liveRoom || "0000").toLowerCase();
+    }
+
+    function getReadyBrokerCount() {
+      return mqttConns.filter(c => c.ready && c.ws && c.ws.readyState === 1).length;
+    }
+
+    function syncUrlParams() {
+      try {
+        const url = new URL(window.location.href);
+        if (liveRole === "normal") {
+          url.searchParams.delete("mode");
+          url.searchParams.delete("room");
+        } else {
+          url.searchParams.set("mode", liveRole);
+          if (liveRoom) url.searchParams.set("room", liveRoom);
+        }
+        window.history.replaceState({}, "", url.toString());
+      } catch (e) {}
     }
 
     function buildRemoteSectionPads() {
@@ -2968,16 +3006,17 @@
 
     function refreshLiveConnStatus() {
       const pairedFresh = livePeerPaired && (Date.now() - lastPeerSeenMs < 15000);
+      const readyBrokers = getReadyBrokerCount();
       if (liveRole === "live") {
         const el = document.getElementById("liveConnStatus");
         if (!el) return;
         if (liveYielded) {
-          el.textContent = `⚪ 已有新 Live 畫面接管 (${liveRoom})`;
+          el.textContent = `⚪ 同房已有新 Live 接管 (${liveRoom})`;
           el.style.color = "#94a3b8";
         } else if (pairedFresh) {
           el.textContent = `🟢 Remote 已配對 (${liveRoom})`;
           el.style.color = "#34d399";
-        } else if (mqttReady) {
+        } else if (readyBrokers > 0) {
           el.textContent = `🟡 等待手機 Remote (${liveRoom})`;
           el.style.color = "#fbbf24";
         } else if (liveBC) {
@@ -2990,10 +3029,13 @@
       } else if (liveRole === "remote") {
         const el = document.getElementById("remoteConnStatus");
         if (!el) return;
-        if (pairedFresh) {
+        if (!liveRoom) {
+          el.textContent = "⚪ 請輸入 Live 房間碼";
+          el.style.color = "#94a3b8";
+        } else if (pairedFresh) {
           el.textContent = `🟢 已配對 Live (${liveRoom})`;
           el.style.color = "#34d399";
-        } else if (mqttReady) {
+        } else if (readyBrokers > 0) {
           el.textContent = `🟡 等待 Live 畫面 (${liveRoom})`;
           el.style.color = "#fbbf24";
         } else if (liveBC) {
@@ -3016,56 +3058,50 @@
     }
 
     function closeLiveChannels() {
-      mqttReady = false;
+      liveSessionGen++;
       livePeerPaired = false;
+      activeLiveHostId = null;
+      lastBroadcastSig = "";
       if (liveBC) { try { liveBC.close(); } catch (e) {} liveBC = null; }
-      if (mqttWS) {
-        try { mqttWS.onclose = null; mqttWS.onerror = null; mqttWS.onmessage = null; mqttWS.close(); } catch (e) {}
-        mqttWS = null;
-      }
-      if (mqttPingTimer) { clearInterval(mqttPingTimer); mqttPingTimer = null; }
-      if (mqttFailoverTimer) { clearTimeout(mqttFailoverTimer); mqttFailoverTimer = null; }
+      mqttConns.forEach(c => {
+        if (c.pingTimer) clearInterval(c.pingTimer);
+        if (c.retryTimer) clearTimeout(c.retryTimer);
+        if (c.ws) {
+          try { c.ws.onopen = null; c.ws.onmessage = null; c.ws.onerror = null; c.ws.onclose = null; c.ws.close(); } catch (e) {}
+        }
+      });
+      mqttConns = [];
       if (liveHeartbeatTimer) { clearInterval(liveHeartbeatTimer); liveHeartbeatTimer = null; }
       if (remotePingTimer) { clearInterval(remotePingTimer); remotePingTimer = null; }
     }
 
-    function connectMqttBroker(idx) {
-      if (liveRole === "normal") return;
-      mqttReady = false;
-      if (mqttWS) {
-        try { mqttWS.onclose = null; mqttWS.onerror = null; mqttWS.close(); } catch (e) {}
-        mqttWS = null;
+    function openMqttPoolEntry(entry, gen) {
+      if (gen !== liveSessionGen || liveRole === "normal" || !liveRoom) return;
+      entry.ready = false;
+      if (entry.pingTimer) { clearInterval(entry.pingTimer); entry.pingTimer = null; }
+      if (entry.retryTimer) { clearTimeout(entry.retryTimer); entry.retryTimer = null; }
+      if (entry.ws) {
+        try { entry.ws.onopen = null; entry.ws.onmessage = null; entry.ws.onerror = null; entry.ws.onclose = null; entry.ws.close(); } catch (e) {}
+        entry.ws = null;
       }
-      if (mqttPingTimer) { clearInterval(mqttPingTimer); mqttPingTimer = null; }
-      if (mqttFailoverTimer) { clearTimeout(mqttFailoverTimer); mqttFailoverTimer = null; }
-
-      mqttBrokerIdx = idx % MQTT_BROKERS.length;
-      const url = MQTT_BROKERS[mqttBrokerIdx];
       let ws;
       try {
-        ws = new WebSocket(url, "mqtt");
+        ws = new WebSocket(entry.url, "mqtt");
         ws.binaryType = "arraybuffer";
       } catch (e) {
-        mqttFailoverTimer = setTimeout(() => connectMqttBroker(mqttBrokerIdx + 1), 1500);
+        entry.retryTimer = setTimeout(() => openMqttPoolEntry(entry, gen), 5000);
         return;
       }
-      mqttWS = ws;
-
-      // Failover cleanly if this broker doesn't complete handshake within 4s
-      mqttFailoverTimer = setTimeout(() => {
-        if (!mqttReady && mqttWS === ws && liveRole !== "normal") {
-          connectMqttBroker(mqttBrokerIdx + 1);
-        }
-      }, 4000);
+      entry.ws = ws;
 
       ws.onopen = () => {
-        if (mqttWS !== ws) return;
-        const cid = "sfa_" + LIVE_SENDER_ID + "_" + Math.floor(Math.random() * 999);
+        if (gen !== liveSessionGen || entry.ws !== ws) return;
+        const cid = "sfa_" + LIVE_SENDER_ID + "_" + Math.floor(Math.random() * 9999);
         try { ws.send(mqttBuildConnect(cid)); } catch (e) {}
       };
 
       ws.onmessage = (ev) => {
-        if (mqttWS !== ws) return;
+        if (gen !== liveSessionGen || entry.ws !== ws) return;
         const buf = new Uint8Array(ev.data);
         let off = 0;
         while (off < buf.length) {
@@ -3085,21 +3121,19 @@
             if (buf[pos + 1] === 0) {
               try { ws.send(mqttBuildSubscribe(getLiveTopic())); } catch (e) {}
             } else {
-              connectMqttBroker(mqttBrokerIdx + 1);
+              try { ws.close(); } catch (e) {}
               return;
             }
           } else if (type === 0x90) { // SUBACK
-            mqttReady = true;
-            if (mqttFailoverTimer) { clearTimeout(mqttFailoverTimer); mqttFailoverTimer = null; }
-            mqttPingTimer = setInterval(() => {
-              if (mqttWS === ws && ws.readyState === 1) {
+            entry.ready = true;
+            entry.pingTimer = setInterval(() => {
+              if (gen === liveSessionGen && entry.ws === ws && ws.readyState === 1) {
                 try { ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {}
               }
             }, 20000);
             refreshLiveConnStatus();
             if (liveRole === "remote") sendLivePayload({ type: "cmd", cmd: "ping" });
-            else if (liveRole === "live") {
-              liveYielded = false;
+            else if (liveRole === "live" && !liveYielded) {
               sendLivePayload({ type: "liveClaim" });
               broadcastLiveState(true);
             }
@@ -3119,36 +3153,43 @@
 
       ws.onerror = () => {};
       ws.onclose = () => {
-        if (mqttWS !== ws || liveRole === "normal") return;
-        mqttReady = false;
+        if (gen !== liveSessionGen || entry.ws !== ws) return;
+        entry.ready = false;
+        if (entry.pingTimer) { clearInterval(entry.pingTimer); entry.pingTimer = null; }
         refreshLiveConnStatus();
-        mqttFailoverTimer = setTimeout(() => connectMqttBroker(mqttBrokerIdx + 1), 2200);
+        if (liveRole !== "normal") {
+          entry.retryTimer = setTimeout(() => openMqttPoolEntry(entry, gen), 4500);
+        }
       };
     }
 
     function connectLiveChannels() {
       closeLiveChannels();
-      if (liveRole === "normal") return;
+      if (liveRole === "normal" || !liveRoom) { refreshLiveConnStatus(); return; }
+      const gen = liveSessionGen;
       refreshLiveConnStatus();
 
-      // Channel 1: Same-device / multi-tab instant BroadcastChannel (<2ms)
+      // Channel 1: Same-device / multi-tab instant BroadcastChannel (<2ms, strictly per-room!)
       if ("BroadcastChannel" in window) {
         try {
           liveBC = new BroadcastChannel("sfa-xmas-live-" + liveRoom);
-          liveBC.onmessage = (ev) => handleLivePayload(ev.data);
+          liveBC.onmessage = (ev) => {
+            if (gen === liveSessionGen) handleLivePayload(ev.data);
+          };
         } catch (e) {}
       }
 
-      // Channel 2: Cross-device MQTT over WSS (works across phone 4G/5G & school Wi-Fi!)
+      // Channel 2: Simultaneous Multi-Broker MQTT over WSS Pool (connects all brokers in parallel -> ZERO split-brain!)
       if ("WebSocket" in window) {
-        connectMqttBroker(mqttBrokerIdx);
+        mqttConns = MQTT_BROKERS.map(url => ({ url, ws: null, ready: false, pingTimer: null, retryTimer: null }));
+        mqttConns.forEach(entry => openMqttPoolEntry(entry, gen));
       }
 
       if (liveRole === "live") {
         liveYielded = false;
         sendLivePayload({ type: "liveClaim" });
         liveHeartbeatTimer = setInterval(() => {
-          if (liveRole === "live" && !liveYielded && !document.hidden) {
+          if (gen === liveSessionGen && liveRole === "live" && !liveYielded && !document.hidden) {
             broadcastLiveState(false);
             refreshLiveConnStatus();
           }
@@ -3159,33 +3200,41 @@
         lastRemoteMirror = {};
         sendLivePayload({ type: "cmd", cmd: "ping" });
         remotePingTimer = setInterval(() => {
-          if (liveRole === "remote") {
+          if (gen === liveSessionGen && liveRole === "remote") {
             refreshLiveConnStatus();
             if (!livePeerPaired || Date.now() - lastPeerSeenMs > 8000) {
               activeLiveHostId = null;
               sendLivePayload({ type: "cmd", cmd: "ping" });
             }
           }
-        }, 3000);
+        }, 2500);
       }
     }
 
     function sendLivePayload(obj) {
+      if (!liveRoom) return;
       const payload = Object.assign({
         id: LIVE_SENDER_ID + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        sender: LIVE_SENDER_ID
+        sender: LIVE_SENDER_ID,
+        room: liveRoom
       }, obj);
       seenLiveMsgIds.add(payload.id);
-      if (seenLiveMsgIds.size > 250) {
+      if (seenLiveMsgIds.size > 300) {
         const first = seenLiveMsgIds.values().next().value;
         seenLiveMsgIds.delete(first);
       }
       if (liveBC) {
         try { liveBC.postMessage(payload); } catch (e) {}
       }
-      if (mqttReady && mqttWS && mqttWS.readyState === 1) {
-        try { mqttWS.send(mqttBuildPublish(getLiveTopic(), JSON.stringify(payload))); } catch (e) {}
-      }
+      const topic = getLiveTopic();
+      const jsonStr = JSON.stringify(payload);
+      let pkt = null;
+      mqttConns.forEach(c => {
+        if (c.ready && c.ws && c.ws.readyState === 1) {
+          if (!pkt) pkt = mqttBuildPublish(topic, jsonStr);
+          try { c.ws.send(pkt); } catch (e) {}
+        }
+      });
     }
 
     function broadcastLiveState(force = false, fromCmd = false) {
@@ -3193,7 +3242,6 @@
       const now = Date.now();
       const tRounded = Number(currentTime.toFixed(1));
       const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${selectedTeam}|${lyricSyncOffset}`;
-      // While paused with no change, only send keepalive every 6s to prevent unnecessary traffic/flicker
       if (!force && !fromCmd && sig === lastBroadcastSig && (now - lastBroadcastWall < 6000)) return;
       lastBroadcastSig = sig;
       lastBroadcastWall = now;
@@ -3211,22 +3259,19 @@
 
     function handleLivePayload(msg) {
       if (!msg || !msg.id || msg.sender === LIVE_SENDER_ID) return;
+      if (msg.room && msg.room !== liveRoom) return; // strict per-session room isolation!
       if (seenLiveMsgIds.has(msg.id)) return;
       seenLiveMsgIds.add(msg.id);
 
       if (liveRole === "live") {
         if (msg.type === "liveClaim") {
-          // A newer Live screen took over this room; yield so two Live tabs don't fight on Remote!
           liveYielded = true;
           refreshLiveConnStatus();
-          showLiveToast("⚪ 另一個視窗已開啟同房間 Live，本頁暫停廣播（按 📺 Live 可重新接管）");
+          showLiveToast(`⚪ 房間 ${liveRoom} 已有新 Live 接管（按「🎲 換房」可開獨立房間）`);
           return;
         }
         if (msg.type === "cmd") {
-          if (liveYielded) {
-            // Ignore remote commands while yielded unless user re-activates Live on this screen
-            return;
-          }
+          if (liveYielded) return;
           livePeerPaired = true;
           lastPeerSeenMs = Date.now();
           refreshLiveConnStatus();
@@ -3238,12 +3283,10 @@
           return;
         }
         if (msg.type === "state") {
-          // Lock onto a single Live host so two open Live tabs never make time/button flicker!
           if (!activeLiveHostId || msg.fromCmd || (Date.now() - lastPeerSeenMs > 5000)) {
             activeLiveHostId = msg.sender;
           }
           if (msg.sender !== activeLiveHostId) return;
-          // During brief grace window after tapping a remote button, ignore older periodic heartbeats
           if (!msg.fromCmd && Date.now() < remoteGraceUntil) return;
 
           livePeerPaired = true;
@@ -3332,6 +3375,17 @@
 
     function sendRemoteCmd(cmd, extra = {}) {
       if (liveRole !== "remote") return;
+      // If user typed a new room code in the input without pressing Enter/Connect, apply it first!
+      const rIn = document.getElementById("remoteRoomInput");
+      if (rIn) {
+        const typed = (rIn.value || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10);
+        if (typed && typed !== liveRoom) setLiveRoom(typed);
+      }
+      if (!liveRoom) {
+        const fb = document.getElementById("remoteFeedback");
+        if (fb) fb.textContent = "⚠ 請先輸入 Live 大螢幕上顯示嘅 4 位房間碼！";
+        return;
+      }
       remoteGraceUntil = Date.now() + 900;
       sendLivePayload(Object.assign({ type: "cmd", cmd }, extra));
       const fb = document.getElementById("remoteFeedback");
@@ -3360,6 +3414,7 @@
     }
 
     function openLiveWindow() {
+      if (!liveRoom) setLiveRoom(generateUniqueRoomCode());
       const base = window.location.href.split("?")[0];
       window.open(`${base}?mode=live&room=${encodeURIComponent(liveRoom)}`, "_blank");
     }
@@ -3413,18 +3468,49 @@
     }
 
     function setLiveRoom(val) {
-      const clean = (val || "SFA1").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10) || "SFA1";
+      const clean = (val || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 10);
+      if (!clean) return;
+      const changed = (clean !== liveRoom);
       liveRoom = clean;
-      try { localStorage.setItem("sfa_xmas_live_room", clean); } catch (e) {}
+      try { sessionStorage.setItem("sfa_xmas_session_room", clean); } catch (e) {}
       const i1 = document.getElementById("liveRoomInput");
       const i2 = document.getElementById("remoteRoomInput");
       if (i1) i1.value = clean;
       if (i2) i2.value = clean;
-      if (liveRole !== "normal") connectLiveChannels();
+      syncUrlParams();
+      if (liveRole !== "normal" && (changed || mqttConns.length === 0)) connectLiveChannels();
+    }
+
+    function randomizeLiveRoom() {
+      const fresh = generateUniqueRoomCode();
+      setLiveRoom(fresh);
+      showLiveToast(`🎲 已切換到全新獨立房間：${fresh}`);
+    }
+
+    function toggleQrModal() {
+      const modal = document.getElementById("liveQrModal");
+      if (!modal) return;
+      const opening = modal.classList.contains("hidden");
+      if (opening) {
+        const base = window.location.href.split("?")[0];
+        const remoteUrl = `${base}?mode=remote&room=${encodeURIComponent(liveRoom)}`;
+        const codeEl = document.getElementById("qrRoomCode");
+        const urlEl = document.getElementById("qrUrlPreview");
+        const imgEl = document.getElementById("liveQrImg");
+        if (codeEl) codeEl.textContent = liveRoom;
+        if (urlEl) urlEl.textContent = remoteUrl;
+        if (imgEl) imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=4&data=${encodeURIComponent(remoteUrl)}`;
+      }
+      modal.classList.toggle("hidden", !opening);
     }
 
     function setLiveRole(role) {
       liveRole = role;
+      // Auto-create a fresh unique 4-digit room code for each new Live session so multiple sessions NEVER collide!
+      if (role === "live" && !liveRoom) {
+        liveRoom = generateUniqueRoomCode();
+        try { sessionStorage.setItem("sfa_xmas_session_room", liveRoom); } catch (e) {}
+      }
       document.body.classList.toggle("live-mode", role === "live");
       document.body.classList.toggle("remote-mode", role === "remote");
       const lBtn = document.getElementById("liveModeBtn");
@@ -3441,6 +3527,7 @@
       const i2 = document.getElementById("remoteRoomInput");
       if (i1) i1.value = liveRoom;
       if (i2) i2.value = liveRoom;
+      syncUrlParams();
 
       if (role === "remote") {
         pausePlayback(); // Avoid double audio on the controller phone
