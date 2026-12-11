@@ -35,26 +35,40 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 18px;
-      background: rgba(15, 23, 42, 0.94);
+      padding: 8px 16px;
+      background: rgba(15, 23, 42, 0.96);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 30;
       backdrop-filter: blur(10px);
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-icon {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: linear-gradient(135deg, #dc2626, #16a34a);
-      display: grid; place-items: center; font-size: 17px;
-      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+    .top-left-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
-    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.2px; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .top-btn-icon {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .top-btn-icon:hover { background: #263556; }
     @media (max-width: 720px) {
-      .brand { display: none; }
-      header { justify-content: center; padding: 8px 10px; }
+      header { justify-content: center; padding: 8px 10px; gap: 6px; }
     }
     details.more-drawer {
       border-top: 1px solid var(--border);
@@ -113,7 +127,7 @@
       grid-template-columns: 1fr;
     }
     .main-grid.theater-mode #stageCanvas {
-      width: min(100%, calc(78vh * 1.6));
+      width: min(100%, calc(82vh * 1.47));
       height: auto;
       margin: 0 auto;
     }
@@ -177,7 +191,7 @@
     }
     #stageCanvas {
       width: 100%;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 1440 / 980;
       display: block;
       border-radius: 10px;
       background: #0c1426;
@@ -394,13 +408,16 @@
     }
     .top-time-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
       color: #38bdf8;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
+      background: #090f1d;
+      border: 1.5px solid #1e3a5f;
+      padding: 5px 14px;
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.14);
     }
 
     /* My Team Personal Card */
@@ -493,22 +510,29 @@
 </head>
 <body>
   <header>
-    <div class="brand">
-      <div class="brand-icon">🎄</div>
-      <h1>Xmas Medley 排練</h1>
+    <div class="top-left-group">
+      <span class="top-time-pill" id="topTimeReadout">0:00 / 2:40</span>
+      <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
+      <button class="top-btn-icon" onclick="jumpTo(0)" title="重頭">⏮</button>
+      <button class="top-btn-icon" onclick="stepSection(-1)" title="上一段">⏪</button>
+      <button class="top-btn-icon" onclick="stepSection(1)" title="下一段">⏩</button>
+      <select id="speedSelect" onchange="setSpeed(this.value)" title="播放速度">
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+      </select>
     </div>
     <div class="header-actions">
-      <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
-      <span class="top-time-pill" id="topTimeReadout">0:00 / 2:40</span>
       <select id="perspectiveSelect" onchange="updateSettings()" title="切換視角">
-        <option value="audience">觀眾視角（觀眾在下）</option>
-        <option value="dancer">舞者 180° 視角（觀眾在上）</option>
+        <option value="audience">觀眾View</option>
+        <option value="dancer">Dancer View</option>
       </select>
       <select id="dancerCountSelect" onchange="updateSettings()" title="每組舞者人數">
-        <option value="actual" selected>人數：真實 (5,5,6,6,6)</option>
-        <option value="5">人數：每組 5 人</option>
-        <option value="6">人數：每組 6 人</option>
-        <option value="1">人數：單點代表</option>
+        <option value="actual" selected>人數：55666</option>
+        <option value="5">人數：每組5人</option>
+        <option value="6">人數：每組6人</option>
+        <option value="1">人數：單點</option>
       </select>
     </div>
   </header>
@@ -533,7 +557,7 @@
         </div>
 
         <div class="stage-wrap">
-          <canvas id="stageCanvas" width="1440" height="900"></canvas>
+          <canvas id="stageCanvas" width="1440" height="980"></canvas>
         </div>
 
         <!-- Stage Controls Bar cleanly placed UNDER the stage -->
@@ -617,24 +641,6 @@
           <div class="timeline-wrap">
             <div class="segment-bar" id="segmentBar"></div>
             <input type="range" id="seekSlider" min="0" max="160" step="0.1" value="0" oninput="onSeekInput(this.value)" />
-          </div>
-          <div class="btn-row">
-            <div class="btn-group">
-              <button class="btn primary" id="playPauseBtn" onclick="togglePlay()">▶ 播放</button>
-              <button class="btn" onclick="jumpTo(0)">⏮ 重頭</button>
-              <button class="btn" onclick="stepSection(-1)">⏪ 上一段</button>
-              <button class="btn" onclick="stepSection(1)">⏩ 下一段</button>
-              <button class="btn" id="loopBtn" onclick="toggleLoop()">🔁 單段循環：關</button>
-            </div>
-            <div class="btn-group">
-              <select id="speedSelect" onchange="setSpeed(this.value)">
-                <option value="0.5">0.5x 慢速練走位</option>
-                <option value="0.75">0.75x 練習速</option>
-                <option value="1" selected>1.0x 原速</option>
-                <option value="1.25">1.25x 加速</option>
-              </select>
-              <span class="time-readout" id="timeReadout">0:00 / 2:40</span>
-            </div>
           </div>
         </div>
 
@@ -1014,7 +1020,6 @@
     let isPlaying = false;
     let currentTime = 0;
     let playbackRate = 1.0;
-    let loopSection = false;
     let selectedTeam = "ALL";
     let dancerMode = "actual"; // 'actual' | '5' | '6' | '1'
     const ACTUAL_TEAM_COUNTS = { T1: 5, T2: 5, T3: 6, T4: 6, T5: 6, BEAR: 1 };
@@ -1161,7 +1166,6 @@
 
     function updatePlayBtn() {
       const label = isPlaying ? "⏸ 暫停" : "▶ 播放";
-      document.getElementById("playPauseBtn").textContent = label;
       const topBtn = document.getElementById("topPlayPauseBtn");
       if (topBtn) {
         topBtn.textContent = label;
@@ -1191,13 +1195,6 @@
       }
       const v = document.getElementById("localVideo");
       if (v) v.playbackRate = playbackRate;
-    }
-
-    function toggleLoop() {
-      loopSection = !loopSection;
-      const btn = document.getElementById("loopBtn");
-      btn.textContent = loopSection ? "🔁 單段循環：開" : "🔁 單段循環：關";
-      btn.classList.toggle("active-toggle", loopSection);
     }
 
     function stepSection(dir) {
@@ -1316,13 +1313,13 @@
       });
       ctx.globalAlpha = 1;
 
-      // True Metric Scale: 11.0m wide x 5.9m deep
+      // True Metric Scale: 11.0m wide x 5.9m deep (with 3-row Audience seating!)
       const isFlipped = (perspective === "dancer"); // true 180° upside-down + left-right dancer perspective!
       const scale = 112; // 112 px per meter
       const stagePxW = STAGE_W_M * scale; // 1232 px
       const stagePxH = STAGE_D_M * scale; // 660.8 px
       const originX = (W - stagePxW) / 2; // 104 px
-      const originY = isFlipped ? 126 : 104;
+      const originY = isFlipped ? 222 : 94;
 
       const toScreenX = (mx) => originX + (isFlipped ? (STAGE_W_M - mx) : mx) * scale;
       const toScreenY = (my) => originY + (isFlipped ? (STAGE_D_M - my) : my) * scale;
@@ -1583,48 +1580,111 @@
       ctx.fillText("樓", originX + stagePxW + 30, stairsY + 66);
       ctx.fillText("梯", originX + stagePxW + 30, stairsY + 88);
 
-      // Architectural Dimension Rulers & Audience Bar (flips cleanly upside down in Dancer View!)
+      // Helper: Draw 3 realistic rows of seated Audience (left + right hall blocks with center aisle!)
+      const drawAudienceRows = (topY, facingDown) => {
+        const boxX = originX + 36;
+        const boxW = stagePxW - 72;
+        const boxH = 148;
+        ctx.save();
+        // Subtle hall audience floor box
+        ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        roundRect(ctx, boxX, topY, boxW, boxH, 14);
+        ctx.fill();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 3 rows of audience seats (9 seats left block + center aisle + 9 seats right block = 18 per row!)
+        const aisleW = 84;
+        const blockW = (boxW - 60 - aisleW) / 2;
+        const seatsPerSide = 9;
+        const seatStep = blockW / seatsPerSide;
+
+        for (let row = 0; row < 3; row++) {
+          const ry = topY + 28 + row * 44;
+          // Row number subtle label
+          ctx.fillStyle = "#64748b";
+          ctx.font = "700 11px -apple-system, sans-serif";
+          ctx.textAlign = "left";
+          const rowNum = facingDown ? (3 - row) : (row + 1);
+          ctx.fillText(`R${rowNum}`, boxX + 8, ry + 4);
+
+          for (let side = 0; side < 2; side++) {
+            const startX = side === 0 ? (boxX + 34) : (boxX + 34 + blockW + aisleW);
+            for (let s = 0; s < seatsPerSide; s++) {
+              const sx = startX + s * seatStep + seatStep / 2;
+              const isCloserRow = facingDown ? (row === 2) : (row === 0);
+              const seatAlpha = isCloserRow ? 0.92 : (row === 1 ? 0.72 : 0.54);
+              ctx.globalAlpha = seatAlpha;
+
+              // Chair / Shoulders
+              const shY = facingDown ? (ry - 5) : (ry + 5);
+              ctx.fillStyle = "#334155";
+              roundRect(ctx, sx - 16, shY - 7, 32, 14, 7);
+              ctx.fill();
+              ctx.strokeStyle = "#64748b";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              // Seated Audience Head
+              ctx.beginPath();
+              ctx.arc(sx, ry, 7.5, 0, Math.PI * 2);
+              ctx.fillStyle = "#94a3b8";
+              ctx.fill();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        // Center Aisle Audience Badge
+        ctx.fillStyle = "rgba(30, 41, 59, 0.96)";
+        roundRect(ctx, W / 2 - 155, topY + boxH / 2 - 17, 310, 34, 10);
+        ctx.fill();
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#f1f5f9";
+        ctx.font = "800 15px -apple-system, PingFang TC, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          facingDown ? "👀 AUDIENCE（觀眾席 · 3排面向舞台）" : "👀 AUDIENCE（禮堂觀眾席 · 3排）",
+          W / 2, topY + boxH / 2 + 5
+        );
+        ctx.restore();
+      };
+
+      // Architectural Dimension Rulers & 3-Row Audience Section (flips cleanly upside down in Dancer View!)
       const leftWingTxt = isFlipped ? "STAGE RIGHT (舞台右翼 · 舞者左手)" : "STAGE LEFT (左翼 2m×2.5m)";
       const rightWingTxt = isFlipped ? "STAGE LEFT (舞台左翼 · 舞者右手)" : "STAGE RIGHT (右翼 2m×2.5m)";
 
-      const audGrad = ctx.createLinearGradient(originX, 0, originX + stagePxW, 0);
-      audGrad.addColorStop(0, "#1e293b");
-      audGrad.addColorStop(0.5, "#334155");
-      audGrad.addColorStop(1, "#1e293b");
-
       if (isFlipped) {
-        // DANCER VIEW (180° Flipped): Audience Bar + 11m Front at TOP, 7m Back at BOTTOM!
-        ctx.fillStyle = audGrad;
-        roundRect(ctx, originX + 120, 18, stagePxW - 240, 38, 12);
-        ctx.fill();
-        ctx.fillStyle = "#f1f5f9";
-        ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("👀 AUDIENCE（觀眾席在你正前方 · 舞者 180° 視角）", W / 2, 43);
+        // DANCER VIEW (180° Flipped): 3 Rows of Audience + 11m Front at TOP, 7m Back at BOTTOM!
+        drawAudienceRows(14, true);
 
         ctx.fillStyle = "#38bdf8";
         ctx.font = "800 16px -apple-system, PingFang TC, sans-serif";
-        ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY - 40);
+        ctx.textAlign = "center";
+        ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY - 36);
         ctx.fillStyle = "#f8fafc";
         ctx.font = "800 17px -apple-system, PingFang TC, sans-serif";
-        ctx.fillText("ON STAGE (7m × 5.9m 主表演區 · 舞台上下已反轉)", W / 2, originY - 14);
+        ctx.fillText("ON STAGE (7m × 5.9m 主表演區 · Dancer View)", W / 2, originY - 12);
 
         ctx.font = "700 14px -apple-system, PingFang TC, sans-serif";
         ctx.fillStyle = "#94a3b8";
-        ctx.fillText(leftWingTxt, originX + wingPxW / 2, originY - 14);
-        ctx.fillText(rightWingTxt, innerX1 + wingPxW / 2, originY - 14);
+        ctx.fillText(leftWingTxt, originX + wingPxW / 2, originY - 12);
+        ctx.fillText(rightWingTxt, innerX1 + wingPxW / 2, originY - 12);
 
         ctx.fillStyle = "#38bdf8";
         ctx.font = "800 17px -apple-system, PingFang TC, sans-serif";
-        ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m · 舞者背後) ──────────▶", W / 2, originY + stagePxH + 30);
+        ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m · 舞者背後) ──────────▶", W / 2, originY + stagePxH + 34);
       } else {
-        // AUDIENCE VIEW (Normal): 7m Back at TOP, 11m Front + Audience Bar at BOTTOM!
+        // AUDIENCE VIEW (Normal): 7m Back at TOP, 11m Front + 3 Rows of Audience at BOTTOM!
         ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
         ctx.textAlign = "center";
         ctx.fillStyle = "#38bdf8";
-        ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m) ──────────▶", W / 2, originY - 46);
+        ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m) ──────────▶", W / 2, originY - 42);
         ctx.fillStyle = "#f8fafc";
-        ctx.fillText("ON STAGE (7m × 5.9m 主表演區)", W / 2, originY - 18);
+        ctx.fillText("ON STAGE (7m × 5.9m 主表演區)", W / 2, originY - 16);
 
         ctx.font = "700 15px -apple-system, PingFang TC, sans-serif";
         ctx.fillStyle = "#94a3b8";
@@ -1633,14 +1693,9 @@
 
         ctx.fillStyle = "#38bdf8";
         ctx.font = "800 16px -apple-system, PingFang TC, sans-serif";
-        ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY + stagePxH + 26);
+        ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY + stagePxH + 24);
 
-        ctx.fillStyle = audGrad;
-        roundRect(ctx, originX + 120, H - 72, stagePxW - 240, 38, 12);
-        ctx.fill();
-        ctx.fillStyle = "#f1f5f9";
-        ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
-        ctx.fillText("👀 AUDIENCE（學校禮堂觀眾席方向）", W / 2, H - 47);
+        drawAudienceRows(originY + stagePxH + 36, false);
       }
 
       // Right-side depth dimension annotations (3.4m & 2.5m)
@@ -2023,7 +2078,6 @@
 
       document.getElementById("seekSlider").value = currentTime.toFixed(1);
       const timeStr = `${formatTime(currentTime)} / 2:40`;
-      document.getElementById("timeReadout").textContent = timeStr;
       const topTime = document.getElementById("topTimeReadout");
       if (topTime) topTime.textContent = timeStr;
       document.getElementById("bigClock").textContent = `${formatTime(currentTime)}.${Math.floor((currentTime % 1) * 10)}`;
@@ -2128,15 +2182,6 @@
           currentTime = TOTAL_DURATION;
           isPlaying = false;
           updatePlayBtn();
-        }
-      }
-
-      // Section loop check
-      if (loopSection && isPlaying) {
-        const idx = getSectionIndex(currentTime);
-        const cur = SECTIONS[idx];
-        if (currentTime >= cur.end - 0.08) {
-          jumpTo(cur.start);
         }
       }
 
