@@ -132,7 +132,7 @@
     details.more-menu[open] summary { color: #38bdf8; border-color: #38bdf8; }
     .more-menu-panel {
       position: absolute;
-      right: 0;
+      left: 0;
       top: calc(100% + 6px);
       z-index: 1001;
       padding: 7px 9px;
@@ -155,8 +155,15 @@
       font-size: 11.5px;
       white-space: nowrap;
     }
-    @media (max-width: 640px) {
-      .more-menu-panel { flex-wrap: wrap; max-width: calc(100vw - 24px); white-space: normal; }
+    @media (max-width: 720px) {
+      .more-menu-panel {
+        left: auto;
+        right: 0;
+        flex-wrap: wrap;
+        width: max-content;
+        max-width: calc(100vw - 20px);
+        white-space: normal;
+      }
     }
     .mode-pills {
       display: inline-flex; background: #0f172a; border: 1px solid var(--border);
@@ -385,30 +392,39 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      font-size: 16px;
+      gap: 6px;
+      font-size: 15px;
       font-weight: 800;
       color: #0f172a;
     }
     .active-team-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 16px;
+      gap: 4px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 22px;
+      font-size: 17px;
       line-height: 1.2;
       font-weight: 900;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+      white-space: nowrap;
     }
     .active-team-pill.dark-txt { color: #0f172a; }
     .active-team-action {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: #334155;
       margin-left: 2px;
+    }
+    @media (max-width: 720px) {
+      .lyrics-box { padding: 6px 10px 7px; }
+      .active-team-header { gap: 5px; }
+      .active-team-pill { font-size: 14.5px; padding: 3px 9px; }
+      .active-team-action { font-size: 12.5px; }
+      .filter-bar { padding: 8px 10px; gap: 5px; }
+      .team-chip { padding: 4px 8px; font-size: 11.5px; }
     }
     .lyric-team-hl {
       font-size: 1.22em;
@@ -588,9 +604,9 @@
       <div class="top-left-group">
         <span class="top-time-pill" id="topTimeReadout">0:00 / 2:40</span>
         <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
-        <button class="top-btn-icon" onclick="jumpTo(0)" title="重頭">⏮</button>
         <button class="top-btn-icon" onclick="stepSection(-1)" title="上一段">⏪</button>
         <button class="top-btn-icon" onclick="stepSection(1)" title="下一段">⏩</button>
+        <button class="top-btn-icon" onclick="jumpTo(0)" title="重頭">⏮</button>
         <select id="speedSelect" onchange="setSpeed(this.value)" title="播放速度">
           <option value="0.5">0.5x</option>
           <option value="0.75">0.75x</option>
@@ -598,18 +614,15 @@
           <option value="1.25">1.25x</option>
         </select>
         <button class="view-toggle-btn" id="viewToggleBtn" onclick="togglePerspective()" title="一鍵切換觀眾／Dancer 視角">觀眾View ⇄</button>
-      </div>
-      <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
-      <div class="header-actions">
-        <select id="dancerCountSelect" onchange="updateSettings()" title="每組舞者人數">
-          <option value="actual" selected>人數：55666</option>
-          <option value="5">人數：每組5人</option>
-          <option value="6">人數：每組6人</option>
-          <option value="1">人數：單點</option>
-        </select>
         <details class="more-menu" id="moreMenu">
           <summary>more ▾</summary>
           <div class="more-menu-panel">
+            <select id="dancerCountSelect" onchange="updateSettings()" title="每組舞者人數" style="font-size:11.5px;padding:4px 7px;">
+              <option value="actual" selected>人數：55666</option>
+              <option value="5">人數：每組5人</option>
+              <option value="6">人數：每組6人</option>
+              <option value="1">人數：單點</option>
+            </select>
             <div class="mode-pills">
               <button class="mode-btn active" id="modeYT" onclick="setSourceMode('youtube')">YouTube 同步</button>
               <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
@@ -620,6 +633,7 @@
           </div>
         </details>
       </div>
+      <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
     </div>
 
     <!-- Bottom section of sticky top bar: Light-Color Synced Lyrics & Active Team Header -->
