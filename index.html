@@ -1221,19 +1221,19 @@
       {
         id: 3, start: 50, end: 56, timeLabel: "0:50–0:55",
         song: "Transition", color: "#818cf8",
-        stageLeftText: "(進 7m 主台)", onStageText: "③T3 + ④T4 上台就站位 · ①T1, ②T2, ⑤T5 進位準備蹲下 (Down)", stageRightText: "(進 7m 主台)",
-        summary: "5 秒換位進 7m×6m 交錯陣：③T3・④T4 就中位，①T1・②T2・⑤T5 就位準備蹲下",
+        stageLeftText: "① Team 1 (前左翼)", onStageText: "③T3 + ④T4 上台就站位 · ①T1(左翼), ②T2(內右), ⑤T5(右翼) 準備蹲下", stageRightText: "② Team 2 (內右) + ⑤ T5 (前右翼)",
+        summary: "5 秒換位用盡 11m：③T3・④T4 就中位，①T1(左翼)・②T2(內右)・⑤T5(右翼) 就位準備蹲下",
         lyrics: [
           "⚡ Transition (5 seconds) into 11m full-stage formation!",
           "③ Team 3 + ④ Team 4 move to center standing position",
-          "① Team 1 (Left Wing), ② Team 2, ⑤ Team 5 (Right Wing) get ready to crouch DOWN"
+          "① Team 1 (Stage Left), ② Team 2 & ⑤ Team 5 (Stage Right) get ready to crouch DOWN"
         ],
         lyricTimes: [50.0, 52.0, 54.0],
         pos: {
           T1:   { x: 1.15, y: 4.45, status: "walk",      zone: "① 前台左翼 (0–2m)",      note: "① 用盡 11m！移至前台左翼（準備 0:56 蹲下）" },
-          T2:   { x: 3.15, y: 2.35, status: "walk",      zone: "② 內台後左 (3.15m)",     note: "② 由中場退至內台後左（準備 0:56 蹲下）" },
-          T3:   { x: 5.10, y: 4.35, status: "walk",      zone: "③ 前中站立定位",          note: "③ 由右綠圈進前中位，0:56 率先開跳！" },
-          T4:   { x: 5.85, y: 2.25, status: "walk",      zone: "④ 內台後中 (0:56先蹲)",  note: "④ 由左綠圈進內台後中，0:56 先蹲等 1:03 起身" },
+          T2:   { x: 7.95, y: 2.35, status: "walk",      zone: "② 內台右側 (Stage Right)", note: "② 由中場退至內台右側（Stage Right，1:30 原地續蹲唔使跨台！）" },
+          T3:   { x: 4.95, y: 4.35, status: "walk",      zone: "③ 前中站立定位",          note: "③ 由右綠圈進前中位，0:56 率先開跳！" },
+          T4:   { x: 5.50, y: 2.25, status: "walk",      zone: "④ 內台後中 (0:56先蹲)",  note: "④ 由左綠圈進內台後中，0:56 先蹲等 1:03 起身" },
           T5:   { x: 9.85, y: 4.45, status: "walk",      zone: "⑤ 前台右翼 (9–11m)",     note: "⑤ 用盡 11m！移至前台右翼（準備 0:56 蹲下）" },
           BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "全程留守台側待命（最後 2:22 才出場）" }
         }
@@ -1241,46 +1241,46 @@
       {
         id: 4, start: 56, end: 63, timeLabel: "0:56–1:02",
         song: "All I Want (Part 1)", color: "#f472b6",
-        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 主跳 · ④T4 蹲下 · ②T2 後左蹲下 (用盡 11m!)", stageRightText: "⑤ Team 5 蹲下 (右前翼)",
-        summary: "用盡 11m！③ Team 3 中場主跳，④T4 與 ①T1(左翼)・②T2・⑤T5(右翼) 蹲下",
+        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 主跳 · ④T4 蹲下 (用盡 11m!)", stageRightText: "② Team 2 (內右) + ⑤ T5 (右前翼) 蹲下",
+        summary: "用盡 11m！③ Team 3 中場主跳，④T4 與 ①T1(左翼)・②T2(內右)・⑤T5(右翼) 蹲下",
         lyrics: [
           "I don't want a lot for Christmas",
           "There is just one thing I need"
         ],
         lyricTimes: [56.0, 59.3],
         pos: {
-          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼 2m 區低蹲（空間超鬆動！）" },
-          T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左低蹲（持續至 1:30）" },
-          T3:   { x: 5.10, y: 4.35, status: "active",    zone: "③ 前中站立主跳!",       note: "③ 中央超大空間率先開跳 All I Want!" },
-          T4:   { x: 5.85, y: 2.25, status: "down",      zone: "④ 內台後中蹲下 Down",  note: "④ 維持低蹲，1:03 準時彈起加入合跳！" },
-          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",  note: "⑤ 前台右翼 2m 區低蹲（1:30 彈起衝中場）" },
-          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "留守台側待命" }
+          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",     note: "① 前台左翼 2m 區低蹲（空間超鬆動！）" },
+          T2:   { x: 7.95, y: 2.35, status: "down",      zone: "② 內台右側蹲下 (Stage Right)", note: "② 內台右側低蹲（持續至 1:58，1:30 唔使走位！）" },
+          T3:   { x: 4.95, y: 4.35, status: "active",    zone: "③ 前中站立主跳!",         note: "③ 中央超大空間率先開跳 All I Want!" },
+          T4:   { x: 5.50, y: 2.25, status: "down",      zone: "④ 內台後中蹲下 Down",     note: "④ 維持低蹲，1:03 準時彈起加入合跳！" },
+          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",     note: "⑤ 前台右翼 2m 區低蹲（1:30 彈起衝中場）" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",       note: "留守台側待命" }
         }
       },
       {
         id: 5, start: 63, end: 72, timeLabel: "1:03–1:11",
         song: "All I Want (Part 2)", color: "#22d3ee",
-        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 + ④Team 4 合跳 · ②T2 後左蹲下 (用盡 11m!)", stageRightText: "⑤ Team 5 蹲下 (右前翼)",
-        summary: "用盡 11m！③T3 + ④T4 中央寬敞合跳，①T1(左翼)・②T2・⑤T5(右翼) 持續蹲下",
+        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 + ④Team 4 合跳 (用盡 11m!)", stageRightText: "② Team 2 (內右) + ⑤ T5 (右前翼) 蹲下",
+        summary: "用盡 11m！③T3 + ④T4 中央寬敞合跳，①T1(左翼)・②T2(內右)・⑤T5(右翼) 持續蹲下",
         lyrics: [
           "I don't care about the presents",
           "Underneath the Christmas tree"
         ],
         lyricTimes: [63.0, 66.4],
         pos: {
-          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼持續低蹲" },
-          T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左持續低蹲" },
-          T3:   { x: 5.10, y: 4.35, status: "active",    zone: "③ 前中合跳!",          note: "③ 與 Team 4 並肩合跳（左右空間超寬！）" },
-          T4:   { x: 5.85, y: 2.25, status: "active",    zone: "④ 後中起身加入!",       note: "④ 準時彈起加入與 Team 3 合跳！" },
-          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",  note: "⑤ 前台右翼持續低蹲" },
-          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "持續留守台側待命（壓軸才出場）" }
+          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",     note: "① 前台左翼持續低蹲" },
+          T2:   { x: 7.95, y: 2.35, status: "down",      zone: "② 內台右側蹲下 (Stage Right)", note: "② 內台右側持續低蹲" },
+          T3:   { x: 4.95, y: 4.35, status: "active",    zone: "③ 前中合跳!",            note: "③ 與 Team 4 並肩合跳（左右空間超寬！）" },
+          T4:   { x: 5.50, y: 2.25, status: "active",    zone: "④ 後中起身加入!",         note: "④ 準時彈起加入與 Team 3 合跳！" },
+          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",     note: "⑤ 前台右翼持續低蹲" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",       note: "持續留守台側待命（壓軸才出場）" }
         }
       },
       {
         id: 6, start: 72, end: 90, timeLabel: "1:12–1:30",
         song: "All I Want (Part 3)", color: "#a5b4fc",
-        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 + ④Team 4 主跳 · ②T2 蹲下 (Bear 留守台側待命)", stageRightText: "⑤ Team 5 蹲下 + Bear 台側",
-        summary: "用盡 11m！③T3・④T4 中央主跳，①T1(左翼)・②T2・⑤T5(右翼) 蹲下，Bear 留守台側",
+        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 + ④Team 4 主跳 (Bear 留守台側待命)", stageRightText: "② Team 2 (內右) + ⑤ T5 (右前翼) + Bear 台側",
+        summary: "用盡 11m！③T3・④T4 中央主跳，①T1(左翼)・②T2(內右)・⑤T5(右翼) 蹲下，Bear 留守台側",
         lyrics: [
           "I just want you for my own",
           "More than you could ever know",
@@ -1289,12 +1289,12 @@
         ],
         lyricTimes: [72.0, 75.5, 79.0, 82.2],
         pos: {
-          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼低蹲（1:30 移內左續蹲）" },
-          T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左低蹲（1:30 移內右續蹲）" },
-          T3:   { x: 5.10, y: 4.35, status: "active",    zone: "③ 前中主跳!",          note: "③ 主台前排正中主跳（1:30 退前台左翼蹲下）" },
-          T4:   { x: 5.85, y: 2.25, status: "active",    zone: "④ 內台後中主跳!",      note: "④ 內台後排正中主跳（1:30 退前台右翼蹲下）" },
-          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",  note: "⑤ 前台右翼蹲下蓄力，1:30 衝中場 Solo！" },
-          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "保持隱身於台側綠圈待命，最後壓軸才出場！" }
+          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",     note: "① 前台左翼低蹲（1:30 移內左續蹲）" },
+          T2:   { x: 7.95, y: 2.35, status: "down",      zone: "② 內台右側蹲下 (Stage Right)", note: "② 內台右側低蹲（1:30 原地續蹲，唔使跨台！）" },
+          T3:   { x: 4.95, y: 4.35, status: "active",    zone: "③ 前中主跳!",            note: "③ 主台前排正中主跳（1:30 退前台左翼蹲下）" },
+          T4:   { x: 5.50, y: 2.25, status: "active",    zone: "④ 內台後中主跳!",        note: "④ 內台後排正中主跳（1:30 退前台右翼蹲下）" },
+          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",     note: "⑤ 前台右翼蹲下蓄力，1:30 衝中場 Solo！" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",       note: "保持隱身於台側綠圈待命，最後壓軸才出場！" }
         }
       },
       {
@@ -1357,17 +1357,17 @@
         pos: {
           T1:   { x: 4.05, y: 2.80, status: "freestyle", zone: "內台中左 Freestyle!",   note: "善用 7m 內舞台自由互動！" },
           T2:   { x: 6.95, y: 2.80, status: "freestyle", zone: "內台中右 Freestyle!",   note: "善用 7m 內舞台自由互動！" },
-          T3:   { x: 1.15, y: 4.45, status: "standby",   zone: "前台左翼 (2:11打散企!)", note: "站穩前台左翼，聽到 He sees you when you're sleeping 即分開打散企！" },
-          T4:   { x: 9.85, y: 4.45, status: "standby",   zone: "前台右翼 (2:11打散企!)", note: "站穩前台右翼，聽到 He sees you when you're sleeping 即分開打散企！" },
-          T5:   { x: 5.50, y: 4.65, status: "down",      zone: "前舞台正中蹲下",          note: "前舞台低蹲，2:11 聽到 He sees you when you're sleeping 起身打散企！" },
+          T3:   { x: 1.15, y: 4.45, status: "standby",   zone: "前台左翼 (2:11打散出!)", note: "站穩前台左翼，2:11 與 Team 4 走出打散 Freestyle！" },
+          T4:   { x: 9.85, y: 4.45, status: "standby",   zone: "前台右翼 (2:11打散出!)", note: "站穩前台右翼，2:11 與 Team 3 走出打散 Freestyle！" },
+          T5:   { x: 5.50, y: 4.65, status: "down",      zone: "前舞台正中蹲下",          note: "前舞台低蹲當前景，2:22 起身與全員打散開出 Bear 大道！" },
           BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",        note: "留守台側綠圈，蓄勢等 2:22 驚喜登場！" }
         }
       },
       {
         id: 10, start: 131, end: 142, timeLabel: "2:11–2:21",
         song: "Santa Claus (Part 2)", color: "#60a5fa",
-        stageLeftText: "各組人員打散混企", onStageText: "全員每人自由打散企滿 11m 舞台（不用跟組企！除 Bear 繼續留台側）", stageRightText: "各組人員打散混企",
-        summary: "聽到 He sees you when you're sleeping：除 Bear 外 28 人每人自由打散企滿 11m，唔使一組組企！",
+        stageLeftText: "Team 1 前左翼蹲下", onStageText: "Team 3+4 站立打散 Freestyle · Team 1(左翼), 5(中), 2(右翼) 蹲下 (Down)", stageRightText: "Team 2 前右翼蹲下",
+        summary: "2:11–2:21：Team 3 + 4 全場打散站立 Freestyle，Team 1, 2, 5 蹲下 (Down)；2:22 再全員起身打散開路！",
         lyrics: [
           "He sees you when you're sleeping",
           "He knows when you're awake",
@@ -1376,12 +1376,12 @@
         ],
         lyricTimes: [131.0, 133.6, 136.3, 139.0],
         pos: {
-          T1:   { x: 5.50, y: 3.80, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
-          T2:   { x: 5.50, y: 3.50, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
-          T3:   { x: 5.50, y: 4.10, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
-          T4:   { x: 5.50, y: 3.30, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，唔使跟組一齊企！" },
-          T5:   { x: 5.50, y: 3.60, status: "active",    zone: "每人打散企滿 11m",       note: "聽到 He sees you when you're sleeping：每位成員自由打散企，2:22 再左右開出 Bear 大道！" },
-          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",       note: "除 Bear 外全員打散企；Bear 繼續留台側等 2:22 壓軸登場！" }
+          T1:   { x: 1.35, y: 4.55, status: "down",      zone: "前台左翼蹲下 Down",       note: "展開至前台左翼低蹲（2:22 起身與全員打散開路！）" },
+          T2:   { x: 9.65, y: 4.55, status: "down",      zone: "前台右翼蹲下 Down",       note: "展開至前台右翼低蹲（2:22 起身與全員打散開路！）" },
+          T3:   { x: 4.20, y: 2.95, status: "freestyle", zone: "全場打散 Freestyle!",     note: "與 Team 4 各自打散混企全場站立 Freestyle！（不用跟組企）" },
+          T4:   { x: 6.80, y: 2.95, status: "freestyle", zone: "全場打散 Freestyle!",     note: "與 Team 3 各自打散混企全場站立 Freestyle！（不用跟組企）" },
+          T5:   { x: 5.50, y: 4.70, status: "down",      zone: "前舞台正中蹲下 Down",     note: "持續於前舞台低蹲（2:22 起身與全員打散開出 Bear 大道！）" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",       note: "繼續留台側待命，2:22 全員起身打散開路即壓軸登場！" }
         }
       },
       {
@@ -1786,19 +1786,16 @@
       return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     }
 
-    // Individual per-dancer scattered stage spots (meters) for 2:11–2:21 ("He sees you when you're sleeping")
-    // All 5 teams mixed individually across full 11m x 5.9m stage (except Bear in right green wing!)
-    const SCATTER_SPOTS = {
-      T1: [[1.70, 4.70], [5.75, 4.75], [10.30, 4.90], [4.05, 3.92], [9.30, 3.78], [2.65, 1.92]],
-      T2: [[3.75, 4.72], [8.75, 4.90], [5.15, 3.72], [2.55, 2.75], [6.55, 2.75], [8.35, 1.90]],
-      T3: [[0.75, 4.85], [6.75, 4.92], [2.95, 3.75], [7.25, 3.75], [10.20, 3.95], [5.50, 1.98]],
-      T4: [[4.75, 4.95], [9.65, 4.68], [1.85, 3.95], [6.20, 3.95], [3.55, 2.05], [7.50, 2.02]],
-      T5: [[2.75, 4.92], [7.75, 4.72], [0.85, 3.85], [8.30, 3.92], [4.45, 2.72], [8.45, 2.70]]
+    // Individual scattered Freestyle spots (meters) for Team 3 + Team 4 at 2:11–2:21
+    // (while Team 1 left wing, Team 5 front center, Team 2 right wing crouch DOWN!)
+    const SCATTER_T34_SPOTS = {
+      T3: [[2.75, 4.00], [7.35, 4.00], [3.85, 3.05], [6.45, 3.00], [2.65, 2.02], [5.35, 2.00]],
+      T4: [[4.05, 4.02], [8.35, 3.85], [5.15, 3.08], [7.85, 2.95], [3.95, 1.98], [6.95, 2.02]]
     };
 
     // Individual scattered spots from 2:22–2:40 until the end:
-    // Everyone STAYS individually scattered & mixed (never re-grouping into teams!), parting cleanly
-    // left (x <= 4.18) & right (x >= 6.82) to keep the 2.2m+ Bear center road 100% clear!
+    // ALL 28 dancers rise & stay individually scattered & mixed (never re-grouping into teams!),
+    // parting cleanly left (x <= 4.18) & right (x >= 6.82) to keep the 2.2m+ Bear center road 100% clear!
     const SCATTER_ROAD_SPOTS = {
       T1: [[1.55, 4.88], [6.90, 4.88], [10.30, 4.88], [3.40, 3.92], [9.30, 3.92], [2.55, 2.05]],
       T2: [[3.25, 4.90], [8.60, 4.90], [3.40, 3.10],  [2.50, 3.05], [7.60, 3.10], [8.45, 2.05]],
@@ -2288,7 +2285,6 @@
 
       // Draw Teams + Bear (scaled realistically to the 11m x 5.9m stage!)
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
-      const isScatterSec = (cur.id >= 10); // 2:11–2:40: ALL 28 dancers stay individually scattered until the end!
       const scatterElapsed = currentTime - cur.start;
       const scatterAlpha = easeInOutCubic(Math.min(1, Math.max(0, scatterElapsed / 2.2)));
 
@@ -2301,36 +2297,43 @@
         const isActive = (p.status === "active" || p.status === "freestyle" || p.status === "turnR" || p.status === "turnL" || p.status === "pose");
         const isDown = (p.status === "down");
         const isBackstage = (p.status === "backstage");
-        const isIndividualScatter = (k !== "BEAR") && isScatterSec;
+        // 2:11–2:21 (id=10): Team 3 & Team 4 scatter individually Freestyle (T1, T2, T5 stay DOWN in wings/front!)
+        // 2:22–2:40 (id>=11): ALL 5 teams (28 dancers) rise & stay individually scattered around Bear Road until the end!
+        const isIndividualScatter = (k !== "BEAR") && (
+          (cur.id === 10 && (k === "T3" || k === "T4")) ||
+          (cur.id >= 11)
+        );
 
         ctx.save();
         ctx.globalAlpha = isHighlighted ? (isBackstage ? 0.55 : 1.0) : 0.20;
 
-        // Per-individual scattered dancer rendering from 2:11 ("He sees you when you're sleeping") ALL THE WAY to 2:40 Ending Pose!
         if (isIndividualScatter) {
           const count = getTeamDancerCount(k);
-          const sSpots = SCATTER_SPOTS[k] || [];
-          const rSpots = SCATTER_ROAD_SPOTS[k] || sSpots;
+          const t34Spots = SCATTER_T34_SPOTS[k] || null;
+          const rSpots = SCATTER_ROAD_SPOTS[k] || [];
           const prevSec = SECTIONS[idx - 1];
-          const fromGroupedSpots = (cur.id === 10 && prevSec)
+          const fromPrevGrouped = prevSec
             ? (count === 1 ? [[prevSec.pos[k].x, prevSec.pos[k].y]] : getTeamGroupedMetricSpots(k, prevSec.pos[k], count))
             : null;
 
           for (let idxD = 0; idxD < count; idxD++) {
-            const sPt = sSpots[idxD] || [p.x, p.y];
-            const rPt = rSpots[idxD] || sPt;
+            const rPt = rSpots[idxD] || [p.x, p.y];
             let mx, my;
             if (cur.id === 10) {
-              // 2:11–2:21: Scatter from 2:00–2:10 group spots into full-11m mixed spots
-              const gPt = (fromGroupedSpots && fromGroupedSpots[idxD]) || sPt;
-              mx = gPt[0] + (sPt[0] - gPt[0]) * scatterAlpha;
-              my = gPt[1] + (sPt[1] - gPt[1]) * scatterAlpha;
+              // 2:11–2:21: T3 & T4 scatter individually from their 2:00–2:10 front wings across the stage Freestyle!
+              const gPt = (fromPrevGrouped && fromPrevGrouped[idxD]) || rPt;
+              const fPt = (t34Spots && t34Spots[idxD]) || rPt;
+              mx = gPt[0] + (fPt[0] - gPt[0]) * scatterAlpha;
+              my = gPt[1] + (fPt[1] - gPt[1]) * scatterAlpha;
             } else if (cur.id === 11) {
-              // 2:22–2:28: Stay scattered & part smoothly to left/right of the 2.2m Bear Road!
-              mx = sPt[0] + (rPt[0] - sPt[0]) * scatterAlpha;
-              my = sPt[1] + (rPt[1] - sPt[1]) * scatterAlpha;
+              // 2:22–2:28: T3 & T4 shift smoothly from Freestyle scatter -> Road scatter; T1, T2, T5 rise from Down -> Road scatter!
+              const startPt = t34Spots
+                ? (t34Spots[idxD] || rPt)
+                : ((fromPrevGrouped && fromPrevGrouped[idxD]) || rPt);
+              mx = startPt[0] + (rPt[0] - startPt[0]) * scatterAlpha;
+              my = startPt[1] + (rPt[1] - startPt[1]) * scatterAlpha;
             } else {
-              // 2:28–2:40: Stay individually scattered on left & right of Bear Road through Turn Right, Turn Left & Ending Pose!
+              // 2:28–2:40: All 28 dancers STAY individually scattered on left & right of Bear Road until Ending Pose!
               mx = rPt[0];
               my = rPt[1];
             }
@@ -2767,7 +2770,7 @@
             return `<span class="active-team-pill ${isDark ? "dark-txt" : ""}" style="background:${m.color};">${m.name}</span>`;
           }).join("");
           const actionText = activeKeys.length > 0
-            ? (cur.id === 14 ? "✨ Ending Pose + Merry Christmas!" : (cur.id === 12 ? "↻ 舉手右轉 + Bear 前進" : (cur.id === 13 ? "↺ 舉手左轉 + Bear C位" : (cur.id === 10 ? "🌟 全員每人打散企（不用跟組 · 除 Bear）" : (cur.pos[activeKeys[0]].status === "freestyle" ? "★ Freestyle 主秀" : "⭐ 主跳 On Stage")))))
+            ? (cur.id === 14 ? "✨ Ending Pose + Merry Christmas!" : (cur.id === 12 ? "↻ 舉手右轉 + Bear 前進" : (cur.id === 13 ? "↺ 舉手左轉 + Bear C位" : (cur.id === 10 ? "★ 打散 Freestyle（T1, T2, T5 蹲下）" : (cur.pos[activeKeys[0]].status === "freestyle" ? "★ Freestyle 主秀" : "⭐ 主跳 On Stage")))))
             : `🚶 換位準備 · ${cur.song}`;
           teamHeaderEl.innerHTML = `${pillsHtml}<span class="active-team-action">${actionText}</span>`;
         }
