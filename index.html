@@ -33,9 +33,7 @@
     header {
       display: flex;
       flex-direction: column;
-      background: linear-gradient(180deg, rgba(11, 17, 32, 0.98) 0%, rgba(15, 23, 42, 0.95) 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
       border-bottom: 1px solid rgba(148, 163, 184, 0.16);
       position: sticky;
       top: 0;
@@ -65,6 +63,14 @@
       width: 100%;
     }
     .header-row-3 {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .header-row-4 {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -107,34 +113,45 @@
       transition: all 0.15s;
     }
     .top-btn-icon:hover { background: #334155; border-color: #60a5fa; color: #fff; }
-    .header-row-3 select,
-    .header-row-3 .btn {
+    .header-row-4 select,
+    .header-row-4 .btn {
       background: rgba(30, 41, 59, 0.88);
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.24);
       border-radius: 8px;
       transition: all 0.15s;
     }
-    .header-row-3 select:hover,
-    .header-row-3 .btn:hover {
+    .header-row-4 select:hover,
+    .header-row-4 .btn:hover {
       background: #334155;
       border-color: rgba(125, 211, 252, 0.5);
       color: #f8fafc;
     }
     .top-step-lg {
-      padding: 7px 14px;
-      font-size: 15px;
-      font-weight: 800;
-      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      border: 1px solid rgba(252, 211, 77, 0.72);
+      padding: 10px 22px;
+      font-size: 16.5px;
+      font-weight: 900;
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.34);
+    }
+    .top-step-lg:hover {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      border-color: #fde68a;
+      filter: brightness(1.06);
+      transform: translateY(-1px);
     }
     @media (max-width: 720px) {
       .header-top-row { padding: 5px 8px; gap: 4px; }
       .header-row-1 { gap: 4px; }
-      .header-row-3 { gap: 4px; }
+      .header-row-3 { gap: 8px; }
+      .header-row-4 { gap: 4px; }
       .top-title { font-size: 13.5px; }
       .top-btn-icon { padding: 4px 7px; font-size: 12px; }
-      .top-step-lg { padding: 6px 11px; font-size: 14px; }
-      .top-play-btn { padding: 6px 14px; font-size: 13.5px; }
+      .top-step-lg { padding: 8px 16px; font-size: 15px; }
+      .top-play-btn { padding: 8px 20px; font-size: 15px; min-width: 104px; }
       #hint3dCam { display: none; }
       .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
       .top-time-pill { font-size: 18px; }
@@ -1021,49 +1038,51 @@
     .lyrics-header {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
-      gap: 4px 8px;
-      margin-bottom: 4px;
-      padding-bottom: 4px;
+      gap: 6px 12px;
+      margin-bottom: 5px;
+      padding-bottom: 5px;
       border-bottom: 1px solid #e2e8f0;
     }
     .active-team-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
-      font-size: 14px;
+      justify-content: center;
+      gap: 6px;
+      font-size: 16px;
       font-weight: 800;
       color: #0f172a;
+      text-align: center;
     }
     .active-team-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 10px;
+      padding: 3px 13px;
       border-radius: 999px;
-      font-size: 15px;
-      line-height: 1.2;
+      font-size: 17px;
+      line-height: 1.25;
       font-weight: 900;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
       white-space: nowrap;
     }
     .active-team-pill.dark-txt { color: #0f172a; }
     .active-team-action {
-      font-size: 13px;
-      font-weight: 700;
-      color: #334155;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
       margin-left: 2px;
     }
     @media (max-width: 720px) {
       .lyrics-box { padding: 4px 8px 5px; }
-      .lyrics-header { gap: 3px 6px; margin-bottom: 3px; padding-bottom: 3px; }
-      .active-team-header { gap: 4px; }
-      .active-team-pill { font-size: 13px; padding: 2px 8px; }
-      .active-team-action { font-size: 11.5px; }
+      .lyrics-header { gap: 4px 8px; margin-bottom: 4px; padding-bottom: 4px; }
+      .active-team-header { gap: 5px; }
+      .active-team-pill { font-size: 15px; padding: 3px 10px; }
+      .active-team-action { font-size: 13.5px; }
       .lyrics-meta { font-size: 10.5px; }
       #lyricsLines { gap: 3px 5px; }
       .lyric-line { font-size: 11.5px; padding: 2px 5px; }
@@ -1092,6 +1111,8 @@
       flex-wrap: wrap;
       gap: 3px 7px;
       align-items: center;
+      justify-content: center;
+      text-align: center;
     }
     .lyric-line {
       font-size: 12.5px;
@@ -1123,25 +1144,27 @@
       border-bottom: 1px solid var(--border);
     }
     .top-play-btn {
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      border: 1px solid rgba(147, 197, 253, 0.65);
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: 1px solid rgba(252, 211, 77, 0.72);
       color: #fff;
-      padding: 7px 18px;
-      border-radius: 9px;
-      font-size: 14.5px;
+      padding: 10px 28px;
+      min-width: 120px;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 16.5px;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.38);
+      gap: 5px;
+      box-shadow: 0 3px 14px rgba(245, 158, 11, 0.38);
       transition: all 0.15s;
     }
-    .top-play-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .top-play-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .top-play-btn.playing {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border-color: #fcd34d;
-      box-shadow: 0 3px 12px rgba(217, 119, 6, 0.38);
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      border-color: #fdba74;
+      box-shadow: 0 3px 14px rgba(234, 88, 12, 0.45);
     }
     .top-time-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1162,10 +1185,10 @@
       #hint3dCam { display: none; }
       .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
       .lyrics-box { padding: 4px 8px 5px; }
-      .lyrics-header { gap: 3px 6px; margin-bottom: 3px; padding-bottom: 3px; }
-      .active-team-header { gap: 4px; }
-      .active-team-pill { font-size: 13px; padding: 2px 8px; }
-      .active-team-action { font-size: 11.5px; }
+      .lyrics-header { gap: 4px 8px; margin-bottom: 4px; padding-bottom: 4px; }
+      .active-team-header { gap: 5px; }
+      .active-team-pill { font-size: 15px; padding: 3px 10px; }
+      .active-team-action { font-size: 13.5px; }
       .lyrics-meta { font-size: 10.5px; }
       #lyricsLines { gap: 3px 5px; }
       .lyric-line { font-size: 11.5px; padding: 2px 5px; }
@@ -1278,6 +1301,8 @@
         <button class="top-btn-icon top-step-lg" onclick="stepSection(-1)" title="上一段">⏪</button>
         <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
         <button class="top-btn-icon top-step-lg" onclick="stepSection(1)" title="下一段">⏩</button>
+      </div>
+      <div class="header-row-4">
         <button class="top-btn-icon" onclick="jumpTo(0)" title="重頭">↺</button>
         <select id="speedSelect" onchange="setSpeed(this.value)" title="播放速度">
           <option value="0.5">0.5x</option>
@@ -1339,41 +1364,6 @@
       </div>
     </div>
 
-    <!-- 30-Room Multi-Session Control Center Modal -->
-    <div id="roomsModal" class="hidden" onclick="if(event.target===this)closeRoomsModal()" style="position:fixed;inset:0;z-index:3000;background:rgba(2,6,23,0.78);display:flex;align-items:center;justify-content:center;padding:12px;">
-      <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:16px;padding:16px;max-width:860px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.78);">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #1e293b;">
-          <div>
-            <div style="font-size:16px;font-weight:900;color:#f8fafc;">🏠 30 間獨立排練房總覽（Team1A – Team5F）</div>
-            <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Team 1～5 每組各設 A–F 共 6 間房（合共 30 組 Live ＋ Remote），實時偵測邊間空置防撞房！</div>
-            <div id="roomsSummaryBar" style="font-size:12px;font-weight:800;color:#34d399;margin-top:5px;">🔍 正在即時掃描 30 間房使用狀態...</div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button class="btn" onclick="scanAllRoomsNow()" style="font-size:11.5px;padding:5px 9px;">🔄 重新掃描</button>
-            <button class="btn" onclick="joinFirstEmptyLiveRoom()" style="font-size:11.5px;padding:5px 9px;background:#065f46;border-color:#10b981;color:#fff;">⚡ 自動開空房 Live</button>
-            <button class="btn primary" id="copyAllRoomsBtn" onclick="copyAllRoomLinks()" style="font-size:11.5px;padding:5px 10px;">📋 複製全部 30 組連結</button>
-            <button class="btn" onclick="closeRoomsModal()" style="font-size:11.5px;padding:5px 10px;">✕ 關閉</button>
-          </div>
-        </div>
-        <div id="roomsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;"></div>
-      </div>
-    </div>
-
-    <!-- Compact QR Pairing Modal for Phone Remote -->
-    <div id="liveQrModal" class="hidden" onclick="if(event.target===this)toggleQrModal()" style="position:fixed;inset:0;z-index:3000;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;">
-      <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:16px;padding:18px 20px;max-width:300px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
-        <div style="font-size:15px;font-weight:900;color:#f8fafc;margin-bottom:4px;">📱 手機掃碼即刻遙控此 Live</div>
-        <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">房間碼：<strong id="qrRoomCode" style="color:#38bdf8;font-family:monospace;font-size:15px;"></strong></div>
-        <div style="background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-bottom:10px;">
-          <img id="liveQrImg" alt="Remote QR Code" width="180" height="180" style="display:block;" />
-        </div>
-        <div style="font-size:11px;color:#94a3b8;word-break:break-all;margin-bottom:10px;" id="qrUrlPreview"></div>
-        <button class="btn" id="copyRemoteBtn" onclick="copyRemoteLink()" style="width:100%;margin-bottom:6px;background:rgba(168,85,247,0.18);border-color:#a855f7;color:#f3e8ff;">🔗 複製遙控連結（給手機 Remote）</button>
-        <button class="btn" id="copyViewerLinkBtn" onclick="copyViewerLink()" style="width:100%;margin-bottom:7px;background:rgba(56,189,248,0.16);border-color:#38bdf8;color:#e0f2fe;">👥 複製同步觀看連結（多螢幕 Live）</button>
-        <button class="btn primary" onclick="toggleQrModal()" style="width:100%;">關閉</button>
-      </div>
-    </div>
-
     <!-- Bottom section of sticky top bar: Light-Color Synced Lyrics & Active Team Header -->
     <div class="lyrics-box" id="lyricsBox">
       <div class="lyrics-header">
@@ -1389,6 +1379,41 @@
       <div id="lyricsLines"></div>
     </div>
   </header>
+
+  <!-- 30-Room Multi-Session Control Center Modal -->
+  <div id="roomsModal" class="hidden" onclick="if(event.target===this)closeRoomsModal()" style="position:fixed;inset:0;z-index:3000;background:rgba(2,6,23,0.78);display:flex;align-items:center;justify-content:center;padding:12px;">
+    <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:16px;padding:16px;max-width:860px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.78);">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #1e293b;">
+        <div>
+          <div style="font-size:16px;font-weight:900;color:#f8fafc;">🏠 30 間獨立排練房總覽（Team1A – Team5F）</div>
+          <div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Team 1～5 每組各設 A–F 共 6 間房（合共 30 組 Live ＋ Remote），實時偵測邊間空置防撞房！</div>
+          <div id="roomsSummaryBar" style="font-size:12px;font-weight:800;color:#34d399;margin-top:5px;">🔍 正在即時掃描 30 間房使用狀態...</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" onclick="scanAllRoomsNow()" style="font-size:11.5px;padding:5px 9px;">🔄 重新掃描</button>
+          <button class="btn" onclick="joinFirstEmptyLiveRoom()" style="font-size:11.5px;padding:5px 9px;background:#065f46;border-color:#10b981;color:#fff;">⚡ 自動開空房 Live</button>
+          <button class="btn primary" id="copyAllRoomsBtn" onclick="copyAllRoomLinks()" style="font-size:11.5px;padding:5px 10px;">📋 複製全部 30 組連結</button>
+          <button class="btn" onclick="closeRoomsModal()" style="font-size:11.5px;padding:5px 10px;">✕ 關閉</button>
+        </div>
+      </div>
+      <div id="roomsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Compact QR Pairing Modal for Phone Remote -->
+  <div id="liveQrModal" class="hidden" onclick="if(event.target===this)toggleQrModal()" style="position:fixed;inset:0;z-index:3000;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:16px;padding:18px 20px;max-width:300px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
+      <div style="font-size:15px;font-weight:900;color:#f8fafc;margin-bottom:4px;">📱 手機掃碼即刻遙控此 Live</div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">房間碼：<strong id="qrRoomCode" style="color:#38bdf8;font-family:monospace;font-size:15px;"></strong></div>
+      <div style="background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-bottom:10px;">
+        <img id="liveQrImg" alt="Remote QR Code" width="180" height="180" style="display:block;" />
+      </div>
+      <div style="font-size:11px;color:#94a3b8;word-break:break-all;margin-bottom:10px;" id="qrUrlPreview"></div>
+      <button class="btn" id="copyRemoteBtn" onclick="copyRemoteLink()" style="width:100%;margin-bottom:6px;background:rgba(168,85,247,0.18);border-color:#a855f7;color:#f3e8ff;">🔗 複製遙控連結（給手機 Remote）</button>
+      <button class="btn" id="copyViewerLinkBtn" onclick="copyViewerLink()" style="width:100%;margin-bottom:7px;background:rgba(56,189,248,0.16);border-color:#38bdf8;color:#e0f2fe;">👥 複製同步觀看連結（多螢幕 Live）</button>
+      <button class="btn primary" onclick="toggleQrModal()" style="width:100%;">關閉</button>
+    </div>
+  </div>
 
   <!-- Dedicated Mobile Touch Remote Control Deck (shown in Remote Mode) -->
   <div id="remoteDeck">
