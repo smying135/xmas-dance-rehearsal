@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xmas Medley 5組舞者排練系統 | Stage Formation & Rehearsal Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-2: #19243d;
+      --border: #283655;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --t1: #ef4444;
+      --t2: #f97316;
+      --t3: #ec4899;
+      --t4: #06b6d4;
+      --t5: #eab308;
+      --bear: #a855f7;
+      --xmas-green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, #172542 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #dc2626, #16a34a);
+      display: grid; place-items: center; font-size: 20px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .mode-pills {
+      display: inline-flex; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 9px; padding: 3px; gap: 3px;
+    }
+    .mode-btn {
+      background: transparent; color: var(--muted); border: none;
+      padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .mode-btn.active { background: #2563eb; color: #fff; }
+    .mode-btn:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.06); }
+
+    .container {
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 12px 16px 36px;
+      display: grid;
+      gap: 14px;
+    }
+
+    /* Main Grid: Large Stage + Compact Video Sidebar */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.95fr) minmax(340px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .main-grid.theater-mode {
+      grid-template-columns: 1fr;
+    }
+    .main-grid.theater-mode #stageCanvas {
+      width: min(100%, calc(78vh * 1.6));
+      height: auto;
+      margin: 0 auto;
+    }
+    @media (max-width: 1080px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    /* Team Filter Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px;
+      background: #0e1629; border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .filter-label { font-size: 12px; color: var(--muted); margin-right: 4px; font-weight: 600; }
+    .team-chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .team-chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .team-chip.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+      transform: translateY(-1px);
+    }
+
+    /* Stage Canvas */
+    .stage-wrap {
+      position: relative;
+      background: #090f1d;
+      padding: 8px;
+    }
+    #stageCanvas {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      display: block;
+      border-radius: 10px;
+      background: #0c1426;
+    }
+
+    /* Alert / Next Cue Banner */
+    .cue-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.18), rgba(16, 185, 129, 0.12));
+      border-top: 1px solid var(--border);
+    }
+    .cue-now-tag {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.7px; color: #38bdf8;
+    }
+    .cue-now-text { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .cue-next-box {
+      text-align: right;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      min-width: 195px;
+    }
+    .cue-next-box.alert {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.18);
+      animation: pulseAlert 0.65s infinite alternate;
+    }
+    @keyframes pulseAlert {
+      from { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+      to { box-shadow: 0 0 14px 2px rgba(245,158,11,0.45); }
+    }
+    .cue-next-label { font-size: 11px; color: #fbbf24; font-weight: 700; }
+    .cue-next-val { font-size: 13px; font-weight: 700; color: #fff; }
+
+    /* Video & Lyrics Panel */
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    #ytPlayer, #localVideo {
+      width: 100%; height: 100%; border: none; display: block;
+    }
+    #localVideo { display: none; }
+    .timer-overlay {
+      display: none;
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at center, #1e293b 0%, #090f1d 100%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .timer-overlay.show { display: flex; }
+    .big-clock { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+    .song-badge {
+      margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; background: rgba(245, 158, 11, 0.2); color: #fcd34d;
+    }
+    .local-drop {
+      margin-top: 14px; font-size: 12px; color: var(--muted);
+    }
+
+    /* Controls Bar */
+    .controls {
+      padding: 12px 16px;
+      display: grid;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .timeline-wrap { display: grid; gap: 6px; }
+    .segment-bar {
+      display: flex; height: 8px; border-radius: 999px; overflow: hidden;
+      background: #1e293b; gap: 2px;
+    }
+    .seg-slice { cursor: pointer; opacity: 0.78; transition: opacity 0.15s; }
+    .seg-slice:hover, .seg-slice.active { opacity: 1; }
+    input[type="range"] {
+      width: 100%; accent-color: #38bdf8; cursor: pointer;
+    }
+    .btn-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { background: #263556; }
+    .btn.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.active-toggle { background: #059669; border-color: #10b981; color: #fff; }
+    .time-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px; font-weight: 700; color: #38bdf8;
+    }
+
+    /* Lyrics Card */
+    .lyrics-box {
+      padding: 14px 16px;
+      background: #0e1629;
+      border-top: 1px solid var(--border);
+      min-height: 132px;
+    }
+    .lyrics-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 600;
+    }
+    .lyric-line {
+      font-size: 15px; color: #94a3b8; padding: 2px 0; transition: all 0.2s;
+    }
+    .lyric-line.active {
+      color: #fff; font-weight: 700; font-size: 16.5px;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+
+    /* My Team Personal Card */
+    .personal-card {
+      margin: 12px 16px 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .personal-card { grid-template-columns: 1fr; }
+    }
+    .stat-box { background: rgba(15, 23, 42, 0.7); padding: 9px 11px; border-radius: 8px; }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
+
+    /* Tabs for Cue Sheet / Team Breakdown */
+    .tabs { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: #0f172a; }
+    .tab-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 6px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--panel-2); color: #fff; border-color: var(--border); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #1e293b; text-align: left; vertical-align: top; }
+    th { background: #0e1629; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+    tr.cue-row { cursor: pointer; transition: background 0.15s; }
+    tr.cue-row:hover { background: rgba(56, 189, 248, 0.08); }
+    tr.cue-row.active {
+      background: rgba(37, 99, 235, 0.25) !important;
+      outline: 1px solid #38bdf8;
+    }
+    .tag {
+      display: inline-block; padding: 2px 7px; border-radius: 6px;
+      font-size: 11.5px; font-weight: 700; margin: 1px 2px 1px 0; color: #fff;
+    }
+    .t1-bg { background: var(--t1); }
+    .t2-bg { background: var(--t2); }
+    .t3-bg { background: var(--t3); }
+    .t4-bg { background: var(--t4); color: #082f49; }
+    .t5-bg { background: var(--t5); color: #422006; }
+    .bear-bg { background: var(--bear); }
+
+    .team-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+      padding: 16px;
+    }
+    .team-guide-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .team-guide-card h3 {
+      font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .team-step {
+      display: grid; grid-template-columns: 76px 1fr; gap: 8px;
+      padding: 6px 0; border-bottom: 1px dashed #1e293b; font-size: 12.5px;
+    }
+    .team-step:last-child { border-bottom: none; }
+    .step-time { font-family: ui-monospace, monospace; color: #38bdf8; font-weight: 700; cursor: pointer; }
+    .step-time:hover { text-decoration: underline; }
+
+    select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .yt-note {
+      padding: 8px 14px; font-size: 12px; color: #cbd5e1;
+      background: rgba(245, 158, 11, 0.12); border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+      display: none;
+    }
+    .yt-note.show { display: block; }
+    .hidden { display: none !important; }
+    @media print {
+      header, .main-grid, .tabs { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: none; box-shadow: none; background: #fff; }
+      th, td { color: #000; border-color: #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🎄</div>
+      <div>
+        <h1>Xmas Medley 5組舞者排練系統</h1>
+        <p>Christmas Medley — TNT Dance Crew (0:00 – 2:40) · Team 1–5 + Bear 同步走位與排練工具</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="mode-pills">
+        <button class="mode-btn active" id="modeYT" onclick="setSourceMode('youtube')">YouTube 同步</button>
+        <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
+        <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
+      </div>
+      <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
+      <select id="dancerCountSelect" onchange="updateSettings()" title="每組舞者人數">
+        <option value="actual" selected>真實人數 (T1:5, T2:5, T3–5:6人)</option>
+        <option value="5">全部每組 5 位舞者 (前3後2)</option>
+        <option value="6">全部每組 6 位舞者 (前3後3)</option>
+        <option value="1">每組顯示 1 個代表點</option>
+      </select>
+      <select id="perspectiveSelect" onchange="updateSettings()" title="舞台視角">
+        <option value="audience">觀眾視角（左＝Stage Left）</option>
+        <option value="dancer">舞者鏡像視角（左右反轉）</option>
+      </select>
+      <button class="btn" onclick="window.print()">列印分組表</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="main-grid">
+      <!-- LEFT: Animated 2D Stage Map -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎭 真實禮堂舞台走位模擬（實尺 11m × 5.9m · 1 格 = 1m）</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted);">
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="showPathsCheck" checked onchange="drawStage()" /> 顯示下一步移動箭頭
+            </label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="showGridCheck" checked onchange="drawStage()" /> 顯示 1m 實尺網格
+            </label>
+            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="chimeCheck" checked /> 換段提示音
+            </label>
+            <button class="btn" id="theaterBtn" onclick="toggleTheaterMode()" style="padding:4px 10px;font-size:12px;">⛶ 全寬大舞台</button>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="filterBar">
+          <span class="filter-label">高亮我的組別：</span>
+          <button class="team-chip active" data-team="ALL" onclick="selectTeam('ALL')">全部顯示</button>
+          <button class="team-chip" data-team="T1" onclick="selectTeam('T1')"><span class="dot" style="background:var(--t1)"></span>Team 1</button>
+          <button class="team-chip" data-team="T2" onclick="selectTeam('T2')"><span class="dot" style="background:var(--t2)"></span>Team 2</button>
+          <button class="team-chip" data-team="T3" onclick="selectTeam('T3')"><span class="dot" style="background:var(--t3)"></span>Team 3</button>
+          <button class="team-chip" data-team="T4" onclick="selectTeam('T4')"><span class="dot" style="background:var(--t4)"></span>Team 4</button>
+          <button class="team-chip" data-team="T5" onclick="selectTeam('T5')"><span class="dot" style="background:var(--t5)"></span>Team 5</button>
+          <button class="team-chip" data-team="BEAR" onclick="selectTeam('BEAR')"><span class="dot" style="background:var(--bear)"></span>Bear 🐻</button>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="stageCanvas" width="1440" height="900"></canvas>
+        </div>
+
+        <div class="cue-strip">
+          <div>
+            <div class="cue-now-tag" id="cueSongTag">INTRO · 0:00 – 0:20</div>
+            <div class="cue-now-text" id="cueNowText">Wave hello and walk into position</div>
+          </div>
+          <div class="cue-next-box" id="cueNextBox">
+            <div class="cue-next-label" id="cueNextTimer">下一段倒數 20.0s</div>
+            <div class="cue-next-val" id="cueNextTitle">0:21 Team 1 上場</div>
+          </div>
+        </div>
+
+        <div class="personal-card" id="personalCard">
+          <div class="stat-box">
+            <div class="stat-label" id="statWhoLabel">舞台主秀 (On Stage)</div>
+            <div class="stat-val" id="statNowAction">全員揮手進場站位</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">目前位置 / 姿勢</div>
+            <div class="stat-val" id="statZoneState">Stage Left / Right 進場</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">下一個走位提醒</div>
+            <div class="stat-val" id="statNextCue">0:21 Team 1 中間、Team 2/4 左、Team 3/5 右</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Video Player, Controls, Lyrics -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎬 參考編舞影片 &amp; 歌詞同步</div>
+          <a href="https://youtu.be/aOjgZavjXkU" target="_blank" style="font-size:12px;color:#38bdf8;text-decoration:none;">在 YouTube 開啟 ↗</a>
+        </div>
+        <div class="yt-note" id="ytNote">
+          💡 若直接雙擊開啟 <code>file://</code> 導致 YouTube 禁止內嵌播放，請執行資料夾內的 <code>start_server.sh</code> 用 <code>http://localhost:8080</code> 開啟，或點上方「純計時模擬」／「載入本機影片」。
+        </div>
+        <div class="video-box">
+          <div id="ytPlayer"></div>
+          <video id="localVideo" controls playsinline></video>
+          <div class="timer-overlay" id="timerOverlay">
+            <div style="font-size:13px;color:var(--muted);font-weight:700;letter-spacing:1px;">REHEARSAL TIMER MODE</div>
+            <div class="big-clock" id="bigClock">0:00.0</div>
+            <div class="song-badge" id="timerSongBadge">Intro — Wave Hello</div>
+            <div class="local-drop">
+              可直接使用下方播放／倍速／單段循環來練習走位，或按上方「載入本機影片/音樂」匯入 MP4/MP3 同步！
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="timeline-wrap">
+            <div class="segment-bar" id="segmentBar"></div>
+            <input type="range" id="seekSlider" min="0" max="160" step="0.1" value="0" oninput="onSeekInput(this.value)" />
+          </div>
+          <div class="btn-row">
+            <div class="btn-group">
+              <button class="btn primary" id="playPauseBtn" onclick="togglePlay()">▶ 播放</button>
+              <button class="btn" onclick="jumpTo(0)">⏮ 重頭</button>
+              <button class="btn" onclick="stepSection(-1)">⏪ 上一段</button>
+              <button class="btn" onclick="stepSection(1)">⏩ 下一段</button>
+              <button class="btn" id="loopBtn" onclick="toggleLoop()">🔁 單段循環：關</button>
+            </div>
+            <div class="btn-group">
+              <select id="speedSelect" onchange="setSpeed(this.value)">
+                <option value="0.5">0.5x 慢速練走位</option>
+                <option value="0.75">0.75x 練習速</option>
+                <option value="1" selected>1.0x 原速</option>
+                <option value="1.25">1.25x 加速</option>
+              </select>
+              <span class="time-readout" id="timeReadout">0:00 / 2:40</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lyrics-box">
+          <div class="lyrics-header">
+            <span>🎤 同步歌詞 &amp; 動作口令</span>
+            <span id="sectionTimeLabel">0:00 – 0:20</span>
+          </div>
+          <div id="lyricsLines"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: Full Cue Sheet & Per-Team Breakdown -->
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabCue" onclick="switchTab('cue')">📋 完整總表 (點擊跳轉時間)</button>
+        <button class="tab-btn" id="tabTeams" onclick="switchTab('teams')">👥 各組專屬排練攻略 (Team 1–5 &amp; Bear)</button>
+      </div>
+
+      <div id="cueTableWrap" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:92px;">時間</th>
+              <th style="width:140px;">曲目段落</th>
+              <th style="width:130px;">Stage Left (左)</th>
+              <th>Audience / On Stage (中)</th>
+              <th style="width:130px;">Stage Right (右)</th>
+              <th>歌詞 / 口令</th>
+            </tr>
+          </thead>
+          <tbody id="cueTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="teamGuidesWrap" class="team-cards-grid hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // MASTER CHOREOGRAPHY DATA (100% synced with uploaded Cue Sheet)
+    // =========================================================================
+    const TOTAL_DURATION = 160; // 2:40
+    const TEAM_META = {
+      T1: { name: "Team 1", short: "T1", color: "#ef4444", bg: "t1-bg" },
+      T2: { name: "Team 2", short: "T2", color: "#f97316", bg: "t2-bg" },
+      T3: { name: "Team 3", short: "T3", color: "#ec4899", bg: "t3-bg" },
+      T4: { name: "Team 4", short: "T4", color: "#06b6d4", bg: "t4-bg" },
+      T5: { name: "Team 5", short: "T5", color: "#eab308", bg: "t5-bg" },
+      BEAR: { name: "Bear 🐻", short: "🐻", color: "#a855f7", bg: "bear-bg" }
+    };
+
+    // Real-World School Hall Stage Metric Coordinates:
+    // x in [0, 11.0] meters (0=Far Left Stairs, 2.0=Left Proscenium Wall, 5.5=Dead Center, 9.0=Right Proscenium Wall, 11.0=Far Right Stairs)
+    // y in [0, 5.9] meters  (0=Blue Back Curtain, 0..1.3=Gray Risers, 3.4=Red Curtain/Proscenium Line, 3.4..5.9=11m Front Apron, 5.9=Audience Lip)
+    // status: 'active' | 'standby' | 'down' | 'freestyle' | 'turnR' | 'turnL' | 'pose' | 'backstage' | 'walk'
+    const STAGE_W_M = 11.0;
+    const STAGE_D_M = 5.9;
+    const INNER_X0_M = 2.0;   // 7m opening: x = 2.0m .. 9.0m
+    const INNER_X1_M = 9.0;
+    const APRON_Y_M  = 3.4;   // Inner depth = 3.4m; Front apron depth = 2.5m (3.4..5.9)
+    const RISER_D_M  = 1.25;  // Low gray risers at back of inner stage
+
+    const SECTIONS = [
+      {
+        id: 0, start: 0, end: 21, timeLabel: "0:00–0:20",
+        song: "Intro", color: "#64748b",
+        stageLeftText: "🟢 Team 2, 4 (左綠圈待命)", onStageText: "Intro - Team 1 Wave hello & walk to center (T2–5 & Bear 綠圈待命)", stageRightText: "🟢 Team 3, 5, Bear (右綠圈待命)",
+        summary: "開場：Team 1 揮手走進台口正中；Team 2, 3, 4, 5 與 Bear 全數於綠圈後台待命",
+        lyrics: [
+          "👋 Intro — Wave hello to the audience!",
+          "🚶 Team 1 walks to center stage",
+          "🟢 Team 2, 4 (Left Green Zone) · Team 3, 5 & Bear (Right Green Zone) Stand by"
+        ],
+        pos: {
+          T1:   { x: 5.50, y: 3.60, status: "walk",      zone: "台口正中 (5.5m)",         note: "揮手進場站定 7m 台口正中" },
+          T2:   { x: 1.05, y: 1.68, status: "standby",   zone: "🟢 左綠圈待命區 (上)",    note: "開場已在左綠圈待命（0:36 直接步出中場）" },
+          T3:   { x: 9.95, y: 1.72, status: "standby",   zone: "🟢 右綠圈待命區 (中)",    note: "開場已在右綠圈待命（0:50 直接步出）" },
+          T4:   { x: 1.05, y: 2.72, status: "standby",   zone: "🟢 左綠圈待命區 (下)",    note: "開場已在左綠圈待命（0:50 直接步出）" },
+          T5:   { x: 9.95, y: 2.72, status: "standby",   zone: "🟢 右綠圈待命區 (下)",    note: "開場已在右綠圈待命（0:50 直接步出）" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "全程留守台側待命，最後 2:22 壓軸才出場！" }
+        }
+      },
+      {
+        id: 1, start: 21, end: 36, timeLabel: "0:21–0:35",
+        song: "Last Christmas (1)", color: "#22c55e",
+        stageLeftText: "🟢 Team 2, 4 (左綠圈)", onStageText: "Team 1", stageRightText: "🟢 Team 3, 5, Bear (右綠圈)",
+        summary: "Team 1 中場主秀 · Team 2, 4 喺左綠圈、Team 3, 5, Bear 喺右綠圈待命",
+        lyrics: [
+          "Last Christmas, I gave you my heart",
+          "But the very next day you gave it away",
+          "This year, to save me from tears",
+          "I'll give it to someone special"
+        ],
+        pos: {
+          T1:   { x: 5.50, y: 3.55, status: "active",    zone: "On Stage 正中主秀",      note: "台口正中主跳 Last Christmas 第1段！" },
+          T2:   { x: 1.05, y: 1.68, status: "standby",   zone: "🟢 左綠圈待命 (0:36出)", note: "左後台綠圈待命，0:36 直接由幕後步出中場" },
+          T3:   { x: 9.95, y: 1.72, status: "standby",   zone: "🟢 右綠圈待命區",        note: "右後台綠圈隱身待命" },
+          T4:   { x: 1.05, y: 2.72, status: "standby",   zone: "🟢 左綠圈待命區",        note: "左後台綠圈隱身待命" },
+          T5:   { x: 9.95, y: 2.72, status: "standby",   zone: "🟢 右綠圈待命區",        note: "右後台綠圈隱身待命" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "留守台側待命（最後 2:22 才出場）" }
+        }
+      },
+      {
+        id: 2, start: 36, end: 50, timeLabel: "0:36–0:50",
+        song: "Last Christmas (2)", color: "#fb923c",
+        stageLeftText: "🟢 Team 1, 4 (左綠圈)", onStageText: "Team 2", stageRightText: "🟢 Team 3, 5, Bear (右綠圈)",
+        summary: "Team 2 由左綠圈步出主秀 · Team 1 退入左綠圈待命",
+        lyrics: [
+          "Last Christmas, I gave you my heart",
+          "But the very next day you gave it away",
+          "This year, to save me from tears",
+          "I'll give it to someone special"
+        ],
+        pos: {
+          T1:   { x: 1.05, y: 1.68, status: "standby",   zone: "🟢 退入左綠圈待命",      note: "退入左後台綠圈（0:50 步出站 ① 位）" },
+          T2:   { x: 5.50, y: 3.55, status: "active",    zone: "On Stage 正中主秀",      note: "由左綠圈走出正中主跳 Last Christmas 第2段！" },
+          T3:   { x: 9.95, y: 1.72, status: "standby",   zone: "🟢 右綠圈準備 (0:50出)", note: "0:50 由右綠圈步出站 ③ 前中主跳位！" },
+          T4:   { x: 1.05, y: 2.72, status: "standby",   zone: "🟢 左綠圈準備 (0:50出)", note: "0:50 由左綠圈步出站 ④ 後中位！" },
+          T5:   { x: 9.95, y: 2.72, status: "standby",   zone: "🟢 右綠圈準備 (0:50出)", note: "0:50 由右綠圈步出站 ⑤ 前右位！" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "留守台側待命（最後壓軸才出場）" }
+        }
+      },
+      {
+        id: 3, start: 50, end: 56, timeLabel: "0:50–0:55",
+        song: "Transition", color: "#818cf8",
+        stageLeftText: "(進 7m 主台)", onStageText: "③T3 + ④T4 上台就站位 · ①T1, ②T2, ⑤T5 進位準備蹲下 (Down)", stageRightText: "(進 7m 主台)",
+        summary: "5 秒換位進 7m×6m 交錯陣：③T3・④T4 就中位，①T1・②T2・⑤T5 就位準備蹲下",
+        lyrics: [
+          "⚡ Transition (5 seconds) into 11m full-stage formation!",
+          "③ Team 3 + ④ Team 4 move to center standing position",
+          "① Team 1 (Left Wing), ② Team 2, ⑤ Team 5 (Right Wing) get ready to crouch DOWN"
+        ],
+        pos: {
+          T1:   { x: 1.15, y: 4.45, status: "walk",      zone: "① 前台左翼 (0–2m)",      note: "① 用盡 11m！移至前台左翼（準備 0:56 蹲下）" },
+          T2:   { x: 3.15, y: 2.35, status: "walk",      zone: "② 內台後左 (3.15m)",     note: "② 由中場退至內台後左（準備 0:56 蹲下）" },
+          T3:   { x: 5.10, y: 4.35, status: "walk",      zone: "③ 前中站立定位",          note: "③ 由右綠圈進前中位，0:56 率先開跳！" },
+          T4:   { x: 5.85, y: 2.25, status: "walk",      zone: "④ 內台後中 (0:56先蹲)",  note: "④ 由左綠圈進內台後中，0:56 先蹲等 1:03 起身" },
+          T5:   { x: 9.85, y: 4.45, status: "walk",      zone: "⑤ 前台右翼 (9–11m)",     note: "⑤ 用盡 11m！移至前台右翼（準備 0:56 蹲下）" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "全程留守台側待命（最後 2:22 才出場）" }
+        }
+      },
+      {
+        id: 4, start: 56, end: 63, timeLabel: "0:56–1:02",
+        song: "All I Want (Part 1)", color: "#f472b6",
+        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 主跳 · ④T4 蹲下 · ②T2 後左蹲下 (用盡 11m!)", stageRightText: "⑤ Team 5 蹲下 (右前翼)",
+        summary: "用盡 11m！③ Team 3 中場主跳，④T4 與 ①T1(左翼)・②T2・⑤T5(右翼) 蹲下",
+        lyrics: [
+          "I don't want a lot for Christmas",
+          "There is just one thing I need"
+        ],
+        pos: {
+          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼 2m 區低蹲（空間超鬆動！）" },
+          T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左低蹲（持續至 1:30）" },
+          T3:   { x: 5.10, y: 4.35, status: "active",    zone: "③ 前中站立主跳!",       note: "③ 中央超大空間率先開跳 All I Want!" },
+          T4:   { x: 5.85, y: 2.25, status: "down",      zone: "④ 內台後中蹲下 Down",  note: "④ 維持低蹲，1:03 準時彈起加入合跳！" },
+          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",  note: "⑤ 前台右翼 2m 區低蹲（1:30 彈起衝中場）" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "留守台側待命" }
+        }
+      },
+      {
+        id: 5, start: 63, end: 72, timeLabel: "1:03–1:11",
+        song: "All I Want (Part 2)", color: "#22d3ee",
+        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 + ④Team 4 合跳 · ②T2 後左蹲下 (用盡 11m!)", stageRightText: "⑤ Team 5 蹲下 (右前翼)",
+        summary: "用盡 11m！③T3 + ④T4 中央寬敞合跳，①T1(左翼)・②T2・⑤T5(右翼) 持續蹲下",
+        lyrics: [
+          "I don't care about the presents",
+          "Underneath the Christmas tree"
+        ],
+        pos: {
+          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼持續低蹲" },
+          T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左持續低蹲" },
+          T3:   { x: 5.10, y: 4.35, status: "active",    zone: "③ 前中合跳!",          note: "③ 與 Team 4 並肩合跳（左右空間超寬！）" },
+          T4:   { x: 5.85, y: 2.25, status: "active",    zone: "④ 後中起身加入!",       note: "④ 準時彈起加入與 Team 3 合跳！" },
+          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",  note: "⑤ 前台右翼持續低蹲" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "持續留守台側待命（壓軸才出場）" }
+        }
+      },
+      {
+        id: 6, start: 72, end: 90, timeLabel: "1:12–1:30",
+        song: "All I Want (Part 3)", color: "#a5b4fc",
+        stageLeftText: "① Team 1 蹲下 (左前翼)", onStageText: "③Team 3 + ④Team 4 主跳 · ②T2 蹲下 (Bear 留守台側待命)", stageRightText: "⑤ Team 5 蹲下 + Bear 台側",
+        summary: "用盡 11m！③T3・④T4 中央主跳，①T1(左翼)・②T2・⑤T5(右翼) 蹲下，Bear 留守台側",
+        lyrics: [
+          "I just want you for my own",
+          "More than you could ever know",
+          "Make my wish come true",
+          "All I want for Christmas is you"
+        ],
+        pos: {
+          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① 前台左翼蹲下 Down",  note: "① 前台左翼低蹲（1:30 移內左續蹲）" },
+          T2:   { x: 3.15, y: 2.35, status: "down",      zone: "② 內台後左蹲下 Down",  note: "② 內台後左低蹲（1:30 移內右續蹲）" },
+          T3:   { x: 5.10, y: 4.35, status: "active",    zone: "③ 前中主跳!",          note: "③ 主台前排正中主跳（1:30 退前台左翼蹲下）" },
+          T4:   { x: 5.85, y: 2.25, status: "active",    zone: "④ 內台後中主跳!",      note: "④ 內台後排正中主跳（1:30 退前台右翼蹲下）" },
+          T5:   { x: 9.85, y: 4.45, status: "down",      zone: "⑤ 前台右翼蹲下 Down",  note: "⑤ 前台右翼蹲下蓄力，1:30 衝中場 Solo！" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "保持隱身於台側綠圈待命，最後壓軸才出場！" }
+        }
+      },
+      {
+        id: 7, start: 90, end: 118, timeLabel: "1:30–1:58",
+        song: "Jingle Bell Rock", color: "#facc15",
+        stageLeftText: "Team 3 前左翼 + T1 內左蹲下", onStageText: "Team 5 站立主秀 (Solo 28秒!) · T1–4 展開 11m 兩側蹲下", stageRightText: "Team 4 前右翼 + T2 內右蹲下",
+        summary: "用盡 11m！Team 5 正中獨秀 28 秒，T3(前左翼)・T1(內左) 與 T4(前右翼)・T2(內右) 蹲下",
+        lyrics: [
+          "Jingle bell, jingle bell, jingle bell rock",
+          "Jingle bells swing and jingle bells ring",
+          "Snowing and blowing up bushels of fun",
+          "Now the jingle hop has begun",
+          "Jingle bell, jingle bell, jingle bell rock",
+          "Jingle bells chime in jingle bell time",
+          "Dancing and prancing in Jingle Bell Square",
+          "In the frosty air"
+        ],
+        pos: {
+          T1:   { x: 3.05, y: 2.35, status: "down",      zone: "內台左側蹲下 Down",    note: "內台左側低蹲，2:00 直接起身走出來 Freestyle！" },
+          T2:   { x: 7.95, y: 2.35, status: "down",      zone: "內台右側蹲下 Down",    note: "內台右側低蹲，2:00 直接起身走出來 Freestyle！" },
+          T3:   { x: 1.15, y: 4.45, status: "down",      zone: "前台左翼蹲下 Down",    note: "佔盡前台左翼 2m 蹲下（2:11 出場 Freestyle）" },
+          T4:   { x: 9.85, y: 4.45, status: "down",      zone: "前台右翼蹲下 Down",    note: "佔盡前台右翼 2m 蹲下（2:11 出場 Freestyle）" },
+          T5:   { x: 5.50, y: 3.55, status: "active",    zone: "On Stage 主秀 (28秒!)", note: "獨佔中央 5m 超寬空間主跳 Jingle Bell Rock!" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "持續留守台側綠圈待命（最後 2:22 才出場）" }
+        }
+      },
+      {
+        id: 8, start: 118, end: 120, timeLabel: "1:58–2:00",
+        song: "Transition", color: "#94a3b8",
+        stageLeftText: "Team 3 (前台左翼)", onStageText: "Team 5 前中蹲下 · T1+2 起身進場 (Bear 仍留台側)", stageRightText: "Team 4 (前台右翼)",
+        summary: "2 秒急換場：T5 前中低蹲、T1+T2 進場、T3/T4 守左右前翼（Bear 仍留台側）",
+        lyrics: [
+          "⚡ 2-second transition into Santa Claus Is Coming to Town!",
+          "Team 5 Down on front apron · Team 1 & 2 ready!"
+        ],
+        pos: {
+          T1:   { x: 3.60, y: 2.75, status: "walk",      zone: "起身步出中左",          note: "由內台左側起身邁步準備 Freestyle" },
+          T2:   { x: 7.40, y: 2.75, status: "walk",      zone: "起身步出中右",          note: "由內台右側起身邁步準備 Freestyle" },
+          T3:   { x: 1.15, y: 4.45, status: "down",      zone: "前台左翼預備",          note: "留守前台左翼（2:11 起身出場）" },
+          T4:   { x: 9.85, y: 4.45, status: "down",      zone: "前台右翼預備",          note: "留守前台右翼（2:11 起身出場）" },
+          T5:   { x: 5.50, y: 4.65, status: "down",      zone: "前舞台中央低蹲",        note: "移至前舞台中央蹲低讓出內台視線" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "繼續留守台側待命，等 2:22 開路壓軸出場！" }
+        }
+      },
+      {
+        id: 9, start: 120, end: 131, timeLabel: "2:00–2:10",
+        song: "Santa Claus (Part 1)", color: "#38bdf8",
+        stageLeftText: "Team 3 (前台左翼)", onStageText: "Team 1+2 內台 Freestyle · Team 5 前中蹲下 (Bear 留守台側)", stageRightText: "Team 4 (前台右翼)",
+        summary: "用盡 11m！T1+T2 內台 Freestyle，T5 前中蹲下，T3/T4 分守前台左右翼",
+        lyrics: [
+          "You better watch out",
+          "You better not cry",
+          "You better not pout",
+          "I'm telling you why",
+          "Santa Claus is coming to town"
+        ],
+        pos: {
+          T1:   { x: 4.05, y: 2.80, status: "freestyle", zone: "內台中左 Freestyle!",   note: "善用 7m 內舞台自由互動！" },
+          T2:   { x: 6.95, y: 2.80, status: "freestyle", zone: "內台中右 Freestyle!",   note: "善用 7m 內舞台自由互動！" },
+          T3:   { x: 1.15, y: 4.45, status: "standby",   zone: "前台左翼 (2:11出!)",    note: "站穩前台左翼，準備 2:11 步入 Freestyle！" },
+          T4:   { x: 9.85, y: 4.45, status: "standby",   zone: "前台右翼 (2:11出!)",    note: "站穩前台右翼，準備 2:11 步入 Freestyle！" },
+          T5:   { x: 5.50, y: 4.65, status: "down",      zone: "前舞台正中蹲下",        note: "持續於前舞台低蹲當前景" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",      note: "留守台側綠圈，蓄勢等 2:22 驚喜登場！" }
+        }
+      },
+      {
+        id: 10, start: 131, end: 142, timeLabel: "2:11–2:21",
+        song: "Santa Claus (Part 2)", color: "#60a5fa",
+        stageLeftText: "Team 1 前左翼蹲下", onStageText: "Team 3+4 內台 Freestyle · T1(左翼), T5(中), T2(右翼) 蹲下", stageRightText: "Team 2 前右翼蹲下",
+        summary: "用盡 11m！T3+T4 內台 Freestyle，T1(左翼)・T5(正中)・T2(右翼) 蹲下，Bear 預備登場",
+        lyrics: [
+          "He sees you when you're sleeping",
+          "He knows when you're awake",
+          "He knows if you've been bad or good",
+          "So be good for goodness sake"
+        ],
+        pos: {
+          T1:   { x: 1.35, y: 4.55, status: "down",      zone: "前台左翼蹲下 Down",    note: "展開至前台左翼低蹲（用盡 11m 唔擠迫！）" },
+          T2:   { x: 9.65, y: 4.55, status: "down",      zone: "前台右翼蹲下 Down",    note: "展開至前台右翼低蹲（用盡 11m 唔擠迫！）" },
+          T3:   { x: 4.05, y: 2.75, status: "freestyle", zone: "內台中左 Freestyle!",   note: "由前台左翼步入內台 Freestyle！" },
+          T4:   { x: 6.95, y: 2.75, status: "freestyle", zone: "內台中右 Freestyle!",   note: "由前台右翼步入內台 Freestyle！" },
+          T5:   { x: 5.50, y: 4.65, status: "down",      zone: "前舞台正中蹲下",        note: "持續低蹲，2:22 起身往內台左後開路！" },
+          BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈預備登場!",    note: "最後倒數！2:22 全員開路即刻驚喜步出！" }
+        }
+      },
+      {
+        id: 11, start: 142, end: 148, timeLabel: "2:22–2:28",
+        song: "Road for the Bear", color: "#c084fc",
+        stageLeftText: "T3 前左翼 + T1 中左", onStageText: "28 人展開全寬 11m 開路！Bear 由台側驚喜步出至大道起點！", stageRightText: "T4 前右翼 + T2 中右",
+        summary: "用盡 11m！28 人左右開出 2.2m 星光大道，Bear 由右側綠圈壓軸驚喜登場！",
+        lyrics: [
+          "Oh, you better watch out",
+          "You better not cry",
+          "You better not pout",
+          "I'm telling you why"
+        ],
+        pos: {
+          T1:   { x: 3.30, y: 3.65, status: "walk",      zone: "大道中左 (3.3m)",       note: "起身站大道中左，清出 2.2m 中道！" },
+          T2:   { x: 7.70, y: 3.65, status: "walk",      zone: "大道中右 (7.7m)",       note: "起身站大道中右，清出 2.2m 中道！" },
+          T3:   { x: 1.15, y: 4.55, status: "walk",      zone: "前台左翼 (1.15m)",      note: "拉滿前台左翼 2m 空間（全員鬆動自轉）" },
+          T4:   { x: 9.85, y: 4.55, status: "walk",      zone: "前台右翼 (9.85m)",      note: "拉滿前台右翼 2m 空間（全員鬆動自轉）" },
+          T5:   { x: 3.25, y: 2.05, status: "walk",      zone: "內台左後方 (3.25m)",    note: "起身退至內台左後讓出中道（2:32 補後中）" },
+          BEAR: { x: 5.50, y: 0.85, status: "active",    zone: "🐻 壓軸驚喜登場!",       note: "由台側綠圈壓軸登場至中央大道起點，2:28 直衝前排！" }
+        }
+      },
+      {
+        id: 12, start: 148, end: 152, timeLabel: "2:28–2:32",
+        song: "Finale — Turn Right + Bear Walk", color: "#ef4444",
+        stageLeftText: "T3 左翼 + T1 中左", onStageText: "雙手高舉過頭向右自轉 · Bear 沿 2.2m 中道直走前排！", stageRightText: "T4 右翼 + T2 中右",
+        summary: "28 人用盡 11m 寬度高舉雙手右轉，Bear 沿正中大道向前走！",
+        lyrics: [
+          "Santa Claus is coming to town",
+          "↻ Everyone: Self turn RIGHT with hands UP overhead!",
+          "🐻 Bear walks down the 2.2m center road to the front!"
+        ],
+        pos: {
+          T1:   { x: 3.30, y: 3.65, status: "turnR",     zone: "高舉雙手右轉 ↻",        note: "雙手高舉過頭向右自轉" },
+          T2:   { x: 7.70, y: 3.65, status: "turnR",     zone: "高舉雙手右轉 ↻",        note: "雙手高舉過頭向右自轉" },
+          T3:   { x: 1.15, y: 4.55, status: "turnR",     zone: "前左翼右轉 ↻",          note: "前台左翼高舉雙手向右自轉（距邊 0.5m）" },
+          T4:   { x: 9.85, y: 4.55, status: "turnR",     zone: "前右翼右轉 ↻",          note: "前台右翼高舉雙手向右自轉（距邊 0.5m）" },
+          T5:   { x: 3.25, y: 2.05, status: "turnR",     zone: "高舉雙手右轉 ↻",        note: "內台左後高舉雙手向右自轉" },
+          BEAR: { x: 5.50, y: 3.10, status: "active",    zone: "跨過台口前進中 ↓",       note: "沿正中大道大步走出紅幕！" }
+        }
+      },
+      {
+        id: 13, start: 152, end: 156, timeLabel: "2:32–2:36",
+        song: "Finale — Turn Left", color: "#f59e0b",
+        stageLeftText: "T3 左翼 + T1 中左", onStageText: "雙手高舉向左自轉 · Bear 抵前排 C 位 · T5 補後中位", stageRightText: "T4 右翼 + T2 中右",
+        summary: "全員舉手向左自轉 · Bear 抵達前舞台 C 位，T5 補滿後中位！",
+        lyrics: [
+          "Santa Claus is coming to town",
+          "↺ Everyone: Self turn LEFT with hands UP overhead!",
+          "🐻 Bear arrives at front apron center!"
+        ],
+        pos: {
+          T1:   { x: 3.30, y: 3.65, status: "turnL",     zone: "高舉雙手左轉 ↺",        note: "雙手高舉過頭向左自轉！" },
+          T2:   { x: 7.70, y: 3.65, status: "turnL",     zone: "高舉雙手左轉 ↺",        note: "雙手高舉過頭向左自轉！" },
+          T3:   { x: 1.15, y: 4.55, status: "turnL",     zone: "前左翼左轉 ↺",          note: "前台左翼高舉雙手向左自轉！" },
+          T4:   { x: 9.85, y: 4.55, status: "turnL",     zone: "前右翼左轉 ↺",          note: "前台右翼高舉雙手向左自轉！" },
+          T5:   { x: 5.50, y: 2.05, status: "turnL",     zone: "補位後中左轉 ↺",        note: "等 Bear 過台口後順勢補滿內台後中 C 位！" },
+          BEAR: { x: 5.50, y: 4.65, status: "active",    zone: "前舞台正中 C 位!",       note: "抵達前舞台中央（距台邊留 1m 安全距）" }
+        }
+      },
+      {
+        id: 14, start: 156, end: 160, timeLabel: "2:36–2:40",
+        song: "Ending Pose!", color: "#10b981",
+        stageLeftText: "T3 左翼 + T1 中左", onStageText: "Ending Pose + Merry Christmas! (用盡 11m 滿版大陣容)", stageRightText: "T4 右翼 + T2 中右",
+        summary: "28 人＋Bear 用盡 11m 禮堂全寬定格 Ending Pose + Merry Christmas!",
+        lyrics: [
+          "Santa Claus is coming to town!",
+          "✨ ENDING POSE + MERRY CHRISTMAS! 🎄🎉"
+        ],
+        pos: {
+          T1:   { x: 3.30, y: 3.65, status: "pose",      zone: "Ending Pose ✨",        note: "定格 + Merry Christmas!" },
+          T2:   { x: 7.70, y: 3.65, status: "pose",      zone: "Ending Pose ✨",        note: "定格 + Merry Christmas!" },
+          T3:   { x: 1.15, y: 4.55, status: "pose",      zone: "前左翼 Pose ✨",        note: "前台左翼定格 + Merry Christmas!" },
+          T4:   { x: 9.85, y: 4.55, status: "pose",      zone: "前右翼 Pose ✨",        note: "前台右翼定格 + Merry Christmas!" },
+          T5:   { x: 5.50, y: 2.15, status: "pose",      zone: "後中地台前 Pose ✨",     note: "站內台正中補滿大合照畫面！" },
+          BEAR: { x: 5.50, y: 4.65, status: "pose",      zone: "C 位 Ending Pose 🐻✨",  note: "前舞台正中 C 位定格 + Merry Christmas!" }
+        }
+      }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let sourceMode = "youtube"; // 'youtube' | 'local' | 'timer'
+    let ytPlayer = null;
+    let ytReady = false;
+    let isPlaying = false;
+    let currentTime = 0;
+    let playbackRate = 1.0;
+    let loopSection = false;
+    let selectedTeam = "ALL";
+    let dancerMode = "actual"; // 'actual' | '5' | '6' | '1'
+    const ACTUAL_TEAM_COUNTS = { T1: 5, T2: 5, T3: 6, T4: 6, T5: 6, BEAR: 1 };
+    function getTeamDancerCount(k) {
+      if (k === "BEAR") return 1;
+      if (dancerMode === "actual") return ACTUAL_TEAM_COUNTS[k] || 6;
+      return parseInt(dancerMode, 10) || 6;
+    }
+    let perspective = "audience"; // 'audience' | 'dancer'
+    let lastSectionId = -1;
+    let lastFrameTs = performance.now();
+    let audioCtx = null;
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Pre-generate gentle snowflakes
+    const snowflakes = Array.from({ length: 36 }, (_, i) => ({
+      x: Math.random() * 1440,
+      y: Math.random() * 900,
+      r: 1.8 + Math.random() * 2.8,
+      vy: 14 + Math.random() * 22,
+      vx: -8 + Math.random() * 16,
+      alpha: 0.15 + Math.random() * 0.35
+    }));
+
+    // =========================================================================
+    // YOUTUBE IFRAME API
+    // =========================================================================
+    if (window.location.protocol === "file:") {
+      document.getElementById("ytNote").classList.add("show");
+    }
+    const ytScript = document.createElement("script");
+    ytScript.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(ytScript);
+
+    window.onYouTubeIframeAPIReady = function () {
+      ytPlayer = new YT.Player("ytPlayer", {
+        videoId: "aOjgZavjXkU",
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+        events: {
+          onReady: () => { ytReady = true; },
+          onStateChange: (e) => {
+            if (sourceMode !== "youtube") return;
+            isPlaying = (e.data === YT.PlayerState.PLAYING);
+            updatePlayBtn();
+          },
+          onError: () => {
+            document.getElementById("ytNote").classList.add("show");
+          }
+        }
+      });
+    };
+
+    // =========================================================================
+    // CHIME AUDIO (Web Audio API — zero external assets)
+    // =========================================================================
+    function playChime() {
+      if (!document.getElementById("chimeCheck").checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.11);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // SOURCE & PLAYBACK CONTROLS
+    // =========================================================================
+    function setSourceMode(mode) {
+      pausePlayback();
+      sourceMode = mode;
+      document.getElementById("modeYT").classList.toggle("active", mode === "youtube");
+      document.getElementById("modeLocal").classList.toggle("active", mode === "local");
+      document.getElementById("modeTimer").classList.toggle("active", mode === "timer");
+
+      const ytEl = document.getElementById("ytPlayer");
+      const localEl = document.getElementById("localVideo");
+      const timerEl = document.getElementById("timerOverlay");
+
+      ytEl.style.display = mode === "youtube" ? "block" : "none";
+      localEl.style.display = mode === "local" ? "block" : "none";
+      timerEl.classList.toggle("show", mode === "timer");
+
+      if (mode === "local" && !localEl.src) {
+        document.getElementById("fileInput").click();
+      }
+    }
+
+    function loadLocalFile(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const localEl = document.getElementById("localVideo");
+      localEl.src = URL.createObjectURL(file);
+      localEl.playbackRate = playbackRate;
+      localEl.onplay = () => { if (sourceMode === "local") { isPlaying = true; updatePlayBtn(); } };
+      localEl.onpause = () => { if (sourceMode === "local") { isPlaying = false; updatePlayBtn(); } };
+      setSourceMode("local");
+    }
+
+    function togglePlay() {
+      if (isPlaying) pausePlayback();
+      else startPlayback();
+    }
+
+    function startPlayback() {
+      if (sourceMode === "youtube" && ytReady && ytPlayer && ytPlayer.playVideo) {
+        ytPlayer.setPlaybackRate(playbackRate);
+        ytPlayer.playVideo();
+        isPlaying = true;
+      } else if (sourceMode === "local") {
+        const v = document.getElementById("localVideo");
+        if (!v.src) { document.getElementById("fileInput").click(); return; }
+        v.playbackRate = playbackRate;
+        v.play();
+        isPlaying = true;
+      } else {
+        if (currentTime >= TOTAL_DURATION) currentTime = 0;
+        isPlaying = true;
+      }
+      updatePlayBtn();
+    }
+
+    function pausePlayback() {
+      if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
+        try { ytPlayer.pauseVideo(); } catch (e) {}
+      }
+      const v = document.getElementById("localVideo");
+      if (v && !v.paused) v.pause();
+      isPlaying = false;
+      updatePlayBtn();
+    }
+
+    function updatePlayBtn() {
+      document.getElementById("playPauseBtn").textContent = isPlaying ? "⏸ 暫停" : "▶ 播放";
+    }
+
+    function jumpTo(sec) {
+      currentTime = Math.max(0, Math.min(TOTAL_DURATION, sec));
+      if (sourceMode === "youtube" && ytReady && ytPlayer && ytPlayer.seekTo) {
+        ytPlayer.seekTo(currentTime, true);
+      } else if (sourceMode === "local") {
+        const v = document.getElementById("localVideo");
+        if (v.src) v.currentTime = currentTime;
+      }
+      syncUI(true);
+    }
+
+    function onSeekInput(val) {
+      jumpTo(parseFloat(val));
+    }
+
+    function setSpeed(val) {
+      playbackRate = parseFloat(val);
+      if (ytReady && ytPlayer && ytPlayer.setPlaybackRate) {
+        try { ytPlayer.setPlaybackRate(playbackRate); } catch (e) {}
+      }
+      const v = document.getElementById("localVideo");
+      if (v) v.playbackRate = playbackRate;
+    }
+
+    function toggleLoop() {
+      loopSection = !loopSection;
+      const btn = document.getElementById("loopBtn");
+      btn.textContent = loopSection ? "🔁 單段循環：開" : "🔁 單段循環：關";
+      btn.classList.toggle("active-toggle", loopSection);
+    }
+
+    function stepSection(dir) {
+      const idx = getSectionIndex(currentTime);
+      const nextIdx = Math.max(0, Math.min(SECTIONS.length - 1, idx + dir));
+      jumpTo(SECTIONS[nextIdx].start);
+    }
+
+    function selectTeam(teamKey) {
+      selectedTeam = teamKey;
+      document.querySelectorAll(".team-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.team === teamKey);
+      });
+      syncUI(true);
+    }
+
+    function updateSettings() {
+      dancerMode = document.getElementById("dancerCountSelect").value;
+      perspective = document.getElementById("perspectiveSelect").value;
+      drawStage();
+    }
+
+    function toggleTheaterMode() {
+      const grid = document.querySelector(".main-grid");
+      const btn = document.getElementById("theaterBtn");
+      const active = grid.classList.toggle("theater-mode");
+      btn.textContent = active ? "◫ 恢復左右並排" : "⛶ 全寬大舞台";
+      btn.classList.toggle("active-toggle", active);
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabCue").classList.toggle("active", tab === "cue");
+      document.getElementById("tabTeams").classList.toggle("active", tab === "teams");
+      document.getElementById("cueTableWrap").classList.toggle("hidden", tab !== "cue");
+      document.getElementById("teamGuidesWrap").classList.toggle("hidden", tab !== "teams");
+    }
+
+    // =========================================================================
+    // HELPERS & INTERPOLATION
+    // =========================================================================
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m}:${sec < 10 ? "0" : ""}${sec}`;
+    }
+
+    function getSectionIndex(t) {
+      for (let i = SECTIONS.length - 1; i >= 0; i--) {
+        if (t >= SECTIONS[i].start) return i;
+      }
+      return 0;
+    }
+
+    function easeInOutCubic(x) {
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    function getInterpolatedPositions(t) {
+      const idx = getSectionIndex(t);
+      const cur = SECTIONS[idx];
+      const prev = idx > 0 ? SECTIONS[idx - 1] : null;
+      const elapsed = t - cur.start;
+      const transDur = (cur.id === 0) ? 14.0 : (cur.end - cur.start <= 6 ? 1.8 : 2.2);
+      const rawAlpha = Math.min(1, Math.max(0, elapsed / transDur));
+      const alpha = easeInOutCubic(rawAlpha);
+
+      const result = {};
+      Object.keys(TEAM_META).forEach(k => {
+        const target = cur.pos[k];
+        let sx = target.x, sy = target.y;
+        if (cur.id === 0) {
+          // Team 1 walks out from left green zone to center; Team 2, 3, 4, 5 & Bear already stand by in green zones!
+          if (k === "T1") { sx = 1.05; sy = 1.68; }
+        } else if (prev) {
+          sx = prev.pos[k].x;
+          sy = prev.pos[k].y;
+        }
+        // Special continuous Bear walk down the 5.9m center road from 2:28 to 2:36
+        let x = sx + (target.x - sx) * alpha;
+        let y = sy + (target.y - sy) * alpha;
+        if (k === "BEAR" && (cur.id === 12 || cur.id === 13)) {
+          const walkProgress = Math.min(1, Math.max(0, (t - 148) / 7.5));
+          x = 5.50;
+          y = 0.85 + (4.65 - 0.85) * easeInOutCubic(walkProgress);
+        }
+        result[k] = { x, y, status: target.status, zone: target.zone, note: target.note };
+      });
+      return { idx, cur, positions: result };
+    }
+
+    // =========================================================================
+    // REAL-SCALE 11m x 5.9m T-SHAPED SCHOOL HALL STAGE RENDERER
+    // =========================================================================
+    function drawStage(dt = 0.016) {
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Deep background
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.48, 40, W * 0.5, H * 0.5, W * 0.65);
+      bgGrad.addColorStop(0, "#172540");
+      bgGrad.addColorStop(1, "#090f1d");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Snow particles
+      ctx.fillStyle = "#ffffff";
+      snowflakes.forEach(f => {
+        if (isPlaying) {
+          f.y = (f.y + f.vy * dt) % H;
+          f.x = (f.x + f.vx * dt + W) % W;
+        }
+        ctx.globalAlpha = f.alpha * 0.7;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // True Metric Scale: 11.0m wide x 5.9m deep
+      const scale = 112; // 112 px per meter
+      const stagePxW = STAGE_W_M * scale; // 1232 px
+      const stagePxH = STAGE_D_M * scale; // 660.8 px
+      const originX = (W - stagePxW) / 2; // 104 px
+      const originY = 104;                // top margin for rulers
+
+      const toScreenX = (mx) => {
+        const eff = perspective === "audience" ? mx : (STAGE_W_M - mx);
+        return originX + eff * scale;
+      };
+      const toScreenY = (my) => originY + my * scale;
+
+      const innerX0 = originX + INNER_X0_M * scale;
+      const innerX1 = originX + INNER_X1_M * scale;
+      const innerW  = (INNER_X1_M - INNER_X0_M) * scale; // 7m = 784 px
+      const apronY  = originY + APRON_Y_M * scale;       // 3.4m down
+      const apronH  = (STAGE_D_M - APRON_Y_M) * scale;   // 2.5m = 280 px
+      const riserH  = RISER_D_M * scale;                 // 1.25m gray risers
+      const wingPxW = INNER_X0_M * scale;                // 2.0m = 224 px
+
+      const { idx, cur, positions } = getInterpolatedPositions(currentTime);
+
+      // 1. Draw Green Backstage Waiting Wings (🟢 綠圈：左右木牆後方待命區，2, 3, 4 等組可隱身等出！)
+      const wingH = APRON_Y_M * scale;
+      ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+      roundRect(ctx, originX, originY, wingPxW, wingH - 14, 10);
+      ctx.fill();
+      roundRect(ctx, innerX1, originY, wingPxW, wingH - 14, 10);
+      ctx.fill();
+      ctx.save();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.72)";
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(originX + 2, originY + 2, wingPxW - 4, wingH - 16);
+      ctx.strokeRect(innerX1 + 2, originY + 2, wingPxW - 4, wingH - 16);
+      ctx.restore();
+
+      // Thin Wooden Proscenium Wall Facade (separating backstage wings from front 2.5m apron)
+      ctx.fillStyle = "#5c341d";
+      ctx.fillRect(originX, apronY - 14, wingPxW, 14);
+      ctx.fillRect(innerX1, apronY - 14, wingPxW, 14);
+      ctx.strokeStyle = "#925430";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(originX, apronY - 14, wingPxW, 14);
+      ctx.strokeRect(innerX1, apronY - 14, wingPxW, 14);
+
+      // Labels + Entry Arrows in Green Backstage Waiting Wings
+      ctx.fillStyle = "rgba(110, 231, 183, 0.88)";
+      ctx.font = "800 14px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🟢 左後台待命區 (2/3/4等出) →", originX + wingPxW / 2, originY + 26);
+      ctx.fillText("← 🟢 右後台待命區 (2/3/4等出)", innerX1 + wingPxW / 2, originY + 26);
+      ctx.fillStyle = "rgba(253, 230, 138, 0.75)";
+      ctx.font = "700 11px -apple-system, PingFang TC, sans-serif";
+      ctx.fillText("木牆柱隔板", originX + wingPxW / 2, apronY - 3);
+      ctx.fillText("木牆柱隔板", innerX1 + wingPxW / 2, apronY - 3);
+
+      // 2. Draw Walkable T-Shaped Terrazzo Stage Floor (Inner 7m x 3.4m + Front Apron 11m x 2.5m)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(innerX0, originY);
+      ctx.lineTo(innerX1, originY);
+      ctx.lineTo(innerX1, apronY);
+      ctx.lineTo(originX + stagePxW, apronY);
+      ctx.lineTo(originX + stagePxW, originY + stagePxH);
+      ctx.lineTo(originX, originY + stagePxH);
+      ctx.lineTo(originX, apronY);
+      ctx.lineTo(innerX0, apronY);
+      ctx.closePath();
+      ctx.fillStyle = "#122036";
+      ctx.fill();
+
+      // Clip interior features to walkable floor
+      ctx.clip();
+
+      // Back Blue Curtain Strip (top edge of inner stage)
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillRect(innerX0, originY, innerW, 14);
+
+      // Gray Low Risers (活動地台 along back of 7m inner stage)
+      ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.fillRect(innerX0 + 18, originY + 14, innerW - 36, riserH - 14);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(innerX0 + 18, originY + 14, innerW - 36, riserH - 14);
+      // Individual riser seams
+      for (let rs = 1; rs < 5; rs++) {
+        const rx = innerX0 + 18 + (innerW - 36) * (rs / 5);
+        ctx.beginPath();
+        ctx.moveTo(rx, originY + 14);
+        ctx.lineTo(rx, originY + riserH);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(226, 232, 240, 0.65)";
+      ctx.font = "700 14px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("藍幕 · 灰色活動地台 (Risers · 深約 1.25m)", W / 2, originY + 42);
+
+      // Left Backstage Door Marker (matching photo!)
+      const doorX = perspective === "audience" ? innerX0 + 10 : innerX1 - 122;
+      ctx.fillStyle = "rgba(245, 158, 11, 0.22)";
+      ctx.fillRect(doorX, originY + 14, 112, 34);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(doorX, originY + 14, 112, 34);
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "700 12px -apple-system, PingFang TC, sans-serif";
+      ctx.fillText("🚪 後台門入口", doorX + 56, originY + 35);
+
+      // Wing standby zone tint on front 2m x 2.5m pockets
+      ctx.fillStyle = "rgba(51, 65, 85, 0.30)";
+      ctx.fillRect(originX, apronY, wingPxW, apronH);
+      ctx.fillRect(innerX1, apronY, wingPxW, apronH);
+
+      // Center spotlight glow
+      const spotGrad = ctx.createRadialGradient(W * 0.5, apronY, 0, W * 0.5, apronY, innerW * 0.6);
+      spotGrad.addColorStop(0, cur.color + "30");
+      spotGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = spotGrad;
+      ctx.fillRect(originX, originY, stagePxW, stagePxH);
+
+      // 1m x 1m Real Metric Grid
+      if (!document.getElementById("showGridCheck") || document.getElementById("showGridCheck").checked) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 1;
+        for (let m = 1; m < STAGE_W_M; m++) {
+          const gx = originX + m * scale;
+          ctx.beginPath();
+          ctx.moveTo(gx, originY); ctx.lineTo(gx, originY + stagePxH);
+          ctx.stroke();
+        }
+        for (let m = 1; m < STAGE_D_M; m++) {
+          const gy = originY + m * scale;
+          ctx.beginPath();
+          ctx.moveTo(originX, gy); ctx.lineTo(originX + stagePxW, gy);
+          ctx.stroke();
+        }
+        // Center 5.5m axis dashed guide
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.30)";
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(originX + 5.5 * scale, originY);
+        ctx.lineTo(originX + 5.5 * scale, originY + stagePxH);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Red Curtain / Proscenium Valance Line at y = 3.4m
+      ctx.save();
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 6]);
+      ctx.beginPath();
+      ctx.moveTo(innerX0, apronY); ctx.lineTo(innerX1, apronY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Dashed Wing Separators at x = 2m & x = 9m on front apron
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.setLineDash([8, 8]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(innerX0, apronY); ctx.lineTo(innerX0, originY + stagePxH);
+      ctx.moveTo(innerX1, apronY); ctx.lineTo(innerX1, originY + stagePxH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Front 0.5m Safety Buffer near audience wooden lip & floor speakers
+      const safetyY = originY + (STAGE_D_M - 0.5) * scale;
+      ctx.fillStyle = "rgba(239, 68, 68, 0.14)";
+      ctx.fillRect(originX, safetyY, stagePxW, 0.5 * scale);
+      ctx.save();
+      ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(originX, safetyY); ctx.lineTo(originX + stagePxW, safetyY);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "rgba(252, 165, 165, 0.85)";
+      ctx.font = "700 13px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ 台邊 0.5m 安全線（前方有木邊欄及地箱喇叭，切勿踩出）", W / 2, safetyY + 34);
+
+      // Special "0:50–1:30 All I Want Full-11m" zigzag guide & banner!
+      if (currentTime >= 50 && currentTime < 90) {
+        ctx.save();
+        // Subtle zigzag line connecting ① -> ② -> ③ -> ④ -> ⑤ (Bear stays off in right side wing until 2:22!)
+        const zz = ["T1", "T2", "T3", "T4", "T5"];
+        ctx.strokeStyle = "rgba(199, 210, 254, 0.42)";
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        zz.forEach((k, i) => {
+          const sx = toScreenX(positions[k].x), sy = toScreenY(positions[k].y);
+          if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(224, 231, 255, 0.94)";
+        ctx.font = "800 15px -apple-system, PingFang TC, sans-serif";
+        ctx.textAlign = "center";
+        const aiwBanner = currentTime < 56
+          ? "🎯 0:50–0:55 (用盡 11m)：①T1 進左翼 · ⑤T5 進右翼 · ③T3・④T4 中央就位（Bear 留台側）"
+          : (currentTime < 63
+            ? "🎯 0:56–1:02 (用盡 11m)：③T3 中央主跳 ｜ ④T4 與 ①T1(左翼)・②T2・⑤T5(右翼) 蹲下"
+            : "🎯 1:03–1:30 (用盡 11m)：③T3・④T4 中央主跳 ｜ ①T1(左翼)・②T2・⑤T5(右翼) 蹲下（Bear 留台側）");
+        ctx.fillText(aiwBanner, W / 2, originY + 76);
+        ctx.restore();
+      }
+
+      // Special "Road for the Bear" glowing 2.2m aisle from 2:22–2:36!
+      if (currentTime >= 142 && currentTime <= 156) {
+        const roadW = 2.2 * scale;
+        const roadX = W / 2 - roadW / 2;
+        const roadGrad = ctx.createLinearGradient(0, originY + 50, 0, safetyY);
+        roadGrad.addColorStop(0, "rgba(168, 85, 247, 0.14)");
+        roadGrad.addColorStop(0.5, "rgba(168, 85, 247, 0.30)");
+        roadGrad.addColorStop(1, "rgba(245, 158, 11, 0.32)");
+        ctx.fillStyle = roadGrad;
+        ctx.fillRect(roadX, originY + 55, roadW, safetyY - (originY + 55));
+        ctx.strokeStyle = "rgba(216, 180, 254, 0.75)";
+        ctx.setLineDash([10, 8]);
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(roadX, originY + 55, roadW, safetyY - (originY + 55));
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#f3e8ff";
+        ctx.font = "800 17px -apple-system, PingFang TC, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("✨ ROAD FOR THE BEAR (2.2m 寬) ✨", W / 2, originY + 80);
+      }
+      ctx.restore(); // end clip
+
+      // Crisp Stage Perimeter Outline
+      ctx.beginPath();
+      ctx.moveTo(innerX0, originY);
+      ctx.lineTo(innerX1, originY);
+      ctx.lineTo(innerX1, apronY);
+      ctx.lineTo(originX + stagePxW, apronY);
+      ctx.lineTo(originX + stagePxW, originY + stagePxH);
+      ctx.lineTo(originX, originY + stagePxH);
+      ctx.lineTo(originX, apronY);
+      ctx.lineTo(innerX0, apronY);
+      ctx.closePath();
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Stairs Markers on Far Left & Far Right of 11m Apron (matching photo!)
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, originX - 52, apronY + 40, 44, 150, 8); ctx.fill(); ctx.stroke();
+      roundRect(ctx, originX + stagePxW + 8, apronY + 40, 44, 150, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 13px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("樓", originX - 30, apronY + 106);
+      ctx.fillText("梯", originX - 30, apronY + 128);
+      ctx.fillText("樓", originX + stagePxW + 30, apronY + 106);
+      ctx.fillText("梯", originX + stagePxW + 30, apronY + 128);
+
+      // Architectural Dimension Rulers (7m, 11m, 3.4m, 2.5m, 2m)
+      const leftLabel = perspective === "audience" ? "STAGE LEFT (左翼 2m×2.5m)" : "STAGE RIGHT (右翼 2m×2.5m)";
+      const rightLabel = perspective === "audience" ? "STAGE RIGHT (右翼 2m×2.5m)" : "STAGE LEFT (左翼 2m×2.5m)";
+
+      ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("◀────────── 內舞台台口寬 7.0m (紅幕內深 3.4m) ──────────▶", W / 2, originY - 46);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText("ON STAGE (7m × 5.9m 主表演區)", W / 2, originY - 18);
+
+      ctx.font = "700 15px -apple-system, PingFang TC, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(leftLabel, originX + wingPxW / 2, apronY - 12);
+      ctx.fillText(rightLabel, innerX1 + wingPxW / 2, apronY - 12);
+
+      // Right-side depth dimension annotations (3.4m & 2.5m)
+      ctx.save();
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "700 14px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("3.4m", innerX1 + 10, originY + (APRON_Y_M * scale) / 2);
+      ctx.fillText("2.5m", originX + stagePxW + 10, apronY + 26);
+      ctx.restore();
+
+      // Bottom 11m Total Width Ruler & Audience Bar
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 16px -apple-system, PingFang TC, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("◀──────────────────────── 前舞台總寬 11.0m（深 2.5m） ────────────────────────▶", W / 2, originY + stagePxH + 26);
+
+      const audGrad = ctx.createLinearGradient(originX, 0, originX + stagePxW, 0);
+      audGrad.addColorStop(0, "#1e293b");
+      audGrad.addColorStop(0.5, "#334155");
+      audGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = audGrad;
+      roundRect(ctx, originX + 120, H - 72, stagePxW - 240, 38, 12);
+      ctx.fill();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "800 18px -apple-system, PingFang TC, sans-serif";
+      ctx.fillText("👀 AUDIENCE（學校禮堂觀眾席方向）", W / 2, H - 47);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 13.5px -apple-system, PingFang TC, sans-serif";
+      ctx.fillText("1:1 實尺比例（1格 = 1m × 1m）：真人肩寬 ≈ 0.48m × 厚 0.28m ｜ Bear 偶裝寬 ≈ 0.72m ｜ 前台左右翼各 2.0m × 2.5m（用盡全寬 11.0m）", W / 2, H - 14);
+
+      // Next-section movement arrows
+      if (document.getElementById("showPathsCheck").checked && idx < SECTIONS.length - 1) {
+        const nextSec = SECTIONS[idx + 1];
+        Object.keys(TEAM_META).forEach(k => {
+          if (selectedTeam !== "ALL" && selectedTeam !== k) return;
+          const p1 = positions[k];
+          const p2 = nextSec.pos[k];
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          if (dist < 0.35) return;
+          const x1 = toScreenX(p1.x), y1 = toScreenY(p1.y);
+          const x2 = toScreenX(p2.x), y2 = toScreenY(p2.y);
+          ctx.save();
+          ctx.strokeStyle = TEAM_META[k].color;
+          ctx.globalAlpha = selectedTeam === k ? 0.90 : 0.36;
+          ctx.lineWidth = selectedTeam === k ? 4 : 2.2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+          ctx.stroke();
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          ctx.setLineDash([]);
+          ctx.fillStyle = TEAM_META[k].color;
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - 13 * Math.cos(ang - 0.45), y2 - 13 * Math.sin(ang - 0.45));
+          ctx.lineTo(x2 - 13 * Math.cos(ang + 0.45), y2 - 13 * Math.sin(ang + 0.45));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // Draw Teams + Bear (scaled realistically to the 11m x 5.9m stage!)
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 220);
+      Object.keys(TEAM_META).forEach(k => {
+        const meta = TEAM_META[k];
+        const p = positions[k];
+        const cx = toScreenX(p.x);
+        const cy = toScreenY(p.y);
+        const isHighlighted = (selectedTeam === "ALL" || selectedTeam === k);
+        const isActive = (p.status === "active" || p.status === "freestyle" || p.status === "turnR" || p.status === "turnL" || p.status === "pose");
+        const isDown = (p.status === "down");
+        const isBackstage = (p.status === "backstage");
+
+        ctx.save();
+        ctx.globalAlpha = isHighlighted ? (isBackstage ? 0.55 : 1.0) : 0.20;
+
+        // Glow ring for active dancers
+        if (isActive) {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, (k === "BEAR" ? 48 : 96) + pulse * 10, (k === "BEAR" ? 48 : 58) + pulse * 7, 0, 0, Math.PI * 2);
+          ctx.fillStyle = meta.color + "26";
+          ctx.fill();
+        }
+
+        // Turn arc indicator
+        if (p.status === "turnR" || p.status === "turnL") {
+          const rot = (performance.now() / 260) * (p.status === "turnR" ? 1 : -1);
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, k === "BEAR" ? 48 : 66, rot, rot + Math.PI * 1.35);
+          ctx.stroke();
+        }
+
+        // Ending Pose Starburst
+        if (p.status === "pose") {
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 3;
+          for (let a = 0; a < 8; a++) {
+            const ang = (a * Math.PI) / 4 + performance.now() / 700;
+            const r1 = k === "BEAR" ? 40 : 62, r2 = k === "BEAR" ? 56 : 80;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1 * 0.72);
+            ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2 * 0.72);
+            ctx.stroke();
+          }
+        }
+
+        const count = getTeamDancerCount(k);
+        const bounceY = (p.status === "freestyle" || p.status === "active") ? Math.sin(performance.now() / 160 + cx) * 3.5 : 0;
+
+        // 1:1 Real Human Scale (scale = 112 px/m -> shoulder 0.48m = 53.8px, depth 0.28m = 31.4px, Bear 0.72m = 80px)
+        const inWingPocket = (p.x < 2.25 || p.x > 8.75);
+        const isCompact = (p.status === "standby" || p.status === "down" || inWingPocket);
+
+        let pillDropPx = 56;
+        if (k === "BEAR") {
+          drawRealBearMascot(cx, cy + bounceY, scale, meta.color);
+          pillDropPx = 46;
+        } else if (count === 1) {
+          drawRealHumanDancer(cx, cy + bounceY, scale, meta.color, isDown, meta.short);
+          pillDropPx = 38;
+        } else {
+          // Real metric dancer spacing inside team:
+          // Wing/Compact/Down: 0.62m side-to-side (3 people = 1.72m total span -> fits cleanly inside 2.0m front wing!)
+          // Center Active Dance: 0.80m side-to-side (3 people = 2.08m total span -> generous real arm-room!)
+          const dxM = isCompact ? 0.62 : 0.80;
+          const dyM = isDown ? 0.34 : (isCompact ? 0.36 : 0.44);
+          const offsetsM = getMetricHumanOffsets(count, dxM, dyM);
+
+          // True outer group footprint halo in pixels
+          const haloRx = (dxM * (count >= 6 ? 1.08 : 1.0) + 0.28) * scale;
+          const haloRy = (dyM + 0.22) * scale;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + bounceY, haloRx, haloRy, 0, 0, Math.PI * 2);
+          ctx.fillStyle = meta.color + (isActive ? "1e" : "12");
+          ctx.fill();
+          ctx.strokeStyle = meta.color + (isActive ? "aa" : "66");
+          ctx.lineWidth = isActive ? 2.2 : 1.5;
+          ctx.stroke();
+
+          offsetsM.forEach((off, idxD) => {
+            drawRealHumanDancer(
+              cx + off[0] * scale,
+              cy + off[1] * scale + bounceY,
+              scale, meta.color, isDown, `${idxD + 1}`, isActive
+            );
+          });
+          pillDropPx = haloRy + 14;
+        }
+
+        // Team Name Pill below real-scale footprint
+        const isAllIWantGrid = (cur.id >= 3 && cur.id <= 6);
+        const labelY = cy + pillDropPx;
+        const statusTag = getStatusBadge(p.status);
+        const showNum = isAllIWantGrid && k !== "BEAR";
+        const massNumPrefix = showNum ? ({ T1:"① ", T2:"② ", T3:"③ ", T4:"④ ", T5:"⑤ " }[k] || "") : "";
+        const pillText = statusTag ? `${massNumPrefix}${meta.name} · ${statusTag}` : `${massNumPrefix}${meta.name}`;
+        ctx.font = "800 14px -apple-system, PingFang TC, sans-serif";
+        const tw = ctx.measureText(pillText).width + 16;
+        ctx.fillStyle = "rgba(9, 15, 29, 0.92)";
+        roundRect(ctx, cx - tw / 2, labelY - 12, tw, 22, 7);
+        ctx.fill();
+        ctx.strokeStyle = isActive ? meta.color : "#334155";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.fillText(pillText, cx, labelY + 4);
+
+        ctx.restore();
+      });
+
+      // Ending banner overlay at 2:36-2:40
+      if (currentTime >= 156) {
+        ctx.save();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.94)";
+        roundRect(ctx, W * 0.5 - 320, originY + 56, 640, 58, 14);
+        ctx.fill();
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 28px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🎄 ENDING POSE + MERRY CHRISTMAS! 🎉", W * 0.5, originY + 95);
+        ctx.restore();
+      }
+    }
+
+    // Metric offsets in meters (x, y) for 5-6 real-sized dancers (front: 1, 3, 5; back: 2, 4, 6)
+    function getMetricHumanOffsets(n, dxM, dyM) {
+      if (n === 5) {
+        return [
+          [-dxM * 0.95,  dyM], // 1: front-left
+          [-dxM * 0.48, -dyM], // 2: back-left
+          [ 0,           dyM], // 3: front-mid
+          [ dxM * 0.48, -dyM], // 4: back-right
+          [ dxM * 0.95,  dyM]  // 5: front-right
+        ];
+      }
+      // 6 dancers: staggered 1-3-5 front / 2-4-6 back
+      return [
+        [-dxM * 1.02,  dyM], // 1: front-left
+        [-dxM * 0.72, -dyM], // 2: back-left
+        [-dxM * 0.14,  dyM], // 3: front-mid
+        [ dxM * 0.14, -dyM], // 4: back-mid
+        [ dxM * 0.72,  dyM], // 5: front-right
+        [ dxM * 1.02, -dyM]  // 6: back-right
+      ];
+    }
+
+    // Draw 1:1 true-scale top-down human silhouette: shoulders (~0.48m x 0.28m) + head (~0.21m)
+    function drawRealHumanDancer(x, y, scale, color, isDown, label, isActive = false) {
+      ctx.save();
+      const shoulderW = (isDown ? 0.44 : 0.48) * scale; // ~53.8 px
+      const bodyD     = (isDown ? 0.34 : 0.27) * scale; // ~30.2 px (crouching is deeper front-to-back)
+      const headR     = (isDown ? 0.10 : 0.105) * scale; // ~11.8 px (diameter ~23.5 px = 0.21m)
+
+      // Faint personal dancing arm-swing zone (0.76m diameter) when actively dancing
+      if (isActive && !isDown) {
+        ctx.beginPath();
+        ctx.arc(x, y, 0.38 * scale, 0, Math.PI * 2);
+        ctx.strokeStyle = color + "38";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Shoulders capsule (top-down human torso/shoulders)
+      roundRect(ctx, x - shoulderW / 2, y - bodyD / 2, shoulderW, bodyD, bodyD * 0.48);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = isDown ? 0.68 : 0.95;
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+      ctx.lineWidth = isDown ? 1.5 : 2.0;
+      ctx.strokeStyle = isDown ? "#cbd5e1" : "#ffffff";
+      if (isDown) ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Head circle centered on shoulders
+      ctx.beginPath();
+      ctx.arc(x, y, headR, 0, Math.PI * 2);
+      ctx.fillStyle = isDown ? "#0f172a" : "#0b1324";
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = isDown ? "#94a3b8" : "#ffffff";
+      ctx.stroke();
+
+      // Dancer number inside head
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${Math.max(10, Math.round(headR * 1.15))}px -apple-system, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x, y + 0.5);
+      ctx.restore();
+    }
+
+    // Draw 1:1 true-scale Bear mascot costume (~0.72m wide x 0.54m deep)
+    function drawRealBearMascot(x, y, scale, color) {
+      ctx.save();
+      const bw = 0.72 * scale; // ~80.6 px
+      const bd = 0.54 * scale; // ~60.5 px
+      // Mascot body footprint
+      ctx.beginPath();
+      ctx.ellipse(x, y, bw / 2, bd / 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+      // Bear ears
+      ctx.beginPath();
+      ctx.arc(x - bw * 0.30, y - bd * 0.34, 8, 0, Math.PI * 2);
+      ctx.arc(x + bw * 0.30, y - bd * 0.34, 8, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.stroke();
+      // Emoji face
+      ctx.font = "28px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🐻", x, y + 2);
+      ctx.restore();
+    }
+
+    function getStatusBadge(status) {
+      switch (status) {
+        case "active": return "DANCE";
+        case "down": return "↓ DOWN";
+        case "freestyle": return "★ FREE";
+        case "turnR": return "↻ TURN R";
+        case "turnL": return "↺ TURN L";
+        case "pose": return "✨ POSE";
+        case "backstage": return "後台";
+        case "walk": return "移動";
+        default: return "待命";
+      }
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    // =========================================================================
+    // UI SYNC & TABLES
+    // =========================================================================
+    function buildStaticUI() {
+      // Segment bar
+      const segBar = document.getElementById("segmentBar");
+      segBar.innerHTML = "";
+      SECTIONS.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "seg-slice";
+        div.id = `seg-${s.id}`;
+        div.style.flex = (s.end - s.start);
+        div.style.background = s.color;
+        div.title = `${s.timeLabel} ${s.song}`;
+        div.onclick = () => jumpTo(s.start);
+        segBar.appendChild(div);
+      });
+
+      // Cue Table
+      const tbody = document.getElementById("cueTableBody");
+      tbody.innerHTML = "";
+      SECTIONS.forEach(s => {
+        const tr = document.createElement("tr");
+        tr.className = "cue-row";
+        tr.id = `row-${s.id}`;
+        tr.onclick = () => jumpTo(s.start);
+        tr.innerHTML = `
+          <td style="font-family:monospace;font-weight:700;color:#38bdf8;">${s.timeLabel}</td>
+          <td><span class="tag" style="background:${s.color};color:${['#facc15','#22d3ee','#a5b4fc'].includes(s.color)?'#0f172a':'#fff'}">${s.song}</span></td>
+          <td>${formatTeamTags(s.stageLeftText)}</td>
+          <td style="font-weight:600;">${formatTeamTags(s.onStageText)}</td>
+          <td>${formatTeamTags(s.stageRightText)}</td>
+          <td style="color:#cbd5e1;font-size:12.5px;">${s.lyrics.join("<br/>")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Per-Team Breakdown Cards
+      const grid = document.getElementById("teamGuidesWrap");
+      grid.innerHTML = "";
+      Object.keys(TEAM_META).forEach(k => {
+        const meta = TEAM_META[k];
+        const card = document.createElement("div");
+        card.className = "team-guide-card";
+        let stepsHtml = "";
+        SECTIONS.forEach(s => {
+          const p = s.pos[k];
+          const highlight = ["active", "freestyle", "down", "turnR", "turnL", "pose"].includes(p.status);
+          stepsHtml += `
+            <div class="team-step">
+              <div class="step-time" onclick="jumpTo(${s.start})">${s.timeLabel}</div>
+              <div>
+                <span style="font-weight:700;color:${highlight ? meta.color : '#cbd5e1'}">[${p.zone}]</span>
+                <span style="color:#94a3b8;">${p.note}</span>
+              </div>
+            </div>
+          `;
+        });
+        card.innerHTML = `
+          <h3><span class="tag ${meta.bg}">${meta.name}</span> 專屬走位記憶卡</h3>
+          ${stepsHtml}
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function formatTeamTags(str) {
+      return str
+        .replace(/Team 1/g, '<span class="tag t1-bg">Team 1</span>')
+        .replace(/Team 2/g, '<span class="tag t2-bg">Team 2</span>')
+        .replace(/Team 3/g, '<span class="tag t3-bg">Team 3</span>')
+        .replace(/Team 4/g, '<span class="tag t4-bg">Team 4</span>')
+        .replace(/Team 5/g, '<span class="tag t5-bg">Team 5</span>')
+        .replace(/Bear/g, '<span class="tag bear-bg">Bear 🐻</span>');
+    }
+
+    function syncUI(force = false) {
+      const idx = getSectionIndex(currentTime);
+      const cur = SECTIONS[idx];
+      const next = idx < SECTIONS.length - 1 ? SECTIONS[idx + 1] : null;
+
+      document.getElementById("seekSlider").value = currentTime.toFixed(1);
+      document.getElementById("timeReadout").textContent = `${formatTime(currentTime)} / 2:40`;
+      document.getElementById("bigClock").textContent = `${formatTime(currentTime)}.${Math.floor((currentTime % 1) * 10)}`;
+
+      // Countdown alert to next transition
+      const nextBox = document.getElementById("cueNextBox");
+      if (next) {
+        const rem = Math.max(0, next.start - currentTime);
+        document.getElementById("cueNextTimer").textContent = `下一段倒數 ${rem.toFixed(1)}s`;
+        document.getElementById("cueNextTitle").textContent = `${next.timeLabel.split("–")[0]} ${next.song}`;
+        nextBox.classList.toggle("alert", rem <= 3.0 && isPlaying);
+      } else {
+        document.getElementById("cueNextTimer").textContent = "FINALE";
+        document.getElementById("cueNextTitle").textContent = "Ending Pose + Merry Christmas!";
+        nextBox.classList.remove("alert");
+      }
+
+      // Highlight active lyric line based on relative progress in section
+      const prog = Math.min(0.999, Math.max(0, (currentTime - cur.start) / Math.max(1, cur.end - cur.start)));
+      const activeLineIdx = Math.floor(prog * cur.lyrics.length);
+      const lyricsEl = document.getElementById("lyricsLines");
+      lyricsEl.innerHTML = cur.lyrics.map((line, i) =>
+        `<div class="lyric-line ${i === activeLineIdx ? "active" : ""}">${line}</div>`
+      ).join("");
+
+      if (force || idx !== lastSectionId) {
+        if (lastSectionId !== -1 && idx !== lastSectionId && isPlaying) playChime();
+        lastSectionId = idx;
+
+        document.getElementById("cueSongTag").textContent = `${cur.song.toUpperCase()} · ${cur.timeLabel}`;
+        document.getElementById("cueNowText").textContent = cur.summary;
+        document.getElementById("timerSongBadge").textContent = `${cur.song} (${cur.timeLabel})`;
+        document.getElementById("sectionTimeLabel").textContent = cur.timeLabel;
+
+        // Highlight segment bar & table row
+        SECTIONS.forEach(s => {
+          document.getElementById(`seg-${s.id}`).classList.toggle("active", s.id === cur.id);
+          document.getElementById(`row-${s.id}`).classList.toggle("active", s.id === cur.id);
+        });
+
+        // Personal team card
+        if (selectedTeam === "ALL") {
+          document.getElementById("statWhoLabel").textContent = "舞台主秀 (On Stage)";
+          document.getElementById("statNowAction").textContent = cur.onStageText;
+          document.getElementById("statZoneState").textContent = `左: ${cur.stageLeftText} ｜ 右: ${cur.stageRightText}`;
+          document.getElementById("statNextCue").textContent = next ? `${next.timeLabel}: ${next.summary}` : "完美結束 🎉";
+        } else {
+          const meta = TEAM_META[selectedTeam];
+          const p = cur.pos[selectedTeam];
+          const np = next ? next.pos[selectedTeam] : null;
+          document.getElementById("statWhoLabel").textContent = `${meta.name} 目前任務`;
+          document.getElementById("statNowAction").textContent = p.note;
+          document.getElementById("statZoneState").textContent = p.zone;
+          document.getElementById("statNextCue").textContent = np ? `${next.timeLabel.split("–")[0]} → [${np.zone}] ${np.note}` : "保持 Ending Pose ✨";
+        }
+      }
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+      lastFrameTs = now;
+
+      if (sourceMode === "youtube" && ytReady && ytPlayer && ytPlayer.getCurrentTime) {
+        const ytTime = ytPlayer.getCurrentTime();
+        if (!isNaN(ytTime) && isPlaying) currentTime = Math.min(TOTAL_DURATION, ytTime);
+      } else if (sourceMode === "local") {
+        const v = document.getElementById("localVideo");
+        if (v.src && !v.paused) currentTime = Math.min(TOTAL_DURATION, v.currentTime);
+      } else if (sourceMode === "timer" && isPlaying) {
+        currentTime += dt * playbackRate;
+        if (currentTime >= TOTAL_DURATION) {
+          currentTime = TOTAL_DURATION;
+          isPlaying = false;
+          updatePlayBtn();
+        }
+      }
+
+      // Section loop check
+      if (loopSection && isPlaying) {
+        const idx = getSectionIndex(currentTime);
+        const cur = SECTIONS[idx];
+        if (currentTime >= cur.end - 0.08) {
+          jumpTo(cur.start);
+        }
+      }
+
+      syncUI(false);
+      drawStage(dt);
+      requestAnimationFrame(tick);
+    }
+
+    // Keyboard shortcuts: Space = play/pause, Left/Right = ±3s
+    window.addEventListener("keydown", (e) => {
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+      else if (e.code === "ArrowLeft") { e.preventDefault(); jumpTo(currentTime - 3); }
+      else if (e.code === "ArrowRight") { e.preventDefault(); jumpTo(currentTime + 3); }
+    });
+
+    buildStaticUI();
+    syncUI(true);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
