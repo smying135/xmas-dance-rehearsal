@@ -378,10 +378,10 @@
       gap: 10px;
     }
 
-    /* Main Grid: Adjustable Split between Left (Stage) & Right (YouTube) */
+    /* Main Grid: Adjustable Split between Left (Stage) & Right (YouTube) — 50/50 default */
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(360px, var(--left-col, 66%)) 14px minmax(260px, 1fr);
+      grid-template-columns: minmax(320px, var(--left-col, 50%)) 14px minmax(260px, 1fr);
       gap: 0;
       align-items: start;
     }
@@ -3397,13 +3397,13 @@
       const divider = document.getElementById("splitDivider");
       if (!grid || !divider) return;
       const applySplitPct = (pct) => {
-        const clamped = Math.max(35, Math.min(82, pct));
+        const clamped = Math.max(28, Math.min(82, pct));
         grid.style.setProperty("--left-col", clamped.toFixed(2) + "%");
-        try { localStorage.setItem("sfa_xmas_split_pct", clamped.toFixed(2)); } catch (e) {}
+        try { localStorage.setItem("sfa_xmas_split_pct_v2", clamped.toFixed(2)); } catch (e) {}
       };
       try {
-        const saved = parseFloat(localStorage.getItem("sfa_xmas_split_pct"));
-        if (!isNaN(saved) && saved >= 35 && saved <= 82) {
+        const saved = parseFloat(localStorage.getItem("sfa_xmas_split_pct_v2"));
+        if (!isNaN(saved) && saved >= 28 && saved <= 82) {
           grid.style.setProperty("--left-col", saved.toFixed(2) + "%");
         }
       } catch (e) {}
@@ -3432,7 +3432,7 @@
       };
       window.addEventListener("pointerup", stopDrag);
       window.addEventListener("pointercancel", stopDrag);
-      divider.addEventListener("dblclick", () => applySplitPct(66));
+      divider.addEventListener("dblclick", () => applySplitPct(50));
     })();
 
     buildStaticUI();
