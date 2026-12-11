@@ -54,6 +54,14 @@
       align-items: center;
       gap: 5px;
     }
+    .top-right-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-left: auto;
+    }
     .top-title {
       font-size: 14.5px;
       font-weight: 800;
@@ -83,11 +91,13 @@
     }
     .top-btn-icon:hover { background: #263556; }
     @media (max-width: 1120px) {
-      .top-title { order: -1; width: 100%; justify-content: center; font-size: 13.5px; }
+      .top-right-group { width: 100%; justify-content: space-between; margin-left: 0; }
+      .top-title { font-size: 13.5px; }
     }
     @media (max-width: 720px) {
       .header-top-row { justify-content: center; padding: 4px 8px; gap: 4px; }
       .top-left-group { justify-content: center; gap: 4px; }
+      .top-right-group { justify-content: center; gap: 5px; }
       .top-title { font-size: 13px; }
       .top-btn-icon { padding: 3px 6px; font-size: 11.5px; }
       .top-play-btn { padding: 4px 9px; font-size: 12px; }
@@ -238,12 +248,18 @@
       color: #fff;
       box-shadow: 0 0 12px rgba(248, 113, 113, 0.55);
     }
-    .remote-mode-btn:hover { border-color: #a855f7; background: rgba(168, 85, 247, 0.15); }
-    .remote-mode-btn.active {
-      background: linear-gradient(135deg, #7c3aed, #6d28d9);
-      border-color: #c084fc;
+    .remote-mode-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
       color: #fff;
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.32);
+    }
+    .remote-mode-btn:hover { filter: brightness(1.1); border-color: #6ee7b7; }
+    .remote-mode-btn.active {
+      background: #065f46;
+      border-color: #a7f3d0;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
     }
     /* Live Banner & Live Presentation Layout */
     .live-banner {
@@ -399,12 +415,48 @@
       gap: 10px;
       box-sizing: border-box;
     }
+    body.remote-mode {
+      background: radial-gradient(circle at top center, #064e3b 0%, #031914 68%);
+    }
     body.remote-mode #remoteDeck { display: grid; }
     body.remote-mode .container { display: none; }
     body.remote-mode #lyricsBox { display: none; }
     body.remote-mode .header-top-row { display: none; }
     body.remote-mode .live-banner { display: none; }
     body.remote-mode header { position: static; background: transparent; box-shadow: none; }
+    #remoteDeck .remote-card {
+      background: #071f18;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    #remoteDeck .remote-clock-box {
+      background: #041510;
+      border-color: #14532d;
+    }
+    #remoteDeck .remote-big-time {
+      color: #34d399;
+    }
+    #remoteDeck .remote-big-play:not(.playing) {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #6ee7b7;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+    }
+    #remoteDeck .remote-btn {
+      background: #0b2920;
+      border-color: #166534;
+    }
+    #remoteDeck .remote-btn:active {
+      background: #14532d;
+    }
+    #remoteDeck .remote-btn.active {
+      background: #059669;
+      border-color: #6ee7b7;
+      color: #fff;
+    }
+    #remoteDeck .room-input {
+      background: #041510;
+      color: #34d399;
+      border-color: #10b981;
+    }
     .remote-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -657,10 +709,53 @@
     }
     .desktop-controls-dock {
       display: grid;
-      gap: 9px;
-      padding: 10px 12px 12px;
+      gap: 5px;
+      padding: 6px 8px 8px;
       border-top: 1px solid var(--border);
       background: rgba(9, 15, 29, 0.55);
+    }
+    .desktop-controls-dock .remote-clock-box {
+      padding: 5px 8px;
+      gap: 2px;
+      border-radius: 9px;
+    }
+    .desktop-controls-dock .remote-big-time {
+      font-size: 18px;
+    }
+    .desktop-controls-dock .remote-big-play {
+      padding: 7px 10px;
+      font-size: 14px;
+      border-radius: 9px;
+    }
+    .desktop-controls-dock .remote-transport-grid,
+    .desktop-controls-dock .remote-sec-grid {
+      gap: 4px;
+    }
+    .desktop-controls-dock .remote-btn {
+      padding: 4px 3px;
+      font-size: 11px;
+      border-radius: 7px;
+      line-height: 1.15;
+    }
+    .desktop-controls-dock .remote-sec-pad {
+      padding: 4px 5px;
+      gap: 2px;
+      border-radius: 7px;
+      border-left-width: 3px;
+    }
+    .desktop-controls-dock .remote-sec-time {
+      font-size: 10px;
+    }
+    .desktop-controls-dock .remote-sec-pill {
+      font-size: 9px;
+      padding: 0 4px;
+    }
+    .desktop-controls-dock .remote-sec-name {
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .main-grid.theater-mode .desktop-controls-dock,
     .main-grid.youtube-theater-mode .desktop-controls-dock {
@@ -1139,10 +1234,12 @@
             <button class="btn" onclick="window.print()" style="font-size:11.5px;padding:5px 9px;white-space:nowrap;">🖨️ 列印分組表</button>
           </div>
         </details>
-        <button class="live-mode-btn" id="liveModeBtn" onclick="toggleLiveMode()" title="開啟 Live 大螢幕模式，接收手機 Remote 遙控">📺 Live</button>
+      </div>
+      <div class="top-right-group">
+        <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
+        <button class="live-mode-btn" id="liveModeBtn" onclick="toggleLiveMode()" title="開啟 Watch Live 大螢幕模式，接收手機 Remote 遙控">📺 Watch Live</button>
         <button class="remote-mode-btn" id="remoteModeBtn" onclick="toggleRemoteMode()" title="開啟手機遙控器，遙控 Live 畫面">📱 Remote</button>
       </div>
-      <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
     </div>
 
     <!-- Live Mode Status & Pairing Strip -->
@@ -1221,7 +1318,7 @@
     <div class="remote-card">
       <div class="remote-status-row">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span style="font-size:15px;font-weight:900;color:#e9d5ff;">🎄📱 LIVE Remote 遙控器</span>
+          <span style="font-size:15px;font-weight:900;color:#6ee7b7;">🎄📱 LIVE Remote 遙控器</span>
           <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#94a3b8;font-weight:700;">
             房間
             <button type="button" class="btn room-count-btn" id="remoteRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面">🏠 有30 間空房</button>
@@ -5695,7 +5792,7 @@
       const rBtn = document.getElementById("remoteModeBtn");
       if (lBtn) {
         lBtn.classList.toggle("active", role === "live");
-        lBtn.textContent = role === "live" ? "✕ 退出 Live" : "📺 Live";
+        lBtn.textContent = role === "live" ? "✕ 退出 Live" : "📺 Watch Live";
       }
       if (rBtn) {
         rBtn.classList.toggle("active", role === "remote");
