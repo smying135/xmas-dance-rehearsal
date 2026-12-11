@@ -24,12 +24,15 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { max-width: 100%; overflow-x: clip; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang TC", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang HK", "PingFang TC", "Heiti TC", "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
       background: radial-gradient(circle at top center, #151519 0%, #000000 72%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
     }
     header {
       display: flex;
@@ -158,7 +161,7 @@
       .top-play-btn { padding: 8px 20px; font-size: 15px; min-width: 104px; }
       #hint3dCam { display: none; }
       .view-toggle-btn { padding: 3px 7px; font-size: 11px; }
-      .top-time-pill { font-size: 18px; }
+      .top-time-pill { font-size: 23px; }
     }
     .view-toggle-btn {
       background: #2c2c2e;
@@ -410,7 +413,8 @@
       border: 2px solid #38bdf8;
       border-radius: 8px;
       padding: 3px 10px;
-      font-family: ui-monospace, monospace;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
       font-size: 20px;
       font-weight: 900;
       letter-spacing: 0.8px;
@@ -502,7 +506,7 @@
       border-color: #14532d;
     }
     #remoteDeck .remote-big-time {
-      color: #34d399;
+      color: #ffffff;
     }
     #remoteDeck .remote-big-play:not(.playing) {
       background: linear-gradient(135deg, #10b981, #059669);
@@ -572,14 +576,14 @@
       min-width: 0;
     }
     .remote-big-time {
-      font-family: ui-monospace, monospace;
-      font-size: clamp(20px, 6vw, 28px);
-      font-weight: 900;
-      color: #64d2ff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "SF Pro Text", "PingFang HK", "PingFang TC", sans-serif;
+      font-size: clamp(24px, 6.8vw, 32px);
+      font-weight: 700;
+      color: #ffffff;
       line-height: 1;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.3px;
       flex-shrink: 0;
       text-align: center;
     }
@@ -681,7 +685,8 @@
       flex-wrap: wrap;
     }
     .remote-sec-time {
-      font-family: ui-monospace, monospace;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
       font-size: 11.5px;
       font-weight: 900;
       color: #f8fafc;
@@ -815,7 +820,7 @@
       border-radius: 9px;
     }
     .desktop-controls-dock .remote-big-time {
-      font-size: 18px;
+      font-size: 23px;
     }
     .desktop-controls-dock .remote-big-play {
       padding: 7px 10px;
@@ -987,7 +992,7 @@
       padding: 20px;
     }
     .timer-overlay.show { display: flex; }
-    .big-clock { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+    .big-clock { font-size: 62px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.5px; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "PingFang HK", "PingFang TC", sans-serif; }
     .song-badge {
       margin-top: 8px; padding: 4px 12px; border-radius: 999px;
       font-size: 13px; font-weight: 700; background: rgba(245, 158, 11, 0.2); color: #fcd34d;
@@ -1028,7 +1033,8 @@
     .btn.primary:hover { background: #0070e0; }
     .btn.active-toggle { background: #30d158; border-color: rgba(110, 231, 183, 0.5); color: #000; font-weight: 700; }
     .time-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
       font-size: 14px; font-weight: 700; color: #64d2ff;
     }
 
@@ -1174,13 +1180,13 @@
       box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45);
     }
     .top-time-pill {
-      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      line-height: 1;
-      color: #64d2ff;
-      text-shadow: 0 0 18px rgba(100, 210, 255, 0.25);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "SF Pro Text", "PingFang HK", "PingFang TC", sans-serif;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.14);
       background: transparent;
       border: none;
       padding: 0;
@@ -1269,7 +1275,7 @@
       padding: 6px 0; border-bottom: 1px dashed #1e293b; font-size: 12.5px;
     }
     .team-step:last-child { border-bottom: none; }
-    .step-time { font-family: ui-monospace, monospace; color: #38bdf8; font-weight: 700; cursor: pointer; }
+    .step-time { font-family: inherit; font-variant-numeric: tabular-nums; color: #38bdf8; font-weight: 700; cursor: pointer; }
     .step-time:hover { text-decoration: underline; }
 
     select {
@@ -1338,7 +1344,7 @@
             </div>
             <div class="mode-pills hidden" title="歌詞同步微調（若覺得歌詞早咗或遲咗可 ±0.5s 調整）">
               <button class="mode-btn" onclick="adjustLyricOffset(-0.5)" style="padding:4px 7px;">歌詞 -0.5s</button>
-              <button class="mode-btn" id="lyricOffsetLabel" onclick="resetLyricOffset()" style="padding:4px 6px;color:#38bdf8;font-family:monospace;">0.0s</button>
+              <button class="mode-btn" id="lyricOffsetLabel" onclick="resetLyricOffset()" style="padding:4px 6px;color:#38bdf8;font-variant-numeric:tabular-nums;">0.0s</button>
               <button class="mode-btn" onclick="adjustLyricOffset(0.5)" style="padding:4px 7px;">+0.5s</button>
             </div>
             <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
@@ -1412,7 +1418,7 @@
   <div id="liveQrModal" class="hidden" onclick="if(event.target===this)toggleQrModal()" style="position:fixed;inset:0;z-index:3000;background:rgba(2,6,23,0.72);display:flex;align-items:center;justify-content:center;padding:16px;">
     <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:16px;padding:18px 20px;max-width:300px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.7);">
       <div style="font-size:15px;font-weight:900;color:#f8fafc;margin-bottom:4px;">📱 手機掃碼即刻遙控此 Live</div>
-      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">房間碼：<strong id="qrRoomCode" style="color:#38bdf8;font-family:monospace;font-size:15px;"></strong></div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">房間碼：<strong id="qrRoomCode" style="color:#38bdf8;font-variant-numeric:tabular-nums;font-size:15px;"></strong></div>
       <div style="background:#fff;padding:10px;border-radius:12px;display:inline-block;margin-bottom:10px;">
         <img id="liveQrImg" alt="Remote QR Code" width="180" height="180" style="display:block;" />
       </div>
@@ -1603,10 +1609,6 @@
               <span aria-hidden="true"></span>
               <div class="remote-big-time" id="desktopClock">0:00 / 2:40</div>
               <div id="desktopPlayState" style="font-size:12.5px;font-weight:800;color:#fbbf24;white-space:nowrap;flex-shrink:0;justify-self:end;">⏸ 已暫停</div>
-            </div>
-            <div class="remote-clock-row2">
-              <div id="desktopNowSection" style="font-size:11.5px;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">0:00–0:20 · Intro</div>
-              <div id="desktopNextCue" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0;max-width:54%;">下一段：0:21 Last Christmas (1)</div>
             </div>
           </div>
 
@@ -3111,7 +3113,7 @@
         // Dancer Number on Chest
         if (d.label && bodyW >= 14) {
           ctx.fillStyle = (d.color === "#eab308" || d.color === "#06b6d4") ? "#0f172a" : "#ffffff";
-          ctx.font = `900 ${Math.round(Math.max(9, bodyW * 0.46))}px -apple-system, sans-serif`;
+          ctx.font = `900 ${Math.round(Math.max(9, bodyW * 0.46))}px -apple-system, "PingFang HK", "PingFang TC", sans-serif`;
           ctx.textAlign = "center";
           ctx.fillText(d.label, pShld.x, pShld.y + torsoH * 0.62);
         }
@@ -3150,7 +3152,7 @@
         }
 
         if (d.isDown && bodyW >= 12) {
-          ctx.font = `900 ${Math.round(Math.max(10, headR * 1.05))}px sans-serif`;
+          ctx.font = `900 ${Math.round(Math.max(10, headR * 1.05))}px -apple-system, "PingFang HK", "PingFang TC", sans-serif`;
           ctx.textAlign = "center";
           ctx.lineWidth = 3;
           ctx.strokeStyle = "#0f172a";
@@ -3343,7 +3345,7 @@
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 28px -apple-system, sans-serif";
+        ctx.font = "800 28px -apple-system, 'PingFang HK', 'PingFang TC', sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("🎄 ENDING POSE + MERRY CHRISTMAS! 🎉", W * 0.5, 95);
         ctx.restore();
@@ -3635,7 +3637,7 @@
           const ry = topY + 28 + row * 44;
           // Row number subtle label
           ctx.fillStyle = "#64748b";
-          ctx.font = "700 11px -apple-system, sans-serif";
+          ctx.font = "700 11px -apple-system, 'PingFang HK', 'PingFang TC', sans-serif";
           ctx.textAlign = "left";
           const rowNum = facingDown ? (3 - row) : (row + 1);
           ctx.fillText(`R${rowNum}`, boxX + 8, ry + 4);
@@ -3959,7 +3961,7 @@
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.fillStyle = "#ffffff";
-        ctx.font = "800 28px -apple-system, sans-serif";
+        ctx.font = "800 28px -apple-system, 'PingFang HK', 'PingFang TC', sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("🎄 ENDING POSE + MERRY CHRISTMAS! 🎉", W * 0.5, banY + 39);
         ctx.restore();
@@ -4027,7 +4029,7 @@
 
       // Dancer number inside head
       ctx.fillStyle = "#ffffff";
-      ctx.font = `800 ${Math.max(10, Math.round(headR * 1.15))}px -apple-system, sans-serif`;
+      ctx.font = `800 ${Math.max(10, Math.round(headR * 1.15))}px -apple-system, "PingFang HK", "PingFang TC", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(label, x, y + 0.5);
@@ -4113,7 +4115,7 @@
         tr.id = `row-${s.id}`;
         tr.onclick = () => jumpTo(s.start);
         tr.innerHTML = `
-          <td style="font-family:monospace;font-weight:700;color:#38bdf8;">${s.timeLabel}</td>
+          <td style="font-variant-numeric:tabular-nums;font-weight:700;color:#38bdf8;">${s.timeLabel}</td>
           <td><span class="tag" style="background:${s.color};color:${['#facc15','#22d3ee','#a5b4fc'].includes(s.color)?'#0f172a':'#fff'}">${s.song}</span></td>
           <td>${formatTeamTags(s.stageLeftText)}</td>
           <td style="font-weight:600;">${formatTeamTags(s.onStageText)}</td>
@@ -5781,8 +5783,8 @@
             ? `<button type="button" class="btn" onclick="pickRoomFromModal('${display}')" style="text-align:center;padding:4px 3px;font-size:10.5px;background:rgba(124,58,237,0.18);border-color:#a855f7;color:#e9d5ff;">${isCur ? "✓ 目前房間" : "📱 切換 Remote"}</button>`
             : `<a href="${remUrl}" target="_blank" class="btn" style="text-align:center;text-decoration:none;padding:4px 3px;font-size:10.5px;background:rgba(124,58,237,0.18);border-color:#a855f7;color:#e9d5ff;">📱 Remote</a>`;
           const roomTitleHtml = (liveRole !== "normal")
-            ? `<button type="button" onclick="pickRoomFromModal('${display}')" style="background:none;border:none;padding:0;cursor:pointer;font-family:monospace;font-size:12.5px;font-weight:900;color:#f8fafc;text-align:left;" title="切換至 ${display}">${display}</button>`
-            : `<span style="font-family:monospace;font-size:12.5px;font-weight:900;color:#f8fafc;">${display}</span>`;
+            ? `<button type="button" onclick="pickRoomFromModal('${display}')" style="background:none;border:none;padding:0;cursor:pointer;font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:900;color:#f8fafc;text-align:left;" title="切換至 ${display}">${display}</button>`
+            : `<span style="font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:900;color:#f8fafc;">${display}</span>`;
           html += `
             <div style="background:${cardBg};border:1.5px solid ${cardBorder};border-radius:9px;padding:7px;display:grid;gap:5px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;">
