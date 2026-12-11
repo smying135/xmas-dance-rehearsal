@@ -34,25 +34,54 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 14px 22px;
-      background: rgba(15, 23, 42, 0.9);
+      gap: 10px;
+      padding: 9px 18px;
+      background: rgba(15, 23, 42, 0.94);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 30;
       backdrop-filter: blur(10px);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px;
+      width: 32px; height: 32px; border-radius: 8px;
       background: linear-gradient(135deg, #dc2626, #16a34a);
-      display: grid; place-items: center; font-size: 20px;
-      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+      display: grid; place-items: center; font-size: 17px;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
     }
-    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
-    .brand p { font-size: 12px; color: var(--muted); }
+    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.2px; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    @media (max-width: 720px) {
+      .brand { display: none; }
+      header { justify-content: center; padding: 8px 10px; }
+    }
+    details.more-drawer {
+      border-top: 1px solid var(--border);
+      background: #0c1324;
+    }
+    details.more-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.more-drawer summary::-webkit-details-marker { display: none; }
+    details.more-drawer summary:hover { color: #fff; background: rgba(255,255,255,0.03); }
+    details.more-drawer[open] summary { color: #38bdf8; border-bottom: 1px solid #1e293b; }
+    .more-drawer-body {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
     .mode-pills {
       display: inline-flex; background: #0f172a; border: 1px solid var(--border);
       border-radius: 9px; padding: 3px; gap: 3px;
@@ -466,31 +495,21 @@
   <header>
     <div class="brand">
       <div class="brand-icon">🎄</div>
-      <div>
-        <h1>Xmas Medley 5組舞者排練系統</h1>
-        <p>Christmas Medley — TNT Dance Crew (0:00 – 2:40) · Team 1–5 + Bear 同步走位與排練工具</p>
-      </div>
+      <h1>Xmas Medley 排練</h1>
     </div>
     <div class="header-actions">
       <button class="top-play-btn" id="topPlayPauseBtn" onclick="togglePlay()">▶ 播放</button>
       <span class="top-time-pill" id="topTimeReadout">0:00 / 2:40</span>
-      <div class="mode-pills">
-        <button class="mode-btn active" id="modeYT" onclick="setSourceMode('youtube')">YouTube 同步</button>
-        <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
-        <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
-      </div>
-      <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
+      <select id="perspectiveSelect" onchange="updateSettings()" title="切換視角">
+        <option value="audience">觀眾視角（觀眾在下）</option>
+        <option value="dancer">舞者 180° 視角（觀眾在上）</option>
+      </select>
       <select id="dancerCountSelect" onchange="updateSettings()" title="每組舞者人數">
-        <option value="actual" selected>真實人數 (T1:5, T2:5, T3–5:6人)</option>
-        <option value="5">全部每組 5 位舞者 (前3後2)</option>
-        <option value="6">全部每組 6 位舞者 (前3後3)</option>
-        <option value="1">每組顯示 1 個代表點</option>
+        <option value="actual" selected>人數：真實 (5,5,6,6,6)</option>
+        <option value="5">人數：每組 5 人</option>
+        <option value="6">人數：每組 6 人</option>
+        <option value="1">人數：單點代表</option>
       </select>
-      <select id="perspectiveSelect" onchange="updateSettings()" title="舞台視角">
-        <option value="audience">觀眾視角（左＝Stage Left · 觀眾在下）</option>
-        <option value="dancer">舞者視角（上下左右 180° 反轉 · 觀眾在上）</option>
-      </select>
-      <button class="btn" onclick="window.print()">列印分組表</button>
     </div>
   </header>
 
@@ -618,6 +637,23 @@
             </div>
           </div>
         </div>
+
+        <!-- Hidden / Collapsible Extra Settings (Source Mode + Print) -->
+        <details class="more-drawer">
+          <summary>
+            <span>⚙️ 更多設定（切換播放模式／本機影片／列印分組表）</span>
+            <span style="font-size:11px;opacity:0.75;">點擊展開 ▾</span>
+          </summary>
+          <div class="more-drawer-body">
+            <div class="mode-pills">
+              <button class="mode-btn active" id="modeYT" onclick="setSourceMode('youtube')">YouTube 同步</button>
+              <button class="mode-btn" id="modeLocal" onclick="setSourceMode('local')">載入本機影片/音樂</button>
+              <button class="mode-btn" id="modeTimer" onclick="setSourceMode('timer')">純計時模擬</button>
+            </div>
+            <input type="file" id="fileInput" accept="video/*,audio/*" style="display:none" onchange="loadLocalFile(event)" />
+            <button class="btn" onclick="window.print()">🖨️ 列印分組表</button>
+          </div>
+        </details>
       </div>
     </div>
 
