@@ -272,9 +272,17 @@
       color: #ffffff;
     }
     .live-banner .room-input {
-      background: rgba(15, 23, 42, 0.72);
-      color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: rgba(15, 23, 42, 0.86);
+      color: #fef08a;
+      border: 2px solid #ffffff;
+      width: 128px;
+      font-size: 22px;
+      font-weight: 900;
+      padding: 3px 10px;
+      letter-spacing: 1px;
+      border-radius: 8px;
+      line-height: 1.15;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
     .live-banner .room-count-btn {
       background: rgba(255, 255, 255, 0.94);
@@ -304,15 +312,17 @@
     }
     @keyframes livePulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
     .room-input {
-      width: 72px;
+      width: 118px;
       background: #090f1d;
       color: #38bdf8;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      padding: 2px 6px;
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+      padding: 3px 10px;
       font-family: ui-monospace, monospace;
-      font-size: 12px;
-      font-weight: 800;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      line-height: 1.15;
       text-transform: uppercase;
       text-align: center;
     }
@@ -411,13 +421,18 @@
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 10px;
+      flex-direction: column;
+      gap: 6px;
       min-width: 0;
     }
-    .remote-clock-box > div { min-width: 0; }
+    .remote-clock-row1, .remote-clock-row2 {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
     .remote-big-time {
       font-family: ui-monospace, monospace;
       font-size: clamp(20px, 6vw, 28px);
@@ -427,6 +442,7 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.5px;
+      flex-shrink: 0;
     }
     .remote-big-play {
       width: 100%;
@@ -1175,13 +1191,13 @@
       </div>
 
       <div class="remote-clock-box">
-        <div>
+        <div class="remote-clock-row1">
           <div class="remote-big-time" id="remoteClock">0:00 / 2:40</div>
-          <div id="remoteNowSection" style="font-size:12px;font-weight:700;color:#cbd5e1;margin-top:4px;">0:00–0:20 Intro</div>
+          <div id="remotePlayState" style="font-size:12.5px;font-weight:800;color:#fbbf24;white-space:nowrap;flex-shrink:0;">⏸ 已暫停</div>
         </div>
-        <div style="text-align:right;">
-          <div id="remotePlayState" style="font-size:12px;font-weight:800;color:#fbbf24;">⏸ 已暫停</div>
-          <div id="remoteFeedback" style="font-size:11px;color:#94a3b8;margin-top:3px;">點擊下方按鈕即遙控 Live 畫面</div>
+        <div class="remote-clock-row2">
+          <div id="remoteNowSection" style="font-size:11.5px;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">0:00–0:20 Intro</div>
+          <div id="remoteFeedback" style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0;max-width:56%;">點擊下方按鈕即遙控 Live 畫面</div>
         </div>
       </div>
 
@@ -1202,10 +1218,11 @@
         <button class="remote-btn" data-rspeed="1.25" onclick="sendRemoteCmd('speed', { rate: 1.25 })">1.25x</button>
       </div>
 
-      <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:5px;">
+      <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,0.85fr) minmax(0,0.85fr);gap:5px;">
         <button class="remote-btn" id="remoteViewBtn" onclick="sendRemoteCmd('toggleView')">Dancer View ⇄</button>
-        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: -0.5 })">歌詞 -0.5s</button>
-        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: 0.5 })">歌詞 +0.5s</button>
+        <button class="remote-btn" id="remoteDimBtn" onclick="sendRemoteCmd('toggleDim')">🧊 3D ⇄ 2D</button>
+        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: -0.5 })">詞 -0.5s</button>
+        <button class="remote-btn" onclick="sendRemoteCmd('offset', { delta: 0.5 })">詞 +0.5s</button>
       </div>
 
       <div>
@@ -1861,6 +1878,7 @@
     }
 
     function togglePlay() {
+      if (liveRole === "remote") { sendRemoteCmd("togglePlay"); return; }
       if (isPlaying) pausePlayback();
       else startPlayback();
     }
@@ -1951,7 +1969,11 @@
       syncUI(true);
     }
 
-    function togglePerspective() {
+    function togglePerspective(fromRemote = false) {
+      if (liveRole === "remote" && !fromRemote) {
+        sendRemoteCmd("toggleView");
+        return;
+      }
       perspective = (perspective === "audience") ? "dancer" : "audience";
       const btn = document.getElementById("viewToggleBtn");
       if (btn) {
@@ -1960,6 +1982,7 @@
         btn.classList.toggle("dancer-active", isDancer);
       }
       drawStage();
+      if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
     }
 
     function updateSettings() {
@@ -1972,12 +1995,17 @@
       if (more && more.open && !more.contains(e.target)) more.open = false;
     });
 
-    function toggleTheaterMode() {
+    function toggleTheaterMode(fromRemote = false) {
+      if (liveRole === "remote" && !fromRemote) {
+        sendRemoteCmd("toggleTheater");
+        return;
+      }
       const grid = document.querySelector(".main-grid");
       const btn = document.getElementById("theaterBtn");
       const active = grid.classList.toggle("theater-mode");
       btn.textContent = active ? "◫ 恢復左右並排" : "⛶ 全寬大舞台";
       btn.classList.toggle("active-toggle", active);
+      if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
     }
 
     function switchTab(tab) {
@@ -2092,12 +2120,17 @@
       if (canvas) canvas.classList.toggle("mode-3d", is3D);
     }
 
-    function toggleStageDim(forceDim) {
+    function toggleStageDim(forceDim, fromRemote = false) {
+      if (liveRole === "remote" && !fromRemote && !forceDim) {
+        sendRemoteCmd("toggleDim");
+        return;
+      }
       if (forceDim === "2d" || forceDim === "3d") stageViewDim = forceDim;
       else stageViewDim = (stageViewDim === "3d") ? "2d" : "3d";
       try { localStorage.setItem("sfa_xmas_stage_dim_v2", stageViewDim); } catch (e) {}
       syncStageDimUI();
       drawStage(0);
+      if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
     }
 
     function reset3dCamera() {
@@ -4224,13 +4257,26 @@
           ? `linear-gradient(135deg, ${accent1}2c 0%, ${accent2}24 100%)`
           : `linear-gradient(135deg, ${accent1}2b 0%, rgba(15,23,42,0.92) 100%)`;
 
+        const firstLyric = (s.lyrics && s.lyrics[0]) ? s.lyrics[0] : s.song;
+        const lyricLabelMap = {
+          0: "Wave hello & walk into position",
+          3: "Transition (T3+4 站位)",
+          8: "Transition (T1+2 準備)",
+          11: "Oh, you better watch out (Bear Road)",
+          12: "Santa Claus is coming to town (Turn R)",
+          13: "Santa Claus is coming to town (Turn L)",
+          14: "Santa Claus is coming to town! (Ending)"
+        };
+        const padLabel = lyricLabelMap[s.id] || firstLyric;
+        const safeToastLbl = padLabel.replace(/'/g, "");
+
         return `
-          <button class="remote-sec-pad" id="rpad-${s.id}" style="border-color:${accent1}66;border-left-color:${accent1};background:${bgStyle};" onclick="sendRemoteCmd('seek', { sec: ${s.start}, label: '${s.timeLabel.split("–")[0]} ${s.song.replace(/'/g, "")}' })">
+          <button class="remote-sec-pad" id="rpad-${s.id}" style="border-color:${accent1}66;border-left-color:${accent1};background:${bgStyle};" onclick="sendRemoteCmd('seek', { sec: ${s.start}, label: '${s.timeLabel.split("–")[0]} ${safeToastLbl}' })">
             <div class="remote-sec-top">
               <span class="remote-sec-time">${s.timeLabel.split("–")[0]}</span>
               <span class="remote-sec-teams">${badgesHtml}</span>
             </div>
-            <div class="remote-sec-name">${s.song}</div>
+            <div class="remote-sec-name">${padLabel}</div>
           </button>
         `;
       }).join("");
@@ -4506,7 +4552,8 @@
       if (liveRole !== "live" || liveYielded) return;
       const now = Date.now();
       const tRounded = Number(currentTime.toFixed(1));
-      const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${selectedTeam}|${lyricSyncOffset}`;
+      const isTheater = !!document.querySelector(".main-grid")?.classList.contains("theater-mode");
+      const sig = `${tRounded}|${isPlaying}|${playbackRate}|${perspective}|${stageViewDim}|${isTheater}|${selectedTeam}|${lyricSyncOffset}`;
       if (!force && !fromCmd && sig === lastBroadcastSig && (now - lastBroadcastWall < 6000)) return;
       lastBroadcastSig = sig;
       lastBroadcastWall = now;
@@ -4517,6 +4564,8 @@
         playing: isPlaying,
         rate: playbackRate,
         view: perspective,
+        dim: stageViewDim,
+        theater: isTheater,
         team: selectedTeam,
         offset: lyricSyncOffset
       });
@@ -4644,8 +4693,15 @@
         setSpeed(r);
         showLiveToast(`📱 遙控：速度 ${r}x`);
       } else if (c === "toggleView") {
-        togglePerspective();
+        togglePerspective(true);
         showLiveToast(`📱 遙控：${perspective === "dancer" ? "Dancer View" : "觀眾View"}`);
+      } else if (c === "toggleDim") {
+        toggleStageDim(null, true);
+        showLiveToast(`📱 遙控：${stageViewDim === "3d" ? "🧊 3D 舞台" : "🗺️ 2D 俯視"}`);
+      } else if (c === "toggleTheater") {
+        toggleTheaterMode(true);
+        const active = !!document.querySelector(".main-grid")?.classList.contains("theater-mode");
+        showLiveToast(`📱 遙控：${active ? "⛶ 全寬大舞台" : "◫ 左右並排"}`);
       } else if (c === "team") {
         selectTeam(msg.team || "ALL");
         showLiveToast(`📱 遙控：高亮 ${msg.team === "ALL" ? "全部" : (TEAM_META[msg.team]?.name || msg.team)}`);
@@ -4679,6 +4735,8 @@
         step: extra.dir > 0 ? "⏩ 下一段" : "⏪ 上一段",
         speed: `速度 ${extra.rate}x`,
         toggleView: "切換視角",
+        toggleDim: "切換 3D / 2D",
+        toggleTheater: "切換全寬大舞台",
         team: `高亮 ${extra.team === "ALL" ? "全部" : (TEAM_META[extra.team]?.name || extra.team)}`,
         offset: `歌詞 ${extra.delta > 0 ? "+" : ""}${extra.delta}s`
       };
@@ -4740,8 +4798,33 @@
       }
       if (st.view && lastRemoteMirror.view !== st.view) {
         lastRemoteMirror.view = st.view;
+        const isDancer = (st.view === "dancer");
         const vbtn = document.getElementById("remoteViewBtn");
-        if (vbtn) vbtn.textContent = st.view === "dancer" ? "Dancer View ⇄" : "觀眾View ⇄";
+        if (vbtn) vbtn.textContent = isDancer ? "Dancer View ⇄" : "觀眾View ⇄";
+        const topV = document.getElementById("viewToggleBtn");
+        if (topV) {
+          topV.textContent = isDancer ? "Dancer View ⇄" : "觀眾View ⇄";
+          topV.classList.toggle("dancer-active", isDancer);
+        }
+      }
+      if (st.dim && lastRemoteMirror.dim !== st.dim) {
+        lastRemoteMirror.dim = st.dim;
+        const is3D = (st.dim === "3d");
+        const dbtn = document.getElementById("remoteDimBtn");
+        if (dbtn) dbtn.textContent = is3D ? "🧊 3D ⇄ 2D" : "🗺️ 2D ⇄ 3D";
+        const topD = document.getElementById("stageDimToggleBtn");
+        if (topD) {
+          topD.textContent = is3D ? "🧊 3D ⇄ 2D" : "🗺️ 2D ⇄ 3D";
+          topD.classList.toggle("is-3d", is3D);
+        }
+      }
+      if (typeof st.theater === "boolean" && lastRemoteMirror.theater !== st.theater) {
+        lastRemoteMirror.theater = st.theater;
+        const tbtn = document.getElementById("theaterBtn");
+        if (tbtn) {
+          tbtn.textContent = st.theater ? "◫ 恢復左右並排" : "⛶ 全寬大舞台";
+          tbtn.classList.toggle("active-toggle", st.theater);
+        }
       }
       if (st.rate && lastRemoteMirror.rate !== st.rate) {
         lastRemoteMirror.rate = st.rate;
