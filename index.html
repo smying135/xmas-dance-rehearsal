@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xmas Medley 5組舞者排練系統 | Stage Formation & Rehearsal Studio</title>
+  <title>SFA Xmas Medley 5組舞者排練系統 | Stage Formation & Rehearsal Studio</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -49,6 +49,16 @@
       align-items: center;
       gap: 8px;
     }
+    .top-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
     .header-actions {
       display: flex;
       flex-wrap: wrap;
@@ -67,6 +77,9 @@
       transition: all 0.15s;
     }
     .top-btn-icon:hover { background: #263556; }
+    @media (max-width: 960px) {
+      .top-title { order: -1; width: 100%; justify-content: center; font-size: 15px; }
+    }
     @media (max-width: 720px) {
       header { justify-content: center; padding: 8px 10px; gap: 6px; }
     }
@@ -523,6 +536,7 @@
         <option value="1.25">1.25x</option>
       </select>
     </div>
+    <div class="top-title">🎄 SFA Xmas Medley 5組舞者排練系統</div>
     <div class="header-actions">
       <select id="perspectiveSelect" onchange="updateSettings()" title="切換視角">
         <option value="audience">觀眾View</option>
