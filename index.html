@@ -2985,28 +2985,28 @@
         const isDown = (p.status === "down");
         const isBackstage = (p.status === "backstage");
         const alpha = isHighlighted ? (isBackstage ? 0.65 : 1.0) : 0.22;
-        const isIndividualScatter = (k !== "BEAR") && ((cur.id === 10 && (k === "T3" || k === "T4")) || (cur.id >= 11));
+        const isIndividualScatter = (k !== "BEAR") && ((cur.id === 7 && currentTime >= 115.2) || (cur.id >= 9));
         const count = getTeamDancerCount(k);
 
         if (isIndividualScatter) {
-          const t34Spots = SCATTER_T34_SPOTS[k] || null;
           const rSpots = SCATTER_ROAD_SPOTS[k] || [];
           const prevSec = SECTIONS[idx - 1];
           const fromPrevGrouped = prevSec
             ? (count === 1 ? [[prevSec.pos[k].x, prevSec.pos[k].y]] : getTeamGroupedMetricSpots(k, prevSec.pos[k], count))
             : null;
+          const curGrouped = (cur.id === 7)
+            ? (count === 1 ? [[cur.pos[k].x, cur.pos[k].y]] : getTeamGroupedMetricSpots(k, cur.pos[k], count))
+            : null;
+          const scatterInAlpha = (cur.id === 7)
+            ? easeInOutCubic(Math.min(1, Math.max(0, (currentTime - 115.2) / 2.0)))
+            : 1;
           for (let idxD = 0; idxD < count; idxD++) {
             const rPt = rSpots[idxD] || [p.x, p.y];
             let mx, my;
-            if (cur.id === 10) {
-              const gPt = (fromPrevGrouped && fromPrevGrouped[idxD]) || rPt;
-              const fPt = (t34Spots && t34Spots[idxD]) || rPt;
-              mx = gPt[0] + (fPt[0] - gPt[0]) * scatterAlpha;
-              my = gPt[1] + (fPt[1] - gPt[1]) * scatterAlpha;
-            } else if (cur.id === 11) {
-              const startPt = t34Spots ? (t34Spots[idxD] || rPt) : ((fromPrevGrouped && fromPrevGrouped[idxD]) || rPt);
-              mx = startPt[0] + (rPt[0] - startPt[0]) * scatterAlpha;
-              my = startPt[1] + (rPt[1] - startPt[1]) * scatterAlpha;
+            if (cur.id === 7) {
+              const sPt = (curGrouped && curGrouped[idxD]) || rPt;
+              mx = sPt[0] + (rPt[0] - sPt[0]) * scatterInAlpha;
+              my = sPt[1] + (rPt[1] - sPt[1]) * scatterInAlpha;
             } else {
               mx = rPt[0]; my = rPt[1];
             }
@@ -3015,7 +3015,7 @@
             if (pr) {
               drawables.push({
                 type: "human", depth: pr.depth, mx, my, baseZ,
-                color: meta.color, status: p.status, isDown: false, isActive: true,
+                color: meta.color, status: p.status, isDown, isActive,
                 label: (count === 1) ? meta.short : `${idxD + 1}`, phase: idxD * 1.3 + mx, alpha
               });
             }
@@ -3869,8 +3869,8 @@
         // 2:11–2:21 (id=10): Team 3 & Team 4 scatter individually Freestyle (T1, T2, T5 stay DOWN in wings/front!)
         // 2:22–2:40 (id>=11): ALL 5 teams (28 dancers) rise & stay individually scattered around Bear Road until the end!
         const isIndividualScatter = (k !== "BEAR") && (
-          (cur.id === 10 && (k === "T3" || k === "T4")) ||
-          (cur.id >= 11)
+          (cur.id === 7 && currentTime >= 115.2) ||
+          (cur.id >= 9)
         );
 
         ctx.save();
