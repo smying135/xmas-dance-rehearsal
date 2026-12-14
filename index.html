@@ -4220,13 +4220,27 @@
         const meta = TEAM_META[k];
         const card = document.createElement("div");
         card.className = "team-guide-card";
-        let stepsHtml = "";
+        const merged = [];
         SECTIONS.forEach(s => {
           const p = s.pos[k];
+          const prev = merged[merged.length - 1];
+          const sameSpot = prev && prev.p.status === p.status && Math.abs(prev.p.x - p.x) < 0.25 && Math.abs(prev.p.y - p.y) < 0.25;
+          if (sameSpot) {
+            prev.endLabel = s.timeLabel.split("–")[1] || s.timeLabel;
+            if (p.note && p.note.length > prev.p.note.length) prev.p = p;
+          } else {
+            const parts = s.timeLabel.split("–");
+            merged.push({ start: s.start, startLabel: parts[0], endLabel: parts[1] || parts[0], p });
+          }
+        });
+        let stepsHtml = "";
+        merged.forEach(g => {
+          const p = g.p;
+          const timeRange = g.startLabel === g.endLabel ? g.startLabel : `${g.startLabel}–${g.endLabel}`;
           const highlight = ["active", "freestyle", "down", "turnR", "turnL", "pose"].includes(p.status);
           stepsHtml += `
             <div class="team-step">
-              <div class="step-time" onclick="jumpTo(${s.start})">${s.timeLabel}</div>
+              <div class="step-time" onclick="jumpTo(${g.start})">${timeRange}</div>
               <div>
                 <span style="font-weight:700;color:${highlight ? meta.color : '#cbd5e1'}">[${p.zone}]</span>
                 <span style="color:#94a3b8;">${p.note}</span>
