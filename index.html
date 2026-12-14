@@ -1782,8 +1782,8 @@
       {
         id: 1, start: 21, end: 36, timeLabel: "0:21–0:35",
         song: "Last Christmas (1)", color: "#22c55e",
-        stageLeftText: "🟢 Team 4 (左綠圈) · ② T2 左側跪低", onStageText: "Team 1 (最後向後退) · ② Team 2 左右兩邊跪低待命", stageRightText: "🟢 Team 3, 5, Bear (右綠圈) · ② T2 右側跪低",
-        summary: "Team 1 中場主秀（最後動作向後退出）· Team 2 早一句於左右兩邊跪低準備，0:36 左右入場零碰撞",
+        stageLeftText: "🟢 Team 4 (左綠圈) · ② T2 (0:29 左側跪低)", onStageText: "Team 1 (最後向後退) · ② Team 2 (0:29 後方左右跪低)", stageRightText: "🟢 Team 3, 5, Bear (右綠圈) · ② T2 (0:29 右側跪低)",
+        summary: "Team 1 中場主秀（最後動作向後退出）· Team 2 於 0:29 在後方左右兩邊跪低待命，0:36 左右入場零碰撞",
         lyrics: [
           "Last Christmas, I gave you my heart",
           "But the very next day you gave it away",
@@ -1793,7 +1793,7 @@
         lyricTimes: [21.0, 24.6, 28.3, 32.0],
         pos: {
           T1:   { x: 5.50, y: 3.55, status: "active",    zone: "On Stage 正中主秀 (最後向後退)", note: "台口正中主跳！最後一句動作向後，0:35 直接向後退出" },
-          T2:   { x: 5.50, y: 1.75, status: "down",      zone: "Team 1 後方左右兩邊跪低 (2左·1中·2右)", note: "於 Team 1 後方分別在左右兩邊跪低待命（2人在左、1人在中、2人在右），0:36 左右入場！", customSpots: [[2.95, 1.85], [3.65, 1.85], [5.50, 1.60], [7.35, 1.85], [8.05, 1.85], [5.50, 2.05]] },
+          T2:   { x: 5.50, y: 1.75, status: "down",      zone: "0:29 Team 1 後方左右兩邊跪低 (2左·1中·2右)", note: "0:21–0:28 先喺左綠圈待命，0:29 移至 Team 1 後方左右兩邊跪低（2左·1中·2右），0:36 左右入場！", customSpots: [[2.95, 1.85], [3.65, 1.85], [5.50, 1.60], [7.35, 1.85], [8.05, 1.85], [5.50, 2.05]] },
           T3:   { x: 9.95, y: 1.72, status: "standby",   zone: "🟢 右綠圈待命區",        note: "右後台綠圈隱身待命" },
           T4:   { x: 1.05, y: 2.72, status: "standby",   zone: "🟢 左綠圈待命區",        note: "左後台綠圈隱身待命" },
           T5:   { x: 9.95, y: 2.72, status: "standby",   zone: "🟢 右綠圈待命區",        note: "右後台綠圈隱身待命" },
@@ -1803,8 +1803,8 @@
       {
         id: 2, start: 36, end: 50, timeLabel: "0:36–0:50",
         song: "Last Christmas (2)", color: "#fb923c",
-        stageLeftText: "🟢 Team 1, 4 (後方/左綠圈)", onStageText: "Team 2 (左右入場)", stageRightText: "🟢 Team 3, 5, Bear (右綠圈)",
-        summary: "Team 2 由左右兩邊入場主秀 · Team 1 向後退出至後方/左綠圈待命（零碰撞）",
+        stageLeftText: "① Team 1 (Stage 左前) · 🟢 T4 (左綠圈)", onStageText: "Team 2 (左右入場)", stageRightText: "🟢 Team 3, 5, Bear (右綠圈)",
+        summary: "Team 2 由左右兩邊入場主秀 · Team 1 跳完移至 Stage 左前蹲下待命",
         lyrics: [
           "Last Christmas, I gave you my heart",
           "But the very next day you gave it away",
@@ -1813,7 +1813,7 @@
         ],
         lyricTimes: [36.0, 39.5, 43.0, 46.5],
         pos: {
-          T1:   { x: 1.05, y: 1.68, status: "standby",   zone: "🟢 向後退出至後方/左綠圈", note: "由正中直接向後退出至後方／左綠圈待命（0:50 步出站 ① 位）" },
+          T1:   { x: 1.15, y: 4.45, status: "down",      zone: "① Stage 左前蹲下 (Down)", note: "跳完移至 Stage 左前蹲下待命（0:50 原地續蹲唔使再走位！）" },
           T2:   { x: 5.50, y: 3.55, status: "active",    zone: "On Stage 正中主秀 (左右入場)", note: "由左右兩邊跪低起身直接入場至正中主跳，與向後退出嘅 Team 1 零碰撞！" },
           T3:   { x: 9.95, y: 1.72, status: "standby",   zone: "🟢 右綠圈準備 (0:50出)", note: "0:50 由右綠圈步出站 ③ 前中主跳位！" },
           T4:   { x: 1.05, y: 2.72, status: "standby",   zone: "🟢 左綠圈準備 (0:50出)", note: "0:50 由左綠圈步出站 ④ 後中位！" },
@@ -1904,7 +1904,7 @@
         id: 7, start: 90, end: 118, timeLabel: "1:30–1:58",
         song: "Jingle Bell Rock", color: "#facc15",
         stageLeftText: "Team 3 (Stage 左後蹲下) + T1 內左蹲下", onStageText: "Bear 正中 (頭2句 Bear Solo, Team 5 Down) · T5 5人+Bear 6人合跳!", stageRightText: "Team 4 (Stage 右後蹲下) + T2 Stage右前蹲下",
-        summary: "1:30 Team 5 才出！頭 2 句 Bear 正中 Solo、Team 5 Down，之後 6 人齊跳；T3(Stage 左後)・T4(Stage 右後)・T2(Stage 右前) 蹲下至 1:59",
+        summary: "1:30 Team 5 才出！頭 2 句 Bear 正中 Solo、Team 5 Down，之後 6 人齊跳；1:56 起全部 Team 可 Random 企打散",
         lyrics: [
           "Jingle bell, jingle bell, jingle bell rock (🐻 Bear Solo · T5 Down)",
           "Jingle bells swing and jingle bells ring (🐻 Bear Solo · T5 Down)",
@@ -1947,8 +1947,8 @@
       {
         id: 9, start: 120, end: 131, timeLabel: "2:00–2:10",
         song: "Santa Claus (Part 1)", color: "#38bdf8",
-        stageLeftText: "全員打散中", onStageText: "1:59 起全員 28 人各自打散 Freestyle！(除 Bear)", stageRightText: "全員打散中",
-        summary: "1:59 起全部開始打散！Team 1–5 各自獨立散開 Freestyle",
+        stageLeftText: "T3, T4, T5 蹲下 (Down)", onStageText: "Team 1 + Team 2 跳 (Dance) · 其他組別蹲下 (Down)", stageRightText: "T3, T4, T5 蹲下 (Down)",
+        summary: "2:00–2:09：Team 1 & Team 2 起身跳（Dance），Team 3, 4, 5 原地蹲下（Down）",
         lyrics: [
           "You better watch out",
           "You better not cry",
@@ -1958,19 +1958,19 @@
         ],
         lyricTimes: [120.0, 121.8, 123.6, 125.4, 127.2],
         pos: {
-          T1:   { x: 3.20, y: 3.00, status: "freestyle", zone: "全員打散 Freestyle!",     note: "1:59 起各自獨立打散 Freestyle！" },
-          T2:   { x: 7.80, y: 3.00, status: "freestyle", zone: "全員打散 Freestyle!",     note: "1:59 起各自獨立打散 Freestyle！" },
-          T3:   { x: 2.20, y: 4.20, status: "freestyle", zone: "全員打散 Freestyle!",     note: "1:59 起各自獨立打散 Freestyle！" },
-          T4:   { x: 8.80, y: 4.20, status: "freestyle", zone: "全員打散 Freestyle!",     note: "1:59 起各自獨立打散 Freestyle！" },
-          T5:   { x: 5.50, y: 3.60, status: "freestyle", zone: "全員打散 Freestyle!",     note: "1:59 起各自獨立打散 Freestyle！" },
+          T1:   { x: 3.20, y: 3.00, status: "freestyle", zone: "On Stage Dance!",         note: "2:00–2:09 Team 1 + Team 2 跳（Dance），2:10 蹲下！" },
+          T2:   { x: 7.80, y: 3.00, status: "freestyle", zone: "On Stage Dance!",         note: "2:00–2:09 Team 1 + Team 2 跳（Dance），2:10 蹲下！" },
+          T3:   { x: 2.20, y: 4.20, status: "down",      zone: "原地蹲下 (Down)",         note: "2:00–2:09 蹲下（Down），2:10 起身跳！" },
+          T4:   { x: 8.80, y: 4.20, status: "down",      zone: "原地蹲下 (Down)",         note: "2:00–2:09 蹲下（Down），2:10 起身跳！" },
+          T5:   { x: 5.50, y: 3.60, status: "down",      zone: "原地蹲下 (Down)",         note: "2:00–2:09 蹲下（Down）！" },
           BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",        note: "留守台側綠圈，蓄勢等 2:22 驚喜登場！" }
         }
       },
       {
         id: 10, start: 131, end: 142, timeLabel: "2:11–2:21",
         song: "Santa Claus (Part 2)", color: "#60a5fa",
-        stageLeftText: "全員打散中", onStageText: "全員 28 人繼續全場打散 Freestyle！(除 Bear)", stageRightText: "全員打散中",
-        summary: "2:11–2:21：全員繼續全場各自打散 Freestyle（除 Bear）；2:22 讓開 Bear 大道！",
+        stageLeftText: "T1, T2, T5 蹲下 (Down)", onStageText: "Team 3 + Team 4 跳 (Dance) · 其他組別蹲下 (Down)", stageRightText: "T1, T2, T5 蹲下 (Down)",
+        summary: "2:10–2:21：Team 3 & Team 4 起身跳（Dance），Team 1, 2, 5 蹲下（Down）；2:22 全員起身讓開 Bear 大道！",
         lyrics: [
           "He sees you when you're sleeping",
           "He knows when you're awake",
@@ -1979,11 +1979,11 @@
         ],
         lyricTimes: [131.0, 133.6, 136.3, 139.0],
         pos: {
-          T1:   { x: 2.40, y: 3.30, status: "freestyle", zone: "全場打散 Freestyle!",     note: "繼續各自打散 Freestyle（2:22 讓開中路迎 Bear！）" },
-          T2:   { x: 8.60, y: 3.30, status: "freestyle", zone: "全場打散 Freestyle!",     note: "繼續各自打散 Freestyle（2:22 讓開中路迎 Bear！）" },
-          T3:   { x: 4.20, y: 2.95, status: "freestyle", zone: "全場打散 Freestyle!",     note: "繼續各自打散 Freestyle（2:22 讓開中路迎 Bear！）" },
-          T4:   { x: 6.80, y: 2.95, status: "freestyle", zone: "全場打散 Freestyle!",     note: "繼續各自打散 Freestyle（2:22 讓開中路迎 Bear！）" },
-          T5:   { x: 5.50, y: 4.10, status: "freestyle", zone: "全場打散 Freestyle!",     note: "繼續各自打散 Freestyle（2:22 讓開中路迎 Bear！）" },
+          T1:   { x: 2.40, y: 3.30, status: "down",      zone: "原地蹲下 (Down)",         note: "2:10–2:21 蹲下（Down），2:22 起身讓開 Bear 大道！" },
+          T2:   { x: 8.60, y: 3.30, status: "down",      zone: "原地蹲下 (Down)",         note: "2:10–2:21 蹲下（Down），2:22 起身讓開 Bear 大道！" },
+          T3:   { x: 4.20, y: 2.95, status: "freestyle", zone: "On Stage Dance!",         note: "2:10–2:21 Team 3 + Team 4 跳（Dance），2:22 讓開中路迎 Bear！" },
+          T4:   { x: 6.80, y: 2.95, status: "freestyle", zone: "On Stage Dance!",         note: "2:10–2:21 Team 3 + Team 4 跳（Dance），2:22 讓開中路迎 Bear！" },
+          T5:   { x: 5.50, y: 4.10, status: "down",      zone: "原地蹲下 (Down)",         note: "2:10–2:21 蹲下（Down），2:22 起身讓開 Bear 大道！" },
           BEAR: { x: 9.95, y: 0.72, status: "standby",   zone: "🟢 右綠圈台側待命",       note: "繼續留台側待命，2:22 全員起身打散開路即壓軸登場！" }
         }
       },
@@ -2528,12 +2528,31 @@
         // Special continuous Bear walk down the 5.9m center road from 2:28 to 2:36
         let x = sx + (target.x - sx) * alpha;
         let y = sy + (target.y - sy) * alpha;
+        let st = target.status;
+        let cSpots = target.customSpots;
+        if (cur.id === 1 && k === "T2") {
+          if (t < 29) {
+            x = 1.05; y = 1.68; st = "standby"; cSpots = undefined;
+          } else {
+            const a29 = easeInOutCubic(Math.min(1, Math.max(0, (t - 29) / 1.6)));
+            x = 1.05 + (target.x - 1.05) * a29;
+            y = 1.68 + (target.y - 1.68) * a29;
+          }
+        }
+        if (cur.id === 7 && t >= 116 && k !== "BEAR") {
+          const a156 = easeInOutCubic(Math.min(1, Math.max(0, (t - 116) / 1.8)));
+          const nextScatter = SECTIONS[8].pos[k];
+          x = x + (nextScatter.x - x) * a156;
+          y = y + (nextScatter.y - y) * a156;
+          st = "freestyle";
+          cSpots = undefined;
+        }
         if (k === "BEAR" && (cur.id === 12 || cur.id === 13)) {
           const walkProgress = Math.min(1, Math.max(0, (t - 148) / 7.5));
           x = 5.50;
           y = 0.85 + (4.65 - 0.85) * easeInOutCubic(walkProgress);
         }
-        result[k] = { x, y, status: target.status, zone: target.zone, note: target.note, customSpots: target.customSpots };
+        result[k] = { x, y, status: st, zone: target.zone, note: target.note, customSpots: cSpots };
       });
       return { idx, cur, positions: result };
     }
