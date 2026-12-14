@@ -1901,10 +1901,10 @@
         }
       },
       {
-        id: 7, start: 90, end: 118, timeLabel: "1:30–1:58",
+        id: 7, start: 90, end: 119, timeLabel: "1:30–1:58",
         song: "Jingle Bell Rock", color: "#facc15",
-        stageLeftText: "Team 4 (Stage 左後蹲下) + T1 Stage左前蹲下", onStageText: "Bear 正中 (頭2句 Bear Solo, Team 5 Down) · T5 5人+Bear 6人合跳!", stageRightText: "Team 3 (Stage 右後蹲下) + T2 Stage右前蹲下",
-        summary: "1:30 Team 5 才出！頭 2 句 Bear 正中 Solo、Team 5 Down，之後 6 人齊跳；T1(左前)・T2(右前)・T3(右後)・T4(左後) 蹲下",
+        stageLeftText: "Team 4 (Stage 左後蹲下) + T1 Stage左前蹲下", onStageText: "Bear 正中 (頭2句 Bear Solo, Team 5 Down) · T5 5人+Bear 6人合跳 (最後 In the frosty air 全員散開蹲下!)", stageRightText: "Team 3 (Stage 右後蹲下) + T2 Stage右前蹲下",
+        summary: "1:30 Team 5 才出！頭 2 句 Bear 正中 Solo、Team 5 Down，之後 6 人齊跳；聽到「In the frosty air」全員去 Random 位置平均分佈蹲下，Bear 退去後方中間",
         lyrics: [
           "Jingle bell, jingle bell, jingle bell rock (🐻 Bear Solo · T5 Down)",
           "Jingle bells swing and jingle bells ring (🐻 Bear Solo · T5 Down)",
@@ -1926,29 +1926,10 @@
         }
       },
       {
-        id: 8, start: 118, end: 120, timeLabel: "1:58–2:00",
-        song: "Transition", color: "#94a3b8",
-        stageLeftText: "全員 Random 打散再 Down", onStageText: "1:56–1:59 全員 Random 打散企，再全部蹲下 (Down)！", stageRightText: "全員 Random 打散再 Down",
-        summary: "1:56–1:59 全員 Random 打散企，然後全部蹲下（Down），準備 2:00 T1+T2 彈起跳！",
-        lyrics: [
-          "⚡ 1:56–1:59 全員 Random 打散企，再蹲下 (Down)！",
-          "You better watch out — 準備 2:00 T1 + T2 起身！"
-        ],
-        lyricTimes: [118.0, 119.0],
-        pos: {
-          T1:   { x: 2.60, y: 3.20, status: "down",      zone: "打散企後蹲下 Down",     note: "1:56 打散企好位置，1:59 蹲下準備 2:00 彈起跳！" },
-          T2:   { x: 8.40, y: 3.20, status: "down",      zone: "打散企後蹲下 Down",     note: "1:56 打散企好位置，1:59 蹲下準備 2:00 彈起跳！" },
-          T3:   { x: 3.80, y: 4.10, status: "down",      zone: "打散企後蹲下 Down",     note: "1:56 打散企好位置，1:59 蹲下（2:00 繼續 Down）！" },
-          T4:   { x: 7.20, y: 4.10, status: "down",      zone: "打散企後蹲下 Down",     note: "1:56 打散企好位置，1:59 蹲下（2:00 繼續 Down）！" },
-          T5:   { x: 5.50, y: 3.60, status: "down",      zone: "打散企後蹲下 Down",     note: "1:56 打散企好位置，1:59 蹲下（2:00 繼續 Down）！" },
-          BEAR: { x: 5.50, y: 0.85, status: "standby",   zone: "後方中間待命",          note: "1:56–1:59 退去後方中間待命，等 2:22 壓軸出場！" }
-        }
-      },
-      {
-        id: 9, start: 120, end: 131, timeLabel: "2:00–2:10",
+        id: 9, start: 119, end: 131, timeLabel: "1:59–2:10",
         song: "Santa Claus (Part 1)", color: "#38bdf8",
         stageLeftText: "T3, T4, T5 蹲下 (Down)", onStageText: "Team 1 + Team 2 跳 (Dance) · 其他組別蹲下 (Down)", stageRightText: "T3, T4, T5 蹲下 (Down)",
-        summary: "2:00–2:09：Team 1 & Team 2 起身跳（Dance），Team 3, 4, 5 原地蹲下（Down）",
+        summary: "1:59–2:10：Team 1 & Team 2 彈起跳（Dance），Team 3, 4, 5 原地蹲下（Down），Bear 留守後方中間待命",
         lyrics: [
           "You better watch out",
           "You better not cry",
@@ -2542,7 +2523,25 @@
         if (cur.id === 7 && k === "T5" && t < 97.6) {
           st = "down";
         }
-        if ((cur.id === 8 || cur.id === 9 || cur.id === 10) && k !== "BEAR") {
+        if (cur.id === 7 && t >= 115.2) {
+          const aIn = easeInOutCubic(Math.min(1, Math.max(0, (t - 115.2) / 2.2)));
+          if (k === "BEAR") {
+            x = x + (5.50 - x) * aIn;
+            y = y + (0.85 - y) * aIn;
+            st = "standby";
+          } else {
+            const rSpots = SCATTER_ROAD_SPOTS[k];
+            if (rSpots && rSpots.length > 0) {
+              const avgX = rSpots.reduce((s, pt) => s + pt[0], 0) / rSpots.length;
+              const avgY = rSpots.reduce((s, pt) => s + pt[1], 0) / rSpots.length;
+              x = x + (avgX - x) * aIn;
+              y = y + (avgY - y) * aIn;
+              cSpots = rSpots;
+            }
+            st = "down";
+          }
+        }
+        if ((cur.id === 9 || cur.id === 10) && k !== "BEAR") {
           cSpots = SCATTER_ROAD_SPOTS[k];
         }
         if (k === "BEAR" && (cur.id === 12 || cur.id === 13)) {
