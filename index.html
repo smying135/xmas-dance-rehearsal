@@ -1376,7 +1376,7 @@
       <div class="header-row-1">
         <div class="top-title">🎄 SFA Xmas Dance 2026</div>
         <div class="top-right-group">
-          <button type="button" class="btn room-count-btn live-only-top-btn" id="liveRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面" style="padding:5px 11px;font-size:12px;">🏠 揀 Live 房</button>
+          <button type="button" class="btn room-count-btn" id="liveRoomsCountBtn" onclick="openRoomsModal()" title="即時顯示空房數目，點擊開啟 30 間房選擇畫面" style="padding:5px 11px;font-size:12px;">🏠 揀 Live 房</button>
           <button class="live-mode-btn" id="liveModeBtn" onclick="toggleLiveMode()" title="開啟 Watch Live 大螢幕模式，接收手機 Remote 遙控">📺 Watch Live</button>
           <button class="remote-mode-btn" id="remoteModeBtn" onclick="toggleRemoteMode()" title="開啟手機遙控器，遙控 Live 畫面">📱 Remote</button>
           <button type="button" class="qr-top-btn" id="topQrBtn" onclick="toggleQrModal()" title="顯示手機掃碼 QR 碼">📷 QR 碼</button>
@@ -2415,7 +2415,6 @@
       }
       const next = (getLayoutMode() === "stage") ? "split" : "stage";
       applyLayoutModeUI(next);
-      if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
     }
 
     function toggleYoutubeTheaterMode(fromRemote = false) {
@@ -2425,7 +2424,6 @@
       }
       const next = (getLayoutMode() === "youtube") ? "split" : "youtube";
       applyLayoutModeUI(next);
-      if (liveRole === "live" && !fromRemote) broadcastLiveState(true);
     }
 
     function switchTab(tab) {
